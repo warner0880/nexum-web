@@ -454,12 +454,12 @@ def s13():
     p = "s13"; d = DUR[p]
     s = BG_MONTE(p, (820, 520, 100), 1090, 111, nbats=0, palms=[(120, 1160, 1.0), (960, 1150, .8)])
     s += fog(p, [1150, 1340], .18) + path_road(1090, "#101c26", "#1b2c3a", -60)
-    s += mule(f"{p}u", p, 70, 1580, .78, 1, "night")
+    s += mule(f"{p}u", p, 90, 1580, .78, 1, "night")
     s += person(f"{p}a", p, 330, 1610, 1.05, "man", "side", "calm", True, shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", hold=lantern(f"{p}a", p, 56, -88, 1.1))
     s += person(f"{p}l", p, 1120, 1680, 1.25, "man", "side", "calm", True, shirt="#c9d6b4", vest="#6a3a2a", mustache=True, flip=-1, tint="night", hold=AXE_HOLD() + WOOD_HOLD())
     s += GUA(p, (30, 100), 113, 900, 1300) + fireflies(p, 8, 17, 1250, 1750)
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + FOG(p) + FIRE(p, 8) + GUA_JS(p, d)
-    js += FT(f"#{p}u-pos", {"x": 70}, {"x": 240, "duration": d, "ease": "none"}, 0) + FT(f"#{p}u-body", {"y": 0}, {"y": -6, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .3)}, 0)
+    js += FT(f"#{p}u-pos", {"x": 90}, {"x": 260, "duration": d, "ease": "none"}, 0) + FT(f"#{p}u-body", {"y": 0}, {"y": -6, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .3)}, 0)
     js += WALK(f"{p}a", 330, 500, 0, d, .7, 20, ("aL",), 6) + STEP(f"{p}l", 0, d, .66, 18, ("aL",), 6) + FT(f"#{p}l-pos", {"x": 1110, "svgOrigin": "0 0"}, {"x": 850, "duration": d, "ease": "none"}, 0)
     return wrap(p, s, js)
 
@@ -754,14 +754,145 @@ def s32():
 # ---------------------------------------------------------------- 33 · «No contestó» (mano en la boca)
 def s33():
     p = "s33"; d = DUR[p]
-    hand = ('<g transform="translate(4,-236)"><path d="M70 40 Q96 130 120 190" stroke="#7a3a2a" stroke-width="44" fill="none" stroke-linecap="round"/><path d="M62 24 Q84 70 100 110" stroke="#c98f6a" stroke-width="30" fill="none" stroke-linecap="round"/>'
-            '<ellipse cx="0" cy="0" rx="46" ry="28" fill="#c98f6a"/><path d="M-40 -12 q-8 -26 -2 -36 M-16 -20 q-3 -32 3 -42 M10 -20 q4 -32 12 -38 M32 -10 q12 -24 18 -30" stroke="#c98f6a" stroke-width="14" stroke-linecap="round" fill="none"/>'
-            '<path d="M-34 4 Q0 18 38 2" stroke="#000" stroke-opacity=".16" stroke-width="4" fill="none"/></g>')
+    hand = ('<path d="M46 -204 L92 -152" stroke="#7a3a2a" stroke-width="32" stroke-linecap="round" fill="none"/><path d="M92 -152 L30 -228" stroke="#c98f6a" stroke-width="26" stroke-linecap="round" fill="none"/>'
+            '<g transform="translate(6,-238)"><ellipse cx="0" cy="0" rx="46" ry="22" fill="#c98f6a"/><path d="M-32 -12 l-3 -12 M-12 -17 l-1 -13 M10 -17 l2 -13 M30 -11 l5 -12" stroke="#c98f6a" stroke-width="15" stroke-linecap="round" fill="none"/>'
+            '<path d="M-36 6 Q0 18 40 4" stroke="#000" stroke-opacity=".16" stroke-width="4" fill="none"/></g>')
     s = BG_MONTE(p, (540, 520, 130), 1250, 291, nbats=0, star_n=60, frame=False, **AMBER) + VEIL() + fog(p, [1340, 1540], .2, "#e8c8a0")
     s += person(f"{p}a", p, 540, 1780, 3.3, "man", "front", "scared", True, shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="amber", ext=hand)
-    js = CAM(p, 1.0, 1.16, 0, 0, 0, -50) + FOG(p) + BLINK(f"{p}a", [.5, 1.1], 0, -2)
+    js = CAM(p, 1.0, 1.16, 0, 0, 0, -50) + FOG(p) + BLINK(f"{p}a", [.5, 1.1], 0, -2) + SET(f"#{p}a-aR", {"opacity": 0}, 0)
     js += FT(f"#{p}a-body", {"x": -3}, {"x": 3, "duration": .1, "yoyo": True, "repeat": int(d / .1)}, 0)
     return wrap(p, s, js)
+
+
+
+# ---------------------------------------------------------------- 34 · «Corrió con esa voz pegada a su espalda»
+def s34():
+    p = "s34"; d = DUR[p]
+    s = BG_MONTE(p, (820, 600, 90), 1100, 301, nbats=0, star_n=30, **AMBER) + VEIL(.12) + fog(p, [1150, 1340], .16, "#e8c8a0")
+    s += FOREST(p, 303, 1560, "#1a1210", "#4a3220") + f'<rect x="0" y="1560" width="1080" height="400" fill="#150c08"/>' + path_road(1180, "#2a1a14", "#3a261c", 0)
+    ht = "".join(f'<path d="M-640 {y} C-520 {y - 70} -400 {y + 70} -280 {y} S-90 {y - 40} 0 {y + (k - 2) * 8}" stroke="#05070c" stroke-width="{18 - k * 1.5:.1f}" fill="none" stroke-linecap="round"/>' for k, y in enumerate((1500, 1545, 1590, 1635, 1680)))
+    s += f'<g id="{p}-hg">{ht}</g>'
+    s += person(f"{p}a", p, -100, 1700, 1.5, "man", "side", "scared", True, shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="amber", hold=lantern(f"{p}a", p, 56, -88, 1.1))
+    s += fireflies(p, 6, 51, 1250, 1750)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, -20) + FOG(p) + FIRE(p, 6) + FOREST_JS(p, d)
+    js += WALK(f"{p}a", -100, 1130, 0, d, .36, 40, ("aL", "aR"), 14) + FT(f"#{p}-hg", {"x": -200}, {"x": 1030, "duration": d, "ease": "none"}, 0)
+    js += FT(f"#{p}-hg", {"rotation": -1.6, "svgOrigin": "0 1600"}, {"rotation": 1.6, "duration": .28, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .28)}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 35 · «hasta ver las luces de la vereda»
+def s35():
+    p = "s35"; d = DUR[p]
+    s = BG_MONTE(p, (760, 560, 90), 1000, 311, nbats=0, star_n=40, cafe=False, **{k: v for k, v in AMBER.items() if k != "terr"}) + VEIL(.10)
+    s += f'<path d="M-40 1000 Q300 960 540 1010 Q820 1060 1120 1000 L1120 1500 L-40 1500Z" fill="#241410"/>'
+    for hx, hy, hs in ((560, 1160, .28), (200, 1250, .38), (430, 1300, .44), (700, 1240, .36), (910, 1330, .42), (820, 1170, .26), (330, 1170, .22)):
+        s += house(p, hx, hy, hs, lit=True, balcony=False, glow=True, seed=hx)
+    s += church(p, 600, 1150, .3)
+    for lx, ly in ((150, 1330), (520, 1380), (840, 1400), (320, 1420)):
+        s += f'<rect x="{lx-3}" y="{ly}" width="6" height="70" fill="#2a1e14"/><circle cx="{lx}" cy="{ly}" r="70" fill="url(#{p}-lamp)"/><circle cx="{lx}" cy="{ly}" r="7" fill="#ffd27a"/>'
+    s += fog(p, [1150, 1330], .14, "#e8c8a0")
+    s += f'<path d="M-40 1920 L-40 1650 Q260 1590 560 1660 Q860 1730 1120 1790 L1120 1920Z" fill="#0c0806"/>'
+    s += person(f"{p}a", p, -80, 1700, 1.2, "man", "side", "scared", True, shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="amber", hold=lantern(f"{p}a", p, 56, -88, 1.1))
+    s += fireflies(p, 8, 53, 1200, 1700)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -30) + FOG(p) + FIRE(p, 8)
+    js += WALK(f"{p}a", -80, 980, 0, d, .4, 34, ("aL", "aR"), 12) + FT(f"#{p}a-pos", {"y": 1690}, {"y": 1760, "duration": d, "ease": "none"}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 36 · amanecer junto a la ventana (+ gallina)
+def s36():
+    p = "s36"; d = DUR[p]
+    s = BG_DAWN(p, (860, 700, 80), 900, 321, ground="#6a4a34")
+    s += f'<rect x="-20" y="560" width="1120" height="1240" fill="#efe4cf"/><rect x="-20" y="1500" width="1120" height="300" fill="#2f7a8c"/><rect x="-20" y="1490" width="1120" height="14" fill="#1f5a68"/>'
+    s += f'<path d="M-40 560 L1120 560 L1120 440 L-40 440Z" fill="#a8452f"/>' + "".join(f'<path d="M{k*60} 440 L{k*60-20} 560" stroke="#000" stroke-opacity=".16" stroke-width="4"/>' for k in range(0, 20))
+    s += f'<rect x="-20" y="540" width="1120" height="26" fill="#6a4a30"/>'
+    s += f'<g id="{p}-win"><rect x="330" y="820" width="420" height="520" fill="#4a3320"/><rect x="354" y="844" width="372" height="472" fill="#1a1612"/><rect x="354" y="844" width="372" height="472" fill="#ffd27a" opacity=".16"/><path d="M540 844 L540 1316 M354 1080 L726 1080" stroke="#4a3320" stroke-width="12"/>'
+    s += f'<path d="M354 844 Q420 940 400 1080 L354 1080Z" fill="#e8e0d0" opacity=".85"/><path d="M726 844 Q660 940 680 1080 L726 1080Z" fill="#e8e0d0" opacity=".85"/>'
+    s += f'<rect x="250" y="820" width="80" height="520" fill="#2f7a8c"/><rect x="750" y="820" width="80" height="520" fill="#2f7a8c"/><rect x="300" y="1340" width="480" height="30" fill="#6a4a30"/>'
+    s += "".join(f'<rect x="{x}" y="1296" width="64" height="44" fill="#b5532f"/><circle cx="{x+16}" cy="1284" r="15" fill="#e0457b"/><circle cx="{x+40}" cy="1280" r="13" fill="#e0457b"/><circle cx="{x+30}" cy="1268" r="12" fill="#e86f3c"/>' for x in (360, 660)) + '</g>'
+    s += f'<rect x="-20" y="1790" width="1120" height="260" fill="#7a5a40"/><rect x="-20" y="1790" width="1120" height="12" fill="#5a3f2a"/>'
+    s += hen(f"{p}h", p, 210, 1880, 1.6, 1, tint="dawn") + hen(f"{p}g", p, 860, 1900, 1.3, -1, tint="dawn")
+    s += fog(p, [1700, 1850], .12, "#fff0dc")
+    js = CAM(p, 1.0, 1.16, 0, 0, 0, -10) + CLOUDS(p, 100) + HEN(f"{p}h", d, 0) + HEN(f"{p}g", d, .5)
+    js += FT(f"#{p}h-pos", {"x": 210}, {"x": 330, "duration": d, "ease": "none"}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 37 · la huella en el barro
+def s37():
+    p = "s37"; d = DUR[p]
+    s = defs(p, "dawn") + f'<defs><linearGradient id="{p}-mud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4a34"/><stop offset="1" stop-color="#3a2618"/></linearGradient></defs>'
+    s += f'<rect width="1080" height="1920" fill="#e9d9b8"/><rect x="0" y="0" width="1080" height="560" fill="#efe4cf"/><rect x="0" y="470" width="1080" height="90" fill="#2f7a8c"/><rect x="0" y="540" width="1080" height="24" fill="#6a4a30"/>'
+    s += f'<rect x="0" y="560" width="1080" height="1400" fill="url(#{p}-mud)"/>'
+    r = R(331)
+    for k in range(16): s += f'<ellipse cx="{r.randint(40,1040)}" cy="{r.randint(640,1880)}" rx="{r.randint(40,120)}" ry="{r.randint(12,30)}" fill="#2a180e" opacity=".35"/>'
+    for k in range(22): s += f'<circle cx="{r.randint(30,1050)}" cy="{r.randint(620,1900)}" r="{r.randint(5,13)}" fill="{r.choice(["#8a7a68","#5a4a3a","#a89a84"])}"/>'
+    s += f'<ellipse cx="540" cy="1250" rx="300" ry="190" fill="#2a1a10" opacity=".55"/>' + footprint(540, 1260, 2.9, -6, "#1e120a", "#7a5f40")
+    s += f'<path d="M420 1170 Q540 1120 660 1170" stroke="#fff" stroke-opacity=".12" stroke-width="12" fill="none"/>' + fog(p, [700, 900], .1, "#fff0dc")
+    js = CAM(p, 1.0, 1.4, 0, 0, 0, -40, "power1.in") + FOG(p, 90)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 38 · «De un solo pie» (reflejo de brasas en la huella)
+def s38():
+    p = "s38"; d = DUR[p]
+    s = defs(p, "dark") + f'<rect width="1080" height="1920" fill="#120a06"/>'
+    s += f'<ellipse cx="540" cy="1050" rx="520" ry="620" fill="#2a180e" opacity=".8"/>' + footprint(540, 1090, 6.4, -6, "#1a1c24", "#7a5f40")
+    s += f'<ellipse cx="540" cy="1000" rx="170" ry="300" fill="#2a3a58" opacity=".5"/><path d="M450 800 Q520 760 600 800" stroke="#9fb7d9" stroke-opacity=".35" stroke-width="10" fill="none"/>'
+    s += f'<g id="{p}-re1" transform="translate(500,930) scale(1.1,-1.1)">{pat_eyes(p)}</g><g id="{p}-re2" transform="translate(590,1130) scale(.8,-.8)">{pat_eyes(p)}</g>'
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -20) + FT(f"#{p}-re1", {"opacity": 0}, {"opacity": .9, "duration": .9, "ease": "power2.in"}, .8) + FT(f"#{p}-re2", {"opacity": 0}, {"opacity": .85, "duration": .9, "ease": "power2.in"}, 1.4)
+    js += FT(f"#{p}-re1", {"opacity": .9}, {"opacity": .55, "duration": .35, "ease": "sine.inOut", "yoyo": True, "repeat": 6, "immediateRender": False}, 1.8)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 39 · desde la puerta: una figura pálida en el monte
+def s39():
+    p = "s39"; d = DUR[p]
+    s = BG_MONTE(p, (790, 520, 100), 1100, 341, nbats=0, star_n=70, cafe=False, frame=False)
+    s += fog(p, [1150, 1350], .2) + FOREST(p, 343, 1560) + f'<rect x="0" y="1560" width="1080" height="400" fill="#08121a"/>' + path_road(1180, "#101c26", "#1b2c3a", 0)
+    s += RINGS_SVG(p, 540, 1130, 4, "#dce8ff", "ring", 4)
+    s += f'<g id="{p}-wm">' + patasola_bella(f"{p}w", p, 540, 1380, .6, 1, "night") + '</g>'
+    s += fog(p, [1500, 1650], .22) + f'<rect x="0" y="0" width="110" height="1920" fill="#0a0604"/><rect x="970" y="0" width="110" height="1920" fill="#0a0604"/><rect x="0" y="0" width="1080" height="150" fill="#0a0604"/>'
+    s += f'<rect x="100" y="140" width="10" height="1780" fill="#2a1a10"/><rect x="970" y="140" width="10" height="1780" fill="#2a1a10"/>' + fireflies(p, 6, 55, 1250, 1750)
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -20) + FOG(p) + FIRE(p, 6) + FOREST_JS(p, d)
+    js += FT(f"#{p}-wm", {"opacity": 0}, {"opacity": 1, "duration": 1.0, "ease": "power1.in"}, .5) + RINGS_JS(p, 540, 1130, 1.0, 4, .5, 1.8, 6, .5) + IDLE(f"{p}w", d, 1.2, 2.0)
+    js += FT(f"#{p}w-aR", {"rotation": -112, "svgOrigin": "0 0"}, {"rotation": -140, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .5)}, .8)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 40 · «…no contestes»: ojos en la oscuridad
+def s40():
+    p = "s40"; d = DUR[p]
+    s = BG_MONTE(p, None, 1300, 351, pal="dark", frame=False, star_n=0, cafe=False) + f'<rect width="1080" height="1920" fill="#000" opacity=".72"/>' + fog(p, [1350, 1600], .14)
+    eyes = ((180, 830, .75), (890, 770, .65), (300, 1500, .9), (770, 1560, .8), (120, 1250, .6), (950, 1170, .7), (540, 940, 1.5))
+    for k, (x, y, sc) in enumerate(eyes): s += EMBER_PAIR(p, f"{p}e{k}", x, y, sc)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + FOG(p)
+    for k in range(len(eyes)):
+        js += FT(f"#{p}e{k}", {"opacity": 0}, {"opacity": 1, "duration": .3, "ease": "power2.out"}, .25 + k * .36)
+        js += FT(f"#{p}e{k}", {"scaleY": eyes[k][2]}, {"scaleY": eyes[k][2] * .1, "duration": .08, "yoyo": True, "repeat": 1, "ease": "none", "immediateRender": False}, 1.7 + k * .33)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 41 · «¿Sabrías distinguir su voz…?» (esposa y Patasola, iguales)
+def s41():
+    p = "s41"; d = DUR[p]
+    s = BG_MONTE(p, (540, 640, 120), 1130, 361, nbats=0, star_n=70, cafe=False) + fog(p, [1250, 1450], .2)
+    s += FOREST(p, 363, 1640) + f'<rect x="0" y="1640" width="1080" height="400" fill="#08121a"/>'
+    s += RINGS_SVG(p, 540, 1380, 4, "#dce8ff", "ring", 4)
+    s += person(f"{p}a", p, 290, 1840, 1.5, "woman", "front", "calm", False, hairstyle="braid", skirt="#3a5a8a", apron="#efe6d2", scarf="#e0b24a", tint="night")
+    s += patasola_bella(f"{p}w", p, 790, 1840, 1.5, 1, "night") + fireflies(p, 8, 57, 1300, 1800)
+    html = f'<div id="{p}-title"><span class="a">¿SABRÍAS</span><span class="b">DISTINGUIRLA?</span></div>'
+    css = TITLE_CSS(f"#{p}-title", 300, 124) + f' #{p}-title .b {{ color:#ffcf6e; }}'
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + FOG(p, 200) + FIRE(p, 8) + FOREST_JS(p, d)
+    js += RINGS_JS(p, 540, 1380, .4, 4, .8, 2.6, 7, .5) + IDLE(f"{p}a", d, 1.4, 2.2) + IDLE(f"{p}w", d, 1.4, 2.2) + BLINK(f"{p}a", [1.2, 2.9], 0, -2) + BLINK(f"{p}w", [1.2, 2.9], 0, -2)
+    js += FT(f"#{p}-title", {"opacity": 0, "y": 22, "scale": .95}, {"opacity": 1, "y": 0, "scale": 1, "duration": .6, "ease": "back.out(1.5)"}, .15)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 42 · tarjeta final de marca
+def s42():
+    p = "s42"; d = DUR[p]
+    s = BG_MONTE(p, None, 1500, 371, nbats=0, star_n=80, frame=False, cafe=False) + fog(p, [1500, 1680], .2)
+    s += BADGE(p, 540, 654, .36)
+    html = (f'<div id="{p}-top"><span>¿LA SEGUIRÍAS?</span></div><div id="{p}-name"><span class="n">SUSURROS DEL PUEBLO</span><span class="t">Leyendas y mitos de Colombia</span></div><div id="{p}-black"></div>')
+    css = (TITLE_CSS(f"#{p}-top", 310, 120, "#ffcf6e") + TITLE_CSS(f"#{p}-name", 1110, 92) +
+           f' #{p}-name .t {{ font-size:38px; font-weight:400; letter-spacing:.24em; text-transform:uppercase; margin-top:12px; color:#c8d4ea; }} #{p}-black {{ position:absolute; inset:0; background:#000; opacity:0; }}')
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + FOG(p)
+    js += FT(f"#{p}-badge", {"opacity": 0, "scale": .85, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .9, "ease": "power2.out"}, .2)
+    js += FT(f"#{p}-name", {"opacity": 0, "y": 24}, {"opacity": 1, "y": 0, "duration": .8, "ease": "power2.out"}, .6) + TO(f"#{p}-black", {"opacity": 1, "duration": 2.0, "ease": "power1.in"}, d - 2.0)
+    return wrap(p, s, js, html, css, fade=False)
 
 
 # ==== FIN ESCENAS ====
