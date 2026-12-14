@@ -4,7 +4,7 @@
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"; DST="${1:?uso: scaffold.sh <carpeta>}"
 mkdir -p "$DST/tools" "$DST/assets/audio/seg" "$DST/compositions" "$DST/renders"
-cp "$SRC"/{art,build,audio,voice,align,el_import}.py "$SRC/guion.txt" "$DST/tools/"
+cp "$SRC"/{art,build,audio,voice,align,el_import,el_tighten,lint}.py "$SRC/guion.txt" "$DST/tools/"
 cp "$SRC"/package.json "$SRC"/hyperframes.json "$DST/"
 NAME="$(basename "$DST")"
 printf '{\n  "id": "%s",\n  "name": "%s"\n}\n' "$NAME" "$NAME" > "$DST/meta.json"

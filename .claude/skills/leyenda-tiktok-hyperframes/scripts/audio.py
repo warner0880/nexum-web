@@ -123,9 +123,18 @@ def make(starts, D, END, ST, DUR, SCENE_DEF):
     ve = lp(np.abs(voice), 7, 1); ve = ve / (np.percentile(ve, 98) + 1e-9)
     duck = 1 - 0.5 * np.clip(ve * 1.6, 0, 1)
     out = out * duck
-    out = np.tanh(out * 1.8) * 0.9
+    out = np.tanh(out * 1.8) * 0.66
     out = np.convolve(out, np.hanning(9) / np.hanning(9).sum(), "same")
     fade_in = np.minimum(1, t / 2.0); fade_out = np.minimum(1, (END - t) / 2.8)
     out *= fade_in * fade_out
+    # ---------- LIMITADOR AUTOMÁTICO (ep. 5): simula la mezcla final voz×0.92 + cama×0.78 y baja la cama hasta que el pico quede ≤ -1.2 dB
+    tgt = 10 ** (-1.2 / 20); g = 1.0
+    for _ in range(14):
+        pk = float(np.max(np.abs(voice * 0.92 + out * g * 0.78)))
+        if pk <= tgt or g < .35: break
+        g *= tgt / pk * .995
+    out = out * g
+    mix = voice * 0.92 + out * 0.78
+    rms = float(np.sqrt(np.mean(mix ** 2))); pk = float(np.max(np.abs(mix)))
     sf.write("assets/audio/bed.wav", out.astype(np.float32), SR, subtype="PCM_16")
-    print("audio ok: voice peak", float(np.max(np.abs(voice))), "bed peak", float(np.max(np.abs(out))))
+    print(f"audio ok: voice peak {np.max(np.abs(voice)):.3f}  bed peak {np.max(np.abs(out)):.3f}  bed gain {g:.2f}  | mezcla simulada: pico {20*np.log10(pk):.2f} dB  RMS {20*np.log10(rms):.2f} dB")
