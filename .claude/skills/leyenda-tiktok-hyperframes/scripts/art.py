@@ -11,12 +11,14 @@ PAL = {
     "day":    dict(sky=("#5aa9e0", "#a9d6ee", "#fff0d2"), ground="#6a8f4a", tint=None),
     "dawn":   dict(sky=("#46598a", "#c99a9a", "#f6d9b0"), ground="#3a4a52", tint="dawn"),
     "dark":   dict(sky=("#020309", "#070d1f", "#101a38"), ground="#05070c", tint="night"),
+    "amber":  dict(sky=("#120810", "#3a1a1c", "#9a5a2a"), ground="#150d0b", tint="amber"),
 }
 TINT = {
     "night": "0.66 0 0 0 0.00  0 0.70 0 0 0.01  0 0 0.92 0 0.035  0 0 0 1 0",
     "dusk":  "1.0 0 0 0 0.0  0 0.80 0 0 0.0  0 0 0.70 0 0.02  0 0 0 1 0",
     "dawn":  "0.80 0 0 0 0.03  0 0.82 0 0 0.03  0 0 0.95 0 0.05  0 0 0 1 0",
     "sil":   "0.10 0 0 0 0.012  0 0.12 0 0 0.024  0 0 0.20 0 0.07  0 0 0 1 0",
+    "amber": "1.0 0 0 0 0.02  0 0.80 0 0 0.0  0 0 0.55 0 0.0  0 0 0 1 0",
 }
 
 def defs(p, pal="night"):
@@ -318,7 +320,8 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
         if girl: g += "".join(f'<path d="M{sx*28} -12 l{sx*6} -6 M{sx*30} -6 l{sx*8} -3" stroke="#1a1410" stroke-width="3" stroke-linecap="round" fill="none"/>' for sx in (-1, 1))
         if kind == "woman": g += "".join(f'<circle cx="{sx*49}" cy="19" r="5" fill="#f2c14e"/><circle cx="{sx*50}" cy="17.5" r="1.8" fill="#fff" opacity=".7"/>' for sx in (-1, 1))
         if mustache and not old: g += f'<path d="M-17 20 Q-8 11 0 17 Q8 11 17 20 Q8 27 0 22 Q-8 27 -17 20Z" fill="{hair}"/>'
-        if old: g += '<path d="M-26 22 Q-12 12 0 18 Q12 12 26 22 Q12 30 0 24 Q-12 30 -26 22Z" fill="#cfcfcf"/><path d="M-36 -2 q4 6 0 12 M36 -2 q-4 6 0 12" stroke="#000" stroke-opacity=".18" stroke-width="2.4" fill="none"/>'
+        if old and kind == "man": g += '<path d="M-26 22 Q-12 12 0 18 Q12 12 26 22 Q12 30 0 24 Q-12 30 -26 22Z" fill="#cfcfcf"/>'
+        if old: g += '<path d="M-36 -2 q4 6 0 12 M36 -2 q-4 6 0 12" stroke="#000" stroke-opacity=".18" stroke-width="2.4" fill="none"/>'
     elif face == "side":
         g += f'<g id="{i}-eyes"><ellipse cx="26" cy="-2" rx="11" ry="14" fill="#fbf8f2"/><circle cx="30" cy="-2" r="6" fill="#1a1410"/><circle cx="32" cy="-5" r="2" fill="#fff"/></g><path d="M20 -26 Q30 -30 38 -26" stroke="#2a1c14" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="45" cy="10" rx="6" ry="5" fill="{skin}"/><path d="M26 28 Q34 32 40 28" stroke="#6a2a22" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
     # pelo
@@ -843,3 +846,116 @@ def hat_float(i, p, x, y, s=1.0):
     """sombrero de pescador flotando"""
     return (f'<g id="{i}" transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="8" rx="90" ry="16" fill="#000" opacity=".3"/>'
             f'<ellipse cx="0" cy="0" rx="84" ry="16" fill="#cdb07a"/><path d="M-48 -2 Q-50 -52 0 -54 Q50 -52 48 -2Z" fill="#e6cc9c"/><rect x="-48" y="-18" width="96" height="12" fill="#3a2a1c"/></g>')
+
+
+# ======================================================================= LA PATASOLA (episodio 3)
+# Convenciones como en el kit del Mohán: pies en (0,0), y negativa hacia arriba, cabeza centrada en (0,-270).
+PA_SKIN, PA_DK, PA_HAIR, PA_HL = "#8f9d8e", "#4d5a50", "#05070c", "#34425e"
+PA_DRESS, PA_RAG, EMBER = "#8c1f38", "#cbbfa6", "#ff6a1a"
+
+def pat_eyes(p, glow=True):
+    """ojos de brasa (centro 0,0): dos almendras naranja con pupila rasgada"""
+    out = ""
+    for sx in (-1, 1):
+        cx = sx * 19
+        if glow: out += f'<circle cx="{cx}" cy="-2" r="30" fill="{EMBER}" opacity=".5" filter="url(#{p}-soft)"/>'
+        out += (f'<g transform="rotate({sx*-9} {cx} -2)"><path d="M{cx-16} -2 Q{cx} -20 {cx+16} -2 Q{cx} 11 {cx-16} -2Z" fill="#ffa63a"/>'
+                f'<path d="M{cx-10} -3 Q{cx} -12 {cx+10} -3 Q{cx} 5 {cx-10} -3Z" fill="#fff0b0"/><ellipse cx="{cx}" cy="-3" rx="2.8" ry="7.5" fill="#3a0a00"/></g>')
+    return out
+
+def pat_head(p, i, eyes=True, open_=True, hair_front=True):
+    """cabeza de la Patasola monstruo (centro 0,0): piel gris verdosa, ojos de brasa, colmillos, melena enmarañada"""
+    g = f'<g id="{i}-head">'
+    g += (f'<path d="M-64 -22 Q-90 60 -72 154 L-54 122 L-46 176 L-32 128 L-20 184 L-4 130 L10 188 L24 130 L40 178 L52 122 L70 154 Q90 60 64 -22 Q40 -80 0 -78 Q-40 -80 -64 -22Z" fill="{PA_HAIR}"/>'
+          f'<ellipse cx="0" cy="2" rx="42" ry="52" fill="{PA_SKIN}"/><ellipse cx="0" cy="2" rx="42" ry="52" fill="url(#{p}-skin)"/>'
+          f'<path d="M-36 12 Q-28 32 -12 42 Q-30 42 -40 28Z" fill="#000" opacity=".25"/><path d="M36 12 Q28 32 12 42 Q30 42 40 28Z" fill="#000" opacity=".25"/>'
+          f'<ellipse cx="-19" cy="-2" rx="20" ry="15" fill="#10150f" opacity=".6"/><ellipse cx="19" cy="-2" rx="20" ry="15" fill="#10150f" opacity=".6"/>'
+          f'<path d="M-30 -22 Q-19 -28 -8 -20 M30 -22 Q19 -28 8 -20" stroke="#10150f" stroke-width="4.5" fill="none" stroke-linecap="round"/>')
+    if eyes: g += f'<g id="{i}-eyes">{pat_eyes(p)}</g>'
+    g += '<path d="M-6 16 Q0 8 6 16" stroke="#000" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    if open_:
+        g += '<path d="M-26 28 Q0 19 26 28 Q22 58 0 64 Q-22 58 -26 28Z" fill="#1a0408"/>'
+        g += "".join(f'<path d="M{x} 27 L{x+4.5} {27+h} L{x+9} 27Z" fill="#f5f0dc"/>' for x, h in ((-24, 22), (-13, 14), (4, 14), (15, 22)))
+        g += "".join(f'<path d="M{x} 61 L{x+4} {61-h} L{x+8} 61Z" fill="#f5f0dc"/>' for x, h in ((-15, 12), (7, 12)))
+        g += '<path d="M-9 54 Q0 45 9 54 Q0 63 -9 54Z" fill="#8a2a3a"/><path d="M-16 60 Q0 84 16 60 Q12 94 0 100 Q-12 94 -16 60Z" fill="#7a1020" opacity=".85"/>'
+    else:
+        g += '<path d="M-16 34 Q0 40 16 34" stroke="#2a0a10" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+    if hair_front:
+        g += (f'<path d="M-47 -8 Q-54 -62 0 -64 Q54 -62 47 -8 Q32 -44 8 -46 Q-4 -30 -18 -46 Q-38 -42 -47 -8Z" fill="{PA_HAIR}"/>'
+              f'<path d="M-50 -6 Q-72 56 -56 126 Q-46 84 -42 40Z" fill="{PA_HAIR}"/><path d="M50 -6 Q72 56 56 126 Q46 84 42 40Z" fill="{PA_HAIR}"/>'
+              f'<path d="M-30 -52 Q-6 -66 24 -54" stroke="{PA_HL}" stroke-width="4" fill="none" opacity=".6"/>')
+    return g + '</g>'
+
+def patasola(i, p, x, y, s=1.0, flip=1, tint=None, eyes=True, open_=True):
+    """La Patasola monstruo, de cuerpo entero, con UNA sola pierna. ids: -pos > i; -hair -leg -body -aL -aR -head -eyes (-leg pivota en la cadera)"""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"><g id="{i}"><g{_tn(p, tint)}>'
+    g += '<ellipse cx="4" cy="3" rx="52" ry="10" fill="#000" opacity=".3"/>'
+    g += (f'<g id="{i}-hair" transform="translate(0,-300)"><path d="M-66 -10 Q-122 90 -94 232 L-76 198 L-66 264 L-48 208 L-38 280 L-22 210 L-6 284 L10 212 L28 278 L42 208 L60 264 L70 198 L90 234 Q124 90 66 -10Z" fill="{PA_HAIR}"/>'
+          f'<path d="M-52 20 Q-84 110 -66 212 M0 40 Q-6 140 4 252 M50 20 Q82 110 64 212" stroke="{PA_HL}" stroke-width="4" fill="none" opacity=".5"/></g>')
+    g += (f'<g transform="translate(4,-128)"><g id="{i}-leg"><path d="M-17 0 Q-15 30 -12 62 L-9 124 L11 124 L14 62 Q17 30 19 0Z" fill="{PA_SKIN}"/>'
+          f'<path d="M5 0 Q10 40 11 124 L14 62 Q17 30 19 0Z" fill="#000" opacity=".16"/><ellipse cx="0" cy="62" rx="14" ry="9" fill="{PA_DK}" opacity=".55"/>'
+          f'<path d="M-12 122 Q-28 128 -32 134 Q-4 142 28 136 Q26 124 12 122Z" fill="{PA_SKIN}"/>'
+          + claw(26, 130, -90, 16, 3.6, 3) + claw(27, 135, -80, 15, 3.4, 3) + claw(24, 139, -70, 14, 3.2, 3) + '</g></g>')
+    g += f'<path d="M-42 -170 L42 -170 L60 -88 L50 -76 L42 -94 L30 -60 L18 -92 L4 -54 L-8 -88 L-22 -62 L-30 -92 L-46 -70 L-60 -94Z" fill="{PA_DRESS}"/>'
+    g += '<path d="M-42 -170 L42 -170 L60 -88 L36 -90Z" fill="#000" opacity=".16"/>'
+    g += (f'<g id="{i}-body"><path d="M-34 -250 Q0 -266 34 -250 L40 -164 L34 -148 L26 -162 L16 -146 L6 -162 L-4 -146 L-14 -162 L-24 -146 L-34 -162 L-40 -164Z" fill="{PA_RAG}"/>'
+          '<path d="M-20 -230 Q-6 -200 -12 -170 M18 -236 Q8 -200 14 -166" stroke="#5a1a1a" stroke-width="8" fill="none" opacity=".45" stroke-linecap="round"/></g>')
+    for sx in (-1, 1):
+        nm = "aL" if sx < 0 else "aR"
+        g += (f'<g transform="translate({sx*36},-246)"><g id="{i}-{nm}"><path d="M0 0 Q{sx*4} 62 {sx*2} 118" stroke="{PA_SKIN}" stroke-width="17" fill="none" stroke-linecap="round"/>'
+              f'<path d="M{sx*3} 6 Q{sx*8} 62 {sx*5} 118" stroke="#000" stroke-opacity=".14" stroke-width="6" fill="none"/>'
+              f'<g transform="translate({sx*2},118) scale(.8)">{hand_claw(PA_SKIN, PA_DK, 30)}</g></g></g>')
+    g += f'<g transform="translate(0,-270)">{pat_head(p, i, eyes and not tint, open_)}</g></g>'      # cierra cabeza + grupo del tinte
+    if tint and eyes: g += f'<g transform="translate(0,-270)"><g id="{i}-eyes">{pat_eyes(p)}</g></g>'   # ojos fuera del tinte: siguen brillando en la silueta
+    return g + '</g></g>'      # cierra {i} y {i}-pos
+
+def patasola_bella(i, p, x, y, s=1.0, flip=1, tint=None, state="calm", face="front", hat=False, **kw):
+    """La Patasola en su forma hermosa (mujer de pelo largo y vestido vino). Mismo rig que person(): -aL -aR -head -eyes -body"""
+    return person(i, p, x, y, s, "woman", face, state, hat=hat, skin="#e3bfa5", hair="#07080d", shirt="#f4ebdc", skirt="#a82a43",
+                  hairstyle="long", flower="#f2c14e", flip=flip, tint=tint, **kw)
+
+def footprint(x, y, s=1.0, rot=0, col="#2b1d14", hl="#7a5f40"):
+    """huella de un pie descalzo (derecho); origen en el centro"""
+    toes = ((-14, -52, 6.6), (-5, -58, 6), (4, -58, 5.4), (12, -54, 5), (18, -46, 4.4))
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})">'
+    g += f'<path d="M0 -46 C-14 -48 -22 -34 -20 -16 C-18 4 -14 22 -10 36 C-6 52 8 52 12 36 C16 22 20 6 20 -14 C22 -34 12 -46 0 -46Z" fill="{hl}" opacity=".55" transform="translate(2,3)"/>'
+    g += f'<path d="M0 -46 C-14 -48 -22 -34 -20 -16 C-18 4 -14 22 -10 36 C-6 52 8 52 12 36 C16 22 20 6 20 -14 C22 -34 12 -46 0 -46Z" fill="{col}"/>'
+    g += "".join(f'<circle cx="{tx}" cy="{ty}" r="{tr}" fill="{col}"/><circle cx="{tx+1.6}" cy="{ty+1.8}" r="{tr*.55:.1f}" fill="{hl}" opacity=".35"/>' for tx, ty, tr in toes)
+    return g + '</g>'
+
+def guadual(p, xs, y, seed, hmin=520, hmax=980, col="#071a17", rim="#1d4a3c", cls="gua", w=(16, 28)):
+    """guaduas (bambú gigante del Eje Cafetero): tallos con nudos y hojas arriba; cada tallo = .{p}-{cls}"""
+    r = R(seed); out = []
+    for x in xs:
+        h = r.uniform(hmin, hmax); lean = r.uniform(-60, 60); ww = r.uniform(*w)
+        cx, cy = x + lean * .25, y - h * .5; tx, ty = x + lean, y - h
+        d = f"M{x:.0f} {y} Q{cx:.0f} {cy:.0f} {tx:.0f} {ty:.0f}"
+        g = (f'<g class="{p}-{cls}"><path d="{d}" stroke="{col}" stroke-width="{ww:.0f}" fill="none" stroke-linecap="round"/>'
+             f'<path d="{d}" stroke="{rim}" stroke-width="{ww*.22:.1f}" fill="none" transform="translate({-ww*.28:.1f},0)" opacity=".7"/>')
+        n = max(2, int(h / 88))
+        for k in range(1, n):
+            t = k / n; bx = (1-t)**2*x + 2*(1-t)*t*cx + t*t*tx; by = (1-t)**2*y + 2*(1-t)*t*cy + t*t*ty
+            g += f'<path d="M{bx-ww*.62:.1f} {by:.1f} L{bx+ww*.62:.1f} {by-4:.1f}" stroke="{rim}" stroke-width="3.2" stroke-linecap="round" opacity=".75"/>'
+        for k in range(5):
+            a = r.uniform(-1.3, 1.3); ln = r.uniform(70, 140)
+            g += f'<path d="M{tx:.0f} {ty + k*34:.0f} q{math.sin(a)*ln*.6:.0f} {-ln*.28:.0f} {math.sin(a)*ln:.0f} {ln*.22:.0f}" stroke="{col}" stroke-width="7" fill="none" stroke-linecap="round"/>'
+        out.append(g + '</g>')
+    return "".join(out)
+
+def palma_cera(p, x, y, s=1.0, col="#091821", rim="#2a4a63", cls="palma", h=760):
+    """palma de cera del Quindío: tronco altísimo y delgado con anillos, copa de frondas arqueadas hacia arriba"""
+    hh = h * s; top = y - hh
+    g = f'<g class="{p}-{cls}"><path d="M{x-7*s:.0f} {y} Q{x+10*s:.0f} {y-hh*.5:.0f} {x:.0f} {top:.0f}" stroke="{col}" stroke-width="{15*s:.1f}" fill="none"/>'
+    g += f'<path d="M{x-10*s:.0f} {y} Q{x+7*s:.0f} {y-hh*.5:.0f} {x-3*s:.0f} {top:.0f}" stroke="{rim}" stroke-width="{3*s:.1f}" fill="none" opacity=".6"/>'
+    for k in range(1, int(hh / 52)):
+        t = k * 52 / hh; yy = y - hh * t; xx = x + 4 * s * math.sin(t * 3.0)
+        g += f'<path d="M{xx-8*s:.1f} {yy:.1f} L{xx+8*s:.1f} {yy-3:.1f}" stroke="{rim}" stroke-width="{2.6*s:.1f}" opacity=".55"/>'
+    for a in range(-5, 6):
+        ang = a * .3; ex = x + math.sin(ang) * 270 * s; ey = top + abs(a) * 20 * s - 10 * s
+        g += f'<path d="M{x:.0f} {top:.0f} Q{x + math.sin(ang)*150*s:.0f} {top - (120 - abs(a)*8)*s:.0f} {ex:.0f} {ey:.0f}" stroke="{col}" stroke-width="{9*s:.1f}" fill="none" stroke-linecap="round"/>'
+    g += f'<ellipse cx="{x:.0f}" cy="{top+10*s:.0f}" rx="{10*s:.1f}" ry="{24*s:.1f}" fill="{col}"/>'
+    return g + '</g>'
+
+def machete(x, y, s=1.0, rot=0, col="#9fb1c6"):
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><path d="M-6 0 L-6 -170 Q10 -214 32 -206 L14 0Z" fill="{col}"/><path d="M-6 -170 Q10 -214 32 -206 Q14 -196 4 -170Z" fill="#fff" opacity=".55"/>'
+            f'<rect x="-10" y="0" width="28" height="64" rx="6" fill="#4a3320"/><rect x="-12" y="-4" width="32" height="9" fill="#2a1e14"/></g>')

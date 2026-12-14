@@ -7,7 +7,7 @@ description: Hacer un video vertical 9:16 de una leyenda, mito o cuento en espa�
 
 > **Activación automática.** Esta skill se dispara sola cada vez que el usuario pide hacer un video: (1) el hook `UserPromptSubmit` de `.claude/settings.json` (script `.claude/hooks/video-skill.py`) inyecta la orden de invocarla; (2) la `description` de arriba la hace elegible por sí misma; (3) `CLAUDE.md` lo exige como regla del proyecto. Para apagarla: quitar el bloque `hooks` de `.claude/settings.json`.
 
-Pipeline reproducible que produjo la serie **Susurros del Pueblo**: ep. 1 `videos/llorona` (99 s, 29 escenas) y ep. 2 `videos/mohan` (53,6 s, 23 escenas), 1080x1920, 30 fps. Costo real de ElevenLabs: Llorona 1 421 créditos por toma y Mohán 771 por toma (el conector genera 2 tomas por defecto: ≈ 2 842 y 1 542 gastados; plan gratis = 10 000/mes); arte, audio y render son locales y gratis.
+Pipeline reproducible que produjo la serie **Susurros del Pueblo**: ep. 1 `videos/llorona` (99 s, 29 escenas) y ep. 2 `videos/mohan` (53,6 s, 23 escenas) y ep. 3 `videos/patasola` (98,3 s, 42 escenas, con minihistoria), 1080x1920, 30 fps. Costo real de ElevenLabs: Llorona 1 421 créditos por toma y Mohán 771 por toma (el conector genera 2 tomas por defecto: ≈ 2 842 y 1 542 gastados; plan gratis = 10 000/mes); arte, audio y render son locales y gratis.
 
 **Versión aprobada por el usuario: v6** (voz Lázaro + el estilo plano con fauna y atrezo). Commit `46b5885` en `claude/zen-wright-4r157n`; el MP4 no se versiona (60 MB, se regenera con el flujo de abajo).
 Antes de escribir composiciones, carga también `/hyperframes` (contrato de render) y `/hyperframes-cli`.
@@ -107,13 +107,26 @@ Conectores evaluados y descartados: ver `references/conectores.md`.
   - **Fundido cruzado entre escenas**: dos cosas lo rompen y daban una caída a negro en cada corte (también en La Llorona): (1) el `#root` de cada escena tenía fondo opaco (`#04060d`) y tapaba la escena anterior mientras la nueva entraba; (2) clips contiguos en la misma `data-track-index` no se solapan. Solución (ya en `build.py`): `#root{background:transparent}` y alternar pistas (`1` / `5`) en los hosts de escena; fundido de entrada 0,35 s.
   - Los enlaces firmados de `words_download_url` exigen la URL **completa** (con `response-content-disposition=…`); sin ese parámetro devuelven 403.
   - `scaffold.sh` sigue siendo válido; el ejemplo completo de escenas con el kit nuevo está en `scripts/ejemplos/mohan/`.
+- **Episodio 3 (La Patasola, 98 s + minihistoria, 42 escenas), lo aprendido**:
+  - **Origen de GSAP en SVG = centro del bbox.** Animar `x` en un grupo con `scale≠1` (sobre todo `scaleX` negativo, o con un hacha/leña «sostenida» que ensancha el bbox) desplaza la figura `ox·(1−scale)`: usa `svgOrigin:"0 0"` en el propio tween (ver `s13`, leñador volteado: `FT(#l-pos,{x:1110,svgOrigin:"0 0"},{x:850})`).
+  - **Un tween de `x`/`y` sobre un `<g transform="translate(x,y)">` pisa esa traslación** y el grupo salta al borde de la pantalla (pasó con los reflejos de `s38`). Si la posición vive en el `translate`, anima solo `opacity`/`scale` o anida un `<g>` interno.
+  - **Ojos que brillan dentro de una silueta**: el tinte `sil` apaga todo; en `patasola()` los ojos van en una capa sin tinte dentro de `<g id=i>` (así siguen el salto `{i}-pos`/`{i}`).
+  - `person(kind="woman", old=True)` ya no pinta bigote (solo `kind=="man"`); las arrugas sí.
+  - Los subtítulos (`.cg`, `bottom:900px`) ocupan y≈830–1030 de los 1920 px: una cara o un detalle en esa franja queda tapado. Para planos de rostro, pon el rostro por encima de y≈800 o por debajo de y≈1060.
+  - **Minihistoria**: tarjeta «MINIHISTORIA» (`s29`, ámbar, insignia pequeña) + luz de farol (`PAL "amber"` / `TINT "amber"`) en 4-5 escenas de 2-3 s; la última línea del relato (el giro) cae en la escena de cierre del giro, y el cierre vuelve al azul nocturno con la tarjeta final.
+  - Presupuesto real: guion 1 246 car. → voz 94,5 s → vídeo 98,3 s (`END`); costó 2 722 créditos con 2 tomas (1 361 por toma, 1 246 + etiquetas).
+  - Mezcla simulada antes de renderizar (voz×0.92 + cama×0.78): pico −1,19 dB, RMS −17,0 dB. Cama con tiple Karplus-Strong solo en la minihistoria; silbido largo sobre `wtime(6,"silb")`.
+  - Higiene de git: los `renders/snap*/` pesan decenas de MB; están en `.gitignore`. No versionar snapshots.
+  - Ejemplo completo: `scripts/ejemplos/patasola/` (`build.py` con 42 escenas, helpers `W()`, `HAS`, `STEP`, `HOP`, `GLOW`, `ZOOMFIG`, `VEIL`; `audio.py`; `guion.txt`).
 - La referencia de estilo (video de TikTok de leyenda rural): 2D plano 9:16, paleta nocturna, ojos grandes con esclerótica blanca, subtítulos al centro con palabra resaltada, planos amplios con mucha profundidad (copas, hierba, animales). Los vectores "Open Peeps" y similares no son animables: dibujar todo en SVG con rig propio.
 
 ## 6. Referencias
 
 - `references/conectores.md` — auditoría de conectores/herramientas gratis (voz, arte, video) y siguiente paso para subir calidad.
-- `scripts/` — plantilla completa (art/build/audio/voice/align + guion de ejemplo). Ejemplos vivos: `videos/llorona` y `videos/mohan`.
+- `scripts/` — plantilla completa (art/build/audio/voice/align + guion de ejemplo). Ejemplos vivos: `videos/llorona`, `videos/mohan` y `videos/patasola`.
 - `scripts/art.py` ya incluye el **kit de El Mohán** (episodio 2): `mohan_sit/mohan_bust` (rig con tiple, tabaco, garras, ojos que brillan; tinte `sil` = silueta), `hand_rising`, `water_eyes`, `canoe` (con pescador, farol y caña), `net`, `cave` (con luz dorada), `coin_pile/chest/idol/sparkle`, `offerings` (tabaco, sal, aguardiente), `smoke`, `notes`, `clothes`, `whirl`, `boulder`, `hat_float`.
+- `scripts/art.py` también incluye el **kit de La Patasola** (episodio 3): `patasola(i,p,x,y,s,flip,tint,eyes,open_)` (un solo pie, ojos de brasa que brillan incluso en silueta, colmillos), `patasola_bella` (la mujer hermosa del engaño), `pat_head/pat_eyes`, `footprint` (la huella de un solo pie), `guadual`, `palma_cera`, `machete`.
+- `scripts/ejemplos/patasola/` — `build.py` (42 escenas con minihistoria), `audio.py` (silbido, machete, saltos, tiple, fogón, perros, gallinas) y `guion.txt` (1 246 car.): **plantilla de referencia del formato fijo de 98 s**.
 - `scripts/ejemplos/mohan/` — `build.py` (23 escenas, helpers `wt/lw/wk`, `NEAR`, `TITLE_CSS`, `FLOATUP`, `WATER_TOP`, `EYES_AT`, `EMBER_AT`), `audio.py` (tiple Karplus-Strong, burbujas, red, chapoteo, ofrendas, marea, latido) y `guion.txt`.
 
 ## 7. La serie «Susurros del Pueblo»
