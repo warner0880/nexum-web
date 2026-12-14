@@ -54,3 +54,10 @@ videos/patasola/renders/work-*/
 videos/patasola/renders/.*hf-transaction-*/
 videos/patasola/assets/audio/el/master.wav
 videos/patasola/renders/snap*/
+videos/sombreron/.hyperframes/
+videos/sombreron/node_modules/
+videos/sombreron/renders/*.mp4
+videos/sombreron/renders/work-*/
+videos/sombreron/renders/.*hf-transaction-*/
+videos/sombreron/assets/audio/el/master.wav
+videos/sombreron/renders/snap*/
