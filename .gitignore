@@ -47,3 +47,9 @@ videos/mohan/renders/*.mp4
 videos/mohan/renders/work-*/
 videos/mohan/renders/.*hf-transaction-*/
 videos/mohan/assets/audio/el/master.wav
+videos/patasola/.hyperframes/
+videos/patasola/node_modules/
+videos/patasola/renders/*.mp4
+videos/patasola/renders/work-*/
+videos/patasola/renders/.*hf-transaction-*/
+videos/patasola/assets/audio/el/master.wav
