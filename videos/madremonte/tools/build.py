@@ -117,7 +117,7 @@ DECOR = {}     # sid -> dict(bats=n)  (lo rellena BG_NIGHT)
 def decor_js(sid):
     c = DECOR.get(sid)
     if not c: return ""
-    d = DUR[sid]; js = FT(f".{sid}-wisp", {"x": -70}, {"x": 70, "duration": d, "ease": "none"}, 0)
+    d = DUR[sid]; js = FT(f".{sid}-wisp", {"x": -70}, {"x": 70, "duration": d, "ease": "none"}, 0) if c.get("wisp", True) else ""
     if c.get("owl"): js += OWL(sid, d)
     if c.get("shoot") is not None: js += SHOOT(sid, c["shoot"])
     js += SWAY(f".{sid}-canopy-l", 1.0, d, "-30 -30") + SWAY(f".{sid}-canopy-r", 1.0, d, "1110 -30", 0.0)
@@ -273,7 +273,7 @@ def BG_BOSQUE(p, seed=3, horizon=1280, moon_xy=None, dens=1.0, vines=True, frame
     if vines: s += bejucos(p, [40 + k * (1000 // nvines) + (k * 37) % 40 for k in range(nvines)], -20, seed + 5, (220, 520))
     if frame:
         s += canopy(p, "l", seed + 7, col="#02070a", rim="#2d6a3a") + canopy(p, "r", seed + 8, col="#02070a", rim="#2d6a3a", reach=360, drop=270)
-        DECOR[p] = {"bats": 0, "owl": False, "shoot": None}
+        DECOR[p] = {"bats": 0, "owl": False, "shoot": None, "wisp": False}
     return s
 
 def VINES(p, d=None, deg=3.2, per=2.8, sel=None):
@@ -362,7 +362,7 @@ def s01():
     p = "s01"; d = DUR[p]
     s = BG_BOSQUE(p, 3, 1300, (830, 470, 90), 1.0)
     s += mm_eyes(p, f"{p}e1", 300, 800, 1.15, 34) + mm_eyes(p, f"{p}e2", 780, 720, .8, 30) + birds(p, 7, 5, 640, 1.1, "#0a1a12") + SUELO(p, 1330, 4, True, 3, trunks=((40, 190), (1040, 210)))
-    html, css = TITLE2(p, "SAL DEL", "MONTE", 280)
+    html, css = TITLE2(p, "SAL DEL", "MONTE", 292)
     js = CAM(p, 1.0, 1.14, 0, 0, 0, -10) + PAR(p, "fz1", 0, -40) + PAR(p, "fz2", 0, -70) + VINES(p, d, 2.2, 2.4)
     js += FLOCK(p, lw(p, 0, 5), 2.4, 7, "flock", -420, 1500, 50) + EYES_ON(f"{p}e1", .2, [1.4]) + EYES_ON(f"{p}e2", 1.0)
     js += FT(f"#{p}-t", {"opacity": 0, "scale": .9, "y": 16}, {"opacity": 1, "scale": 1, "y": 0, "duration": .5, "ease": "back.out(1.6)"}, .15)
@@ -374,7 +374,7 @@ def s02():
     s = defs(p, "tormenta") + sky(p, "tormenta") + stars(p, 8, 150, 900) + wisps(p, 3, [380, 620], "#7d93cf", .08) + hills(p, 1240, "#020805", 5, 70) + palma_cera(p, 130, 1330, 1.0, "#020805", "#2d6a3a", h=900) + palma_cera(p, 960, 1330, .8, "#020805", "#2d6a3a", h=760)
     s += copas(p, 1300, 4, "#020805", "#2d6a3a", 14, 90, 190) + SUELO(p, 1330, 6, True, 3, "#04150c") + person(f"{p}a", p, 560, 1640, .85, "man", "back", "scared", True, shirt="#a89a74", pants="#3a322c", tint="night")
     ry, jr = RAYOS(p, [(lw(p, 0, 9), 700, -20, 600, 1250, 3), (lw(p, 0, 12) - .1, 330, -20, 400, 1240, 8)], "#cfe6ff", .5)
-    html, css = TITLE2(p, "SAL DEL", "MONTE", 280)
+    html, css = TITLE2(p, "SAL DEL", "MONTE", 292)
     js = CAM(p, 1.04, 1.12, 0, 0, 0, -16) + jr + SHAKE(p, lw(p, 0, 9), 10, 6, .045)
     return wrap(p, s + ry, js, html, css)
 
@@ -397,7 +397,7 @@ def s04():
     s += MV(f"{p}m", madremonte(f"{p}m", p, 0, 0, 1.0, 1, "sil", True, 6, 9))
     s += f'<g class="{p}-far">' + mountains(p, 1330, [("#071a10", 300, "#2f6a46"), ("#05120b", 230, "#3d8058")]) + '</g>' + copas(p, 1480, 7, "#020805", "#2d6a3a", 12, 100, 190) + fog(p, [1280, 1430], .25, "#9fd0b0") + SUELO(p, 1560, 12, False, 2)
     html = f'<div id="{p}-t"><span>LA MADREMONTE</span></div>'
-    css = TITLE_CSS(f"#{p}-t", 280, 124, "#f6f1de")
+    css = TITLE_CSS(f"#{p}-t", 292, 124, "#f6f1de")
     js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + FOG(p, 100) + MOVE(f"{p}m", 540, 540, 0, d, 1740, 1560, .8, .86, "power1.out") + EYES_ON(f"{p}m-eyes", lw(p, 1, 12) - .1, [], .5)
     js += FT(f"#{p}-t", {"opacity": 0, "scale": .9, "y": 16}, {"opacity": 1, "scale": 1, "y": 0, "duration": .55, "ease": "back.out(1.5)"}, round(lw(p, 1, 12) - .15, 3)) + VINES(p, d, 3, 2.6, f".{p}-{p}mv")
     return wrap(p, s, js, html, css)
@@ -466,6 +466,375 @@ def s10():
     js += FT(f"#{p}f-eyes", {"scale": 1, "svgOrigin": "0 0"}, {"scale": 1.16, "duration": .35, "ease": "power2.out", "yoyo": True, "repeat": 1, "immediateRender": False}, round(lw(p, 4, 7), 3)) + TO(f"#{p}-red", {"opacity": .2, "duration": .6, "ease": "power1.in"}, round(lw(p, 4, 9), 3))
     return wrap(p, s, js)
 
+# ---------------------------------------------------------------- helpers del bloque 2
+def AXE_HOLD(i):
+    return (f'<g transform="translate(-44,-212)"><g id="{i}-axe"><g transform="translate(0,118) rotate(-20)">'
+            '<rect x="-5" y="-96" width="10" height="130" rx="4" fill="#6a4a2a"/><path d="M-6 -96 Q-46 -108 -52 -66 Q-30 -60 -6 -72Z" fill="#aab6c4"/></g></g></g>')
+
+def RIFLE_HOLD(): return escopeta(44, -188, .8, 0)
+
+def ARMS(i, aL, aR): return SET(f"#{i}-aL", {"rotation": aL, "svgOrigin": "0 0"}, 0) + SET(f"#{i}-aR", {"rotation": aR, "svgOrigin": "0 0"}, 0)
+
+def DARK(op=.4, col="#000"): return f'<rect width="1080" height="1920" fill="{col}" opacity="{op}"/>'
+
+def LEAVES(p, n, seed, y0, y1, cls="lf", sz=(34, 60)):
+    r = R(seed); return "".join(f'<g class="{p}-{cls}" id="{p}-{cls}{k}">{hoja(r.uniform(60, 1020), r.uniform(y0, y1), r.uniform(*sz), r.uniform(-90, 90), MM_MOSS2 if k % 2 else "#4f8a3a")}</g>' for k in range(n))
+
+# ---------------------------------------------------------------- 11 · el cazador que mata por gusto
+def s11():
+    p = "s11"; d = DUR[p]
+    s = BG_BOSQUE(p, 11, 1250, None, .9, True, True, 50) + DARK(.28) + SUELO(p, 1380, 13, False, 2)
+    s += venado(f"{p}d", p, 810, 1560, .95, -1, None, "#6a5236", "#c0a478") + mm_eyes(p, f"{p}e", 560, 560, 2.2, 34)
+    s += person(f"{p}h", p, 250, 1560, 1.4, "man", "side", "calm", True, shirt="#7a6a48", pants="#3a2e26", mustache=True, tint="bosque", hold=RIFLE_HOLD())
+    js = CAM(p, 1.0, 1.14, 0, -40, 0, -10) + PAR(p, "fz1", 0, -40) + VINES(p, d, 2.4, 2.4) + ARMS(f"{p}h", -80, -68) + DEER(f"{p}d", d)
+    js += EYES_ON(f"{p}e", lw(p, 5, 4), [lw(p, 5, 4) + 1.3], .5) + FT(f"#{p}h-body", {"rotation": -1.2, "svgOrigin": "0 0"}, {"rotation": 1.2, "duration": 1.6, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.6))}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 12 · el que tala sin pedir permiso
+def s12():
+    p = "s12"; d = DUR[p]
+    s = BG_BOSQUE(p, 12, 1250, None, .9, True, False, 50) + DARK(.3) + tronco(800, -140, 1580, 230, "#0a1c12", "#4a8a5a", 41, True, mc=("#1a4a2a", "#2a6a3a"), mdens=1.2) + SUELO(p, 1450, 14, False, 2)
+    sp, jsp = SPARKS(p, [(660, 1190), (655, 1215)], lw(p, 5, 9) + .3, d, .9, 5, 120, 150, "sp", "#d8b27a", "#a8743a")
+    s += person(f"{p}l", p, 400, 1580, 1.35, "man", "side", "angry", True, shirt="#c9d6b4", vest="#6a3a2a", mustache=True, tint="bosque", hold=AXE_HOLD(f"{p}l")) + sp
+    s += mm_eyes(p, f"{p}e", 800, 330, 1.3, 30) + ramas_fg(p, 12)
+    js = CAM(p, 1.0, 1.14, 0, -60, 0, -10) + VINES(p, d, 2.4, 2.4) + ARMS(f"{p}l", -62, -50) + CHOP(f"{p}l-axe", lw(p, 5, 9) + .25, 3, .9, -30, 44, "-20 -120") + jsp
+    js += EYES_ON(f"{p}e", lw(p, 5, 10), [lw(p, 5, 12) + .6], .5)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 13 · el que envenena el río
+def s13():
+    p = "s13"; d = DUR[p]
+    s = BG_BOSQUE(p, 13, 1180, None, .8, True, False, 50) + DARK(.25)
+    s += f'<path d="M-20 1360 Q300 1330 540 1350 T1100 1340 L1100 1500 L-20 1500Z" fill="#06160e"/><rect x="0" y="1440" width="1080" height="500" fill="#0a2a30"/><rect x="0" y="1440" width="1080" height="500" fill="#000" opacity=".25"/>'
+    s += f'<g class="{p}-waves">' + "".join(f'<path d="M{-80 + k*210} {1500 + (k % 4) * 90} q60 -16 120 0 t120 0" stroke="#7fb8b0" stroke-width="4" fill="none" opacity=".4"/>' for k in range(10)) + '</g>'
+    s += f'<g id="{p}-stain" opacity="0"><ellipse cx="640" cy="1560" rx="420" ry="120" fill="#7a8a2a" opacity=".55"/><ellipse cx="640" cy="1560" rx="300" ry="80" fill="#4a2a5a" opacity=".6"/><ellipse cx="640" cy="1560" rx="160" ry="44" fill="#1a0c22" opacity=".7"/></g>'
+    s += f'<path id="{p}-pour" d="M582 1262 Q590 1400 626 1556" stroke="#6a8a2a" stroke-width="10" fill="none" stroke-linecap="round" opacity="0"/>'
+    pb = f'<g id="{p}-bk" transform="translate(98,-152)">' + balde(0, 0, .9, 0) + '</g>'
+    s += person(f"{p}m", p, 320, 1400, 1.2, "man", "side", "calm", True, shirt="#8a7a5a", pants="#3a2e26", tint="bosque", hold=pb)
+    for k, (fx, fy, fs, fr) in enumerate(((820, 1620, 1.3, 172), (360, 1720, 1.1, 188), (930, 1780, 1.0, 176), (560, 1690, 1.15, 184))): s += f'<g id="{p}-fi{k}" opacity="0">' + pez_muerto(fx, fy, fs, fr) + '</g>'
+    js = CAM(p, 1.0, 1.12, 0, -30, 0, -10) + VINES(p, d, 2.4, 2.4) + FT(f".{p}-waves", {"x": -30}, {"x": 30, "duration": d, "ease": "sine.inOut"}, 0) + ARMS(f"{p}m", -42, -60)
+    tp = lw(p, 5, 16)
+    js += FT(f"#{p}-bk", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 62, "duration": .6, "ease": "power2.inOut", "immediateRender": False}, round(tp - .3, 3))
+    js += FT(f"#{p}-pour", {"opacity": 0, "strokeDasharray": 400, "strokeDashoffset": 400}, {"opacity": 1, "strokeDashoffset": 0, "duration": .45, "ease": "none", "immediateRender": False}, round(tp + .25, 3))
+    js += FT(f"#{p}-stain", {"opacity": 0, "scale": .2, "svgOrigin": "640 1560"}, {"opacity": 1, "scale": 1.15, "duration": 2.2, "ease": "power2.out", "immediateRender": False}, round(tp + .6, 3))
+    for k in range(4): js += FT(f"#{p}-fi{k}", {"opacity": 0, "y": 20}, {"opacity": 1, "y": 0, "duration": .5, "ease": "power1.out", "immediateRender": False}, round(tp + 1.0 + k * .4, 3))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 14 · primero el viento se detiene
+def s14():
+    p = "s14"; d = DUR[p]; ts = lw(p, 6, 4)
+    s = BG_BOSQUE(p, 14, 1280, (840, 470, 80), 1.0, True, True, 60) + SUELO(p, 1400, 15, True, 2) + LEAVES(p, 12, 3, 420, 1300)
+    s += person(f"{p}m", p, 540, 1640, .9, "man", "back", "calm", True, shirt="#a89a74", pants="#3a322c", tint="bosque")
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + VINES_STOP(p, ts, f".{p}-vine", 7) + FT(f".{p}-fern", {"rotation": -3, "svgOrigin": "540 1500"}, {"rotation": 3, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, 0) + TO(f".{p}-fern", {"rotation": 0, "duration": .3}, round(ts, 3))
+    for k in range(12): js += FT(f"#{p}-lf{k}", {"x": -240 - k * 30, "y": 0, "rotation": -80, "svgOrigin": "0 0"}, {"x": 280 + (k % 4) * 60, "y": 80 + (k % 5) * 30, "rotation": 120, "duration": max(.6, ts + .2), "ease": "power3.out"}, 0)
+    js += FT(f"#{p}m-head", {"rotation": -4, "svgOrigin": "0 40"}, {"rotation": 4, "duration": 1.5, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.5))}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 15 · un trueno sin nubes
+def s15():
+    p = "s15"; d = DUR[p]
+    s = defs(p, "tormenta") + sky(p, "tormenta") + stars(p, 15, 170, 1000) + moon(p, 250, 420, 80) + hills(p, 1250, "#020805", 7, 70) + palma_cera(p, 90, 1360, 1.2, "#020805", "#2d6a3a", h=980) + palma_cera(p, 990, 1340, .9, "#020805", "#2d6a3a", h=820)
+    s += copas(p, 1320, 8, "#020805", "#2d6a3a", 14, 90, 190) + SUELO(p, 1380, 16, False, 2, "#04150c") + person(f"{p}m", p, 540, 1660, 1.0, "man", "front", "scared", True, shirt="#a89a74", pants="#3a322c", tint="night")
+    ry, jr = RAYOS(p, [(lw(p, 6, 7) - .05, 800, -20, 700, 1260, 5), (lw(p, 6, 8) + .5, 260, -20, 340, 1260, 12)], "#cfe6ff", .6)
+    js = CAM(p, 1.0, 1.14, 0, 0, 0, -12) + jr + SHAKE(p, lw(p, 6, 7), 14, 8, .045) + FT(f"#{p}m-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": -8, "duration": .4, "ease": "power2.out", "immediateRender": False}, round(lw(p, 6, 7) - .1, 3))
+    return wrap(p, s + ry, js)
+
+# ---------------------------------------------------------------- 16 · los árboles se cierran, los caminos desaparecen
+def s16():
+    p = "s16"; d = DUR[p]; t0 = lw(p, 7, 0) + .6; t1 = lw(p, 7, 3)
+    s = BG_BOSQUE(p, 16, 1260, None, 1.0, True, False, 40) + SUELO(p, 1380, 17, True, 2)
+    s += f'<rect id="{p}-sealed" x="0" y="1300" width="1080" height="700" fill="#03100a" opacity="0"/>'
+    for k, (x, w) in enumerate(((-130, 210), (-20, 190), (1210, 210), (1100, 190))): s += f'<g id="{p}-cl{k}">' + tronco(x, -120, 1960, w, "#030c07", "#3f7a48", 50 + k, True, mc=("#1a4a2a", "#2a6a3a"), mdens=.8) + '</g>'
+    s += person(f"{p}m", p, 540, 1620, .85, "man", "front", "scared", True, shirt="#a89a74", pants="#3a322c", tint="bosque")
+    s += mm_eyes(p, f"{p}e", 540, 420, 1.2, 30)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + VINES(p, d, 2.8, 2.2)
+    for k in range(4): js += FT(f"#{p}-cl{k}", {"x": 0}, {"x": (360 if k < 2 else -360) - (k % 2) * 80, "duration": max(.6, t1 - t0), "ease": "power2.inOut", "immediateRender": False}, round(t0 + (k % 2) * .25, 3))
+    js += FT(f"#{p}-sealed", {"opacity": 0}, {"opacity": .85, "duration": 1.4, "ease": "power1.in", "immediateRender": False}, round(t0, 3)) + EYES_ON(f"{p}e", t1, [], .5)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 17 · caminas, caminas…
+def s17():
+    p = "s17"; d = DUR[p]
+    s = BG_BOSQUE(p, 17, 1270, (800, 480, 80), 1.1, True, True, 50) + SUELO(p, 1390, 18, True, 3)
+    s += person(f"{p}m", p, 360, 1640, 1.15, "man", "side", "calm", True, shirt="#a89a74", pants="#3a322c", tint="bosque")
+    for k, x in enumerate((1200, 1560, 1980)): s += f'<g class="{p}-run">' + tronco(x, -140, 1560, 150 + 30 * k, "#05120a", "#3f7a48", 60 + k, True, mc=("#1a4a2a", "#2a6a3a"), mdens=.7) + '</g>'
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, -8) + PAR(p, "fz0", 0, -180) + PAR(p, "fz1", 0, -420) + PAR(p, "fz2", 0, -820) + PAR(p, "run", 0, -1800) + PAR(p, "fern", 0, -700) + STEP(f"{p}m", 0, d, .6, 26, ("aL", "aR"), 8) + VINES(p, d, 2.2, 2.4)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 18 · … y siempre vuelves al mismo árbol
+def s18():
+    p = "s18"; d = DUR[p]
+    s = BG_BOSQUE(p, 18, 1270, None, .8, True, False, 40) + DARK(.12) + SUELO(p, 1400, 19, False, 2) + arbol_marca(p, 560, 1760, .9)
+    s += person(f"{p}m", p, 250, 1710, .75, "man", "back", "scared", True, shirt="#a89a74", pants="#3a322c", tint="bosque")
+    js = CAM(p, 1.0, 1.22, 0, 0, 0, 60, "power1.in") + VINES(p, d, 2.2, 2.4) + SWAY(f"#{p}-cinta", 4, 1.1, "0 -380") + FT(f"#{p}m-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 10, "duration": .6, "ease": "power2.out", "immediateRender": False}, round(lw(p, 8, 5), 3))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 19 · hasta que la ves (los ojos arriba)
+def s19():
+    p = "s19"; d = DUR[p]
+    s = BG_BOSQUE(p, 19, 1270, None, 1.0, True, True, 40) + DARK(.5) + SUELO(p, 1420, 20, False, 2)
+    s += mm_eyes(p, f"{p}e", 540, 430, 2.8, 36) + person(f"{p}m", p, 540, 1700, .85, "man", "back", "scared", True, shirt="#a89a74", pants="#3a322c", tint="bosque")
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + VINES(p, d, 2.4, 2.4) + EYES_ON(f"{p}e", lw(p, 9, 3) - .15, [lw(p, 9, 3) + 1.2], .55) + FT(f"#{p}m-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": -6, "duration": .8, "ease": "power2.out", "immediateRender": False}, round(lw(p, 9, 2), 3))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 20 · una sombra inmensa de musgo y hojas
+def s20():
+    p = "s20"; d = DUR[p]
+    s = BG_BOSQUE(p, 20, 1280, (200, 430, 80), .9, True, False, 50)
+    s += MV(f"{p}m", madremonte(f"{p}m", p, 0, 0, 1.0, 1, "bosque", True, 8, 7)) + SUELO(p, 1500, 21, False, 2)
+    for k, x in enumerate((60, 330, 780, 1030)): s += tronco(x, -140, 1980, 120 + 25 * (k % 2), "#030c07", "#3f7a48", 70 + k, True, mc=("#1a4a2a", "#2a6a3a"), mdens=.7)
+    s += person(f"{p}a", p, 540, 1780, .6, "man", "back", "scared", True, shirt="#a89a74", pants="#3a322c", tint="bosque")
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -16) + MOVE(f"{p}m", 540, 540, 0, d, 1960, 1560, 1.0, 1.1, "power2.out") + VINES(p, d, 3, 2.6, f".{p}-{p}mv") + EYES_ON(f"{p}m-eyes", lw(p, 9, 5), [], .5) + VINES(p, d, 2.2, 2.4)
+    js += FT(f"#{p}m-aL", {"rotation": 4, "svgOrigin": "0 0"}, {"rotation": 24, "duration": d, "ease": "sine.out"}, 0) + FT(f"#{p}m-aR", {"rotation": -4, "svgOrigin": "0 0"}, {"rotation": -24, "duration": d, "ease": "sine.out"}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 21 · que te mira desde lo alto (rostro en contrapicado)
+def s21():
+    p = "s21"; d = DUR[p]
+    s = BG_BOSQUE(p, 21, 1300, None, .8, False, False, 50) + DARK(.55)
+    s += mm_face(f"{p}f", p, 540, 360, 1.5, 1, None, 5, False) + person(f"{p}m", p, 540, 1760, .7, "man", "back", "scared", True, shirt="#a89a74", pants="#3a322c", tint="bosque")
+    js = CAM(p, 1.0, 1.2, 0, 0, 0, 120, "power1.inOut") + VINES(p, d, 3, 2.2, f".{p}-{p}fv") + PULSE(f"#{p}f-eyes", d, .8, .6) + FT(f"#{p}f-eyes", {"scale": .9, "svgOrigin": "0 0"}, {"scale": 1, "duration": .6, "ease": "power2.out"}, .15)
+    js += FT(f"#{p}m-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": -12, "duration": .9, "ease": "power2.out"}, .3)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- helpers del bloque 3
+def BG_ALBA(p, seed=3, sun=(790, 700, 120)):
+    """valle al amanecer (luz tibia, cafetales, niebla): fondo de la aparición en otro valle"""
+    s = defs(p, "dawn") + sky(p, "dawn") + wisps(p, seed, [300, 520, 700], "#fbe6c4", .28)
+    s += f'<circle cx="{sun[0]}" cy="{sun[1]}" r="{sun[2] * 2.6}" fill="#ffe2a8" opacity=".18"/><circle cx="{sun[0]}" cy="{sun[1]}" r="{sun[2] * 1.6}" fill="#ffe6b4" opacity=".28"/><circle cx="{sun[0]}" cy="{sun[1]}" r="{sun[2]}" fill="#fff0cc"/>'
+    s += f'<g class="{p}-far">' + mountains(p, 1010, [("#6a8a94", 320, "#b8d0d0"), ("#4a7a64", 240, "#9cc8a8")]) + '</g>' + terraces(p, 1040, 1420, "#3f7a46", "#7ab870", 6, seed) + fog(p, [1000, 1250], .32, "#f6d9b0")
+    return s
+
+# ---------------------------------------------------------------- 22 · el trueno parece hablar (relámpagos que revelan a la gigante)
+def s22():
+    p = "s22"; d = DUR[p]
+    s = BG_BOSQUE(p, 22, 1300, (200, 430, 70), .9, True, True, 50)
+    s += MV(f"{p}m", madremonte(f"{p}m", p, 0, 0, 1.0, 1, "bosque", True, 8, 7)) + SUELO(p, 1520, 23, False, 2) + f'<rect id="{p}-dk" width="1080" height="1920" fill="#000" opacity=".9"/>'
+    t1, t2, t3 = lw(p, 10, 2) - .1, lw(p, 10, 3) + .55, lw(p, 10, 4) + .5
+    ry, jr = RAYOS(p, [(t1, 780, -20, 640, 1180, 4), (t2, 260, -20, 360, 1180, 9), (t3, 560, -20, 520, 1200, 14)], "#cfe6ff", .55)
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -14) + MOVE(f"{p}m", 540, 540, 0, d, 1640, 1580, 1.05, 1.1, "power1.out") + VINES(p, d, 3, 2.6, f".{p}-{p}mv") + jr
+    for t in (t1, t2, t3): js += TO(f"#{p}-dk", {"opacity": .12, "duration": .05}, round(t, 3)) + TO(f"#{p}-dk", {"opacity": .9, "duration": .7, "ease": "power2.out"}, round(t + .22, 3)) + SHAKE(p, t, 12, 6, .045)
+    js += EYES_ON(f"{p}m-eyes", t1 + .1, [], .4)
+    return wrap(p, s + ry, js)
+
+# ---------------------------------------------------------------- 23 · «ESTE ES MI MONTE»
+def s23():
+    p = "s23"; d = DUR[p]
+    s = defs(p, "bosque") + sky(p, "bosque") + stars(p, 23, 110, 800) + moon(p, 250, 780, 105, 2.4)
+    s += MV(f"{p}m", madremonte(f"{p}m", p, 0, 0, 1.0, 1, "bosque", True, 8, 7)) + f'<g class="{p}-far">' + mountains(p, 1420, [("#0a2418", 300, "#3a7a52"), ("#06160e", 220, "#4a9162")]) + '</g>' + fog(p, [1320, 1500], .3, "#9fd0b0") + SUELO(p, 1560, 24, False, 2)
+    html = f'<div id="{p}-t"><span><i id="{p}-w0">ESTE</i> <i id="{p}-w1">ES</i></span><span class="b"><i id="{p}-w2">MI</i> <i id="{p}-w3">MONTE</i></span></div>'
+    css = TITLE_CSS(f"#{p}-t", 292, 130, "#f6f1de") + f' #{p}-t {{ line-height:1.18; }} #{p}-t .b {{ color:#ffcf6e; }} #{p}-t i {{ font-style:normal; display:inline-block; margin:0 .14em; }}'
+    ry, jr = RAYOS(p, [(lw(p, 10, 5) - .05, 160, -20, 220, 1300, 6), (lw(p, 10, 7) - .05, 920, -20, 860, 1300, 10)], "#cfe6ff", .5)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + MOVE(f"{p}m", 540, 540, 0, d, 1700, 1640, .86, .9, "power1.out") + VINES(p, d, 3, 2.6, f".{p}-{p}mv") + EYES_ON(f"{p}m-eyes", .05, [], .4) + WORDS_POP(p, 10, [5, 6, 7, 8]) + jr
+    js += SHAKE(p, lw(p, 10, 5), 14, 7, .045) + SHAKE(p, lw(p, 10, 7), 18, 8, .045) + TO(f"#{p}-t", {"opacity": 0, "duration": .3}, round(d - .5, 3))
+    return wrap(p, s + ry, js, html, css)
+
+# ---------------------------------------------------------------- 24 · al amanecer algunos aparecen en otro valle
+def s24():
+    p = "s24"; d = DUR[p]
+    s = BG_ALBA(p, 24) + SUELO(p, 1450, 25, False, 2, "#244a2a", "#7ab870") + f'<g transform="translate(700,1650) rotate(-90)">' + person(f"{p}m", p, 0, 0, 1.05, "man", "front", "calm", True, shirt="#a89a74", pants="#3a322c", tint="dawn") + '</g>'
+    html = f'<div id="{p}-lab">AL AMANECER</div>'; css = TITLE_CSS(f"#{p}-lab", 300, 112, "#fff0cc")
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -14) + FOG(p, 140) + PAR(p, "far", -20, 20) + FT(f"#{p}m-body", {"y": 0}, {"y": -5, "duration": 1.3, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.3))}, 0) + FT(f"#{p}-lab", {"opacity": 0, "y": 20}, {"opacity": 1, "y": 0, "duration": .5, "ease": "power2.out"}, .55)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 25 · sin saber cómo
+def s25():
+    p = "s25"; d = DUR[p]
+    s = BG_ALBA(p, 25, (300, 700, 110)) + SUELO(p, 1450, 26, False, 2, "#244a2a", "#7ab870") + person(f"{p}m", p, 540, 1640, 1.2, "man", "front", "surprised", True, shirt="#a89a74", pants="#3a322c", tint="dawn")
+    s += "".join(f'<text class="{p}-q" x="{500 + k * 70}" y="1180" font-family="Oswald" font-weight="700" font-size="{110 + k * 18}" fill="#fff0cc" opacity="0" stroke="#3a2a1a" stroke-width="3">?</text>' for k in range(3))
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -14) + FOG(p, 140) + PAR(p, "far", -20, 20) + FT(f"#{p}m-head", {"rotation": -10, "svgOrigin": "0 40"}, {"rotation": 10, "duration": .9, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .9))}, 0)
+    js += FT(f"#{p}m-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 148, "duration": .5, "ease": "power2.out", "immediateRender": False}, .3) + FLOATUP(f".{p}-q", round(lw(p, 11, 9), 3), -300, 30, 1.6, .35, 10)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 26 · otros… nunca aparecen
+def s26():
+    p = "s26"; d = DUR[p]
+    s = BG_BOSQUE(p, 26, 1260, None, .8, True, False, 30) + f'<path d="M300 0 L560 0 L900 1500 L120 1500Z" fill="#cfe6d0" opacity=".07"/>' + fog(p, [1250, 1500], .3, "#cfe6d0") + SUELO(p, 1400, 27, False, 2)
+    s += sombrero_paja(430, 1590, 1.5, -6) + machete(700, 1700, 1.2, 76) + footprint(560, 1780, 1.4, -8) + footprint(600, 1860, 1.4, 6) + fireflies(p, 10, 26, 1200, 1800)
+    js = CAM(p, 1.0, 1.2, 0, 0, 0, -30, "power1.in") + VINES(p, d, 2.4, 2.4) + FOG(p, 120) + FIRE(p, 10)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 27 · solo queda un círculo de musgo
+def s27():
+    p = "s27"; d = DUR[p]
+    s = BG_BOSQUE(p, 27, 1260, None, .8, True, False, 30) + f'<path d="M300 0 L560 0 L900 1500 L120 1500Z" fill="#cfe6d0" opacity=".08"/>' + fog(p, [1250, 1500], .28, "#cfe6d0") + SUELO(p, 1400, 28, False, 2)
+    s += circulo_musgo(p, 540, 1650, 380, 120, 5, 28) + sombrero_paja(540, 1660, 1.3, 4)
+    n = 28; t0 = lw(p, 13, 5)
+    js = CAM(p, 1.0, 1.15, 0, 0, 0, -20, "power1.in") + VINES(p, d, 2.4, 2.4) + FOG(p, 120)
+    for k in range(n): js += GROW(f"#{p}-cm{k}", t0 + k * .045, .4, (.3, 1))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- MINIHISTORIA (luz de farol, tonos cálidos)
+def BG_FINCA(p, seed=5, moon_xy=(850, 500, 90)):
+    """finca cafetera de noche con luz cálida: cielo ámbar, cordillera, cafetales, niebla"""
+    s = defs(p, "amber") + sky(p, "amber") + stars(p, seed, 60, 800) + moon(p, *moon_xy)
+    s += f'<g class="{p}-far">' + mountains(p, 1130, [("#2a1812", 300, "#8a5a32"), ("#1c100c", 230, "#9a6a3a")]) + '</g>' + terraces(p, 1160, 1460, "#2a2418", "#8a6a34", 6, seed) + fog(p, [1100, 1320], .2, "#e8c8a0")
+    return s
+
+def WARM(op=.13): return VEIL("#ff8a30", op)
+
+# ---------------------------------------------------------------- 28 · tarjeta «MINIHISTORIA»
+def s28():
+    p = "s28"; d = DUR[p]
+    s = defs(p, "amber") + sky(p, "amber") + DARK(.25)
+    s += f'<path d="M540 -60 L540 {820 - 150}" stroke="#2a1e14" stroke-width="7"/>' + lantern(f"{p}l", p, 540, 820, 5.4)
+    s += fireflies(p, 12, 41, 900, 1700) + BADGE(p, 540, 330, .3)
+    html = f'<div id="{p}-title"><span class="a">MINIHISTORIA</span></div>'
+    css = TITLE_CSS(f"#{p}-title", 1060, 118, "#ffd27a")
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + FIRE(p, 12) + FT(f"#{p}l-lamp", {"opacity": .8}, {"opacity": 1, "duration": .22, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .22)}, 0)
+    js += FT(f"#{p}l-lamp", {"rotation": -3, "svgOrigin": "540 -60"}, {"rotation": 3, "duration": 1.3, "ease": "sine.inOut", "yoyo": True, "repeat": 2}, 0)
+    js += FT(f"#{p}-badge", {"opacity": 0, "scale": .8, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .6, "ease": "power2.out"}, .15)
+    js += FT(f"#{p}-title", {"opacity": 0, "y": 26, "scale": .94}, {"opacity": 1, "y": 0, "scale": 1, "duration": .4, "ease": "back.out(1.5)"}, .05) + TO(f"#{p}-title", {"opacity": 0, "duration": .25}, d - .3)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 29 · una finca de Caldas
+def s29():
+    p = "s29"; d = DUR[p]
+    s = BG_FINCA(p, 5) + house(p, 540, 1470, 1.9, True, "#e8d8b8", "#8a3a22") + fence(-20, 1100, 1560, "#3a2616", 90, 52) + SUELO(p, 1540, 31, False, 2, "#1c120d", "#8a5a2a") + fireflies(p, 12, 7, 1300, 1800) + WARM(.1)
+    html = f'<div id="{p}-lab">FINCA DE CALDAS</div>'; css = TITLE_CSS(f"#{p}-lab", 300, 104, "#ffd27a")
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -14) + FOG(p, 120) + PAR(p, "far", -20, 20) + FIRE(p, 12) + FT(f"#{p}-lab", {"opacity": 0, "y": 20}, {"opacity": 1, "y": 0, "duration": .5, "ease": "power2.out"}, .1)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 30 · el leñador se burla de pedirle permiso al monte
+def s30():
+    p = "s30"; d = DUR[p]; tm = lw(p, 14, 9)
+    s = BG_FINCA(p, 6, (180, 480, 80)) + SUELO(p, 1450, 32, False, 2, "#1c120d", "#8a5a2a") + fence(560, 1100, 1480, "#3a2616", 80, 50)
+    s += person(f"{p}l", p, 310, 1620, 1.35, "man", "side", "laugh", True, shirt="#c9d6b4", vest="#6a3a2a", mustache=True, tint="amber", hold=AXE_HOLD(f"{p}l"))
+    s += person(f"{p}v", p, 800, 1620, 1.25, "woman", "side", "sad", False, old=True, hairstyle="bun", apron="#d9c9a8", skirt="#5a3a4a", flip=-1, tint="amber", hold=vela(p, 52, -92, .9, f"{p}-fl"))
+    s += fireflies(p, 10, 8, 1300, 1800) + WARM(.1)
+    js = CAM(p, 1.0, 1.12, 0, -20, 0, -10) + FOG(p, 100) + FIRE(p, 10) + ARMS(f"{p}l", -40, -34) + ARMS(f"{p}v", 0, -64) + PULSE(f"#{p}-fl", d, .7, .25)
+    js += FT(f"#{p}l-head", {"rotation": -9, "svgOrigin": "0 40"}, {"rotation": 9, "duration": .2, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int((d - tm + .5) / .2)), "immediateRender": False}, round(max(0, tm - .2), 3))
+    js += FT(f"#{p}l-body", {"y": 0}, {"y": -9, "duration": .2, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .2))}, 0) + FT(f"#{p}v-head", {"rotation": -4, "svgOrigin": "0 40"}, {"rotation": 4, "duration": 1.1, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.1))}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 31 · derribó el árbol más viejo (hachazos)
+def s31():
+    p = "s31"; d = DUR[p]
+    s = BG_BOSQUE(p, 31, 1250, None, .9, True, False, 50) + DARK(.28) + tronco(810, -140, 1580, 240, "#0f2a1a", "#6aa070", 43, True, mc=("#2a6a3a", "#4a8a4a"), mdens=1.4) + SUELO(p, 1450, 33, False, 2)
+    sp, jsp = SPARKS(p, [(665, 1200), (660, 1228)], .3, d, .5, 5, 120, 150, "sp", "#d8b27a", "#a8743a")
+    s += person(f"{p}l", p, 410, 1580, 1.35, "man", "side", "angry", True, shirt="#c9d6b4", vest="#6a3a2a", mustache=True, tint="amber", hold=AXE_HOLD(f"{p}l")) + sp + mm_eyes(p, f"{p}e", 810, 330, 1.3, 30) + WARM(.14)
+    js = CAM(p, 1.0, 1.14, 0, -60, 0, -10) + VINES(p, d, 2.4, 2.4) + ARMS(f"{p}l", -62, -50) + CHOP(f"{p}l-axe", .25, max(2, int(d / .5)), .5, -30, 44, "-20 -120") + jsp + EYES_ON(f"{p}e", lw(p, 15, 2), [], .5)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 32 · el árbol cae
+def s32():
+    p = "s32"; d = DUR[p]; tf = .2; ti = tf + .8
+    s = BG_BOSQUE(p, 32, 1250, None, .9, True, False, 50) + DARK(.28) + SUELO(p, 1450, 34, False, 2)
+    s += f'<g id="{p}-tr">' + tronco(600, -240, 1580, 240, "#0f2a1a", "#6aa070", 43, True, mc=("#2a6a3a", "#4a8a4a"), mdens=1.4) + "".join(hoja(600 + (k - 3) * 50, -200 + (k % 2) * 60, 120, (k - 3) * 25, MM_MOSS2 if k % 2 else MM_MOSS) for k in range(7)) + '</g>'
+    s += "".join(f'<ellipse id="{p}-du{k}" cx="{780 + k * 130}" cy="1610" rx="90" ry="46" fill="#9a7a50" opacity="0"/>' for k in range(5))
+    s += person(f"{p}l", p, 250, 1600, 1.35, "man", "side", "scared", True, shirt="#c9d6b4", vest="#6a3a2a", mustache=True, tint="amber") + WARM(.14)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + ARMS(f"{p}l", 150, 150) + FT(f"#{p}-tr", {"rotation": 0, "svgOrigin": "600 1580"}, {"rotation": 86, "duration": .8, "ease": "power3.in", "immediateRender": False}, tf) + SHAKE(p, ti, 22, 9, .05)
+    for k in range(5): js += FT(f"#{p}-du{k}", {"opacity": 0, "scale": .3, "svgOrigin": f"{780 + k * 130} 1610"}, {"opacity": .7, "scale": 1.5, "duration": .5, "ease": "power2.out", "immediateRender": False}, round(ti + k * .04, 3)) + TO(f"#{p}-du{k}", {"opacity": 0, "duration": .8}, round(ti + .5 + k * .04, 3))
+    js += FT(f"#{p}l-body", {"x": 0}, {"x": -26, "duration": .3, "ease": "power2.out", "immediateRender": False}, round(ti, 3))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 33 · esa noche tronó sin nubes
+def s33():
+    p = "s33"; d = DUR[p]
+    s = defs(p, "tormenta") + sky(p, "tormenta") + stars(p, 33, 150, 1000) + hills(p, 1280, "#020805", 9, 70) + house(p, 780, 1470, 1.3, True, "#c8b898", "#6a2e1e") + SUELO(p, 1500, 35, False, 2, "#04150c")
+    s += tocon(p, 230, 1740, .95) + fog(p, [1200, 1400], .18, "#9fb8d0") + rain(p, 33, 50)
+    ry, jr = RAYOS(p, [(.35, 480, -20, 420, 1280, 21), (1.35, 250, -20, 330, 1280, 22)], "#cfe6ff", .6)
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -10) + jr + SHAKE(p, .35, 14, 8, .045) + SHAKE(p, 1.35, 14, 8, .045) + FOG(p, 100)
+    return wrap(p, s + ry, js)
+
+# ---------------------------------------------------------------- 34 · echó a correr: cada trocha lo devuelve
+def s34():
+    p = "s34"; d = DUR[p]
+    s = BG_BOSQUE(p, 34, 1270, None, 1.1, True, True, 40) + DARK(.2) + SUELO(p, 1390, 36, True, 3)
+    s += person(f"{p}m", p, 350, 1640, 1.2, "man", "side", "scared", True, shirt="#c9d6b4", vest="#6a3a2a", mustache=True, tint="amber", hold=lantern(f"{p}m", p, 58, -88, 1.1))
+    for k, x in enumerate((1200, 1560, 1980)): s += f'<g class="{p}-run">' + tronco(x, -140, 1560, 150 + 30 * k, "#05120a", "#3f7a48", 60 + k, True, mc=("#1a4a2a", "#2a6a3a"), mdens=.7) + '</g>'
+    s += WARM(.12)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -8) + PAR(p, "fz0", 0, -260) + PAR(p, "fz1", 0, -620) + PAR(p, "fz2", 0, -1100) + PAR(p, "run", 0, -2300) + PAR(p, "fern", 0, -900) + STEP(f"{p}m", 0, d, .34, 38, ("aL", "aR"), 12) + VINES(p, d, 3.2, 1.6)
+    js += FT(f"#{p}m-lamp", {"opacity": .75}, {"opacity": 1, "duration": .18, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .18)}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 35 · … al mismo tocón
+def s35():
+    p = "s35"; d = DUR[p]; tf = lw(p, 16, 10) - .1
+    s = BG_BOSQUE(p, 35, 1260, None, .9, True, False, 40) + DARK(.3) + SUELO(p, 1420, 37, False, 2) + tocon(p, 760, 1700, 1.45)
+    s += f'<g id="{p}-fl">' + person(f"{p}m", p, 430, 1640, 1.2, "man", "side", "scared", True, shirt="#c9d6b4", vest="#6a3a2a", mustache=True, tint="amber", hold=lantern(f"{p}m", p, 58, -88, 1.1)) + '</g>' + WARM(.12)
+    js = CAM(p, 1.0, 1.2, 0, -30, 0, -10, "power1.in") + VINES(p, d, 2.4, 2.4) + ARMS(f"{p}m", 120, 130)
+    js += FT(f"#{p}-fl", {"rotation": 0, "svgOrigin": "430 1640"}, {"rotation": -78, "duration": .55, "ease": "power2.in", "immediateRender": False}, round(tf, 3)) + FT(f"#{p}m-lamp", {"opacity": .6}, {"opacity": 1, "duration": .2, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .2)}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 36 · al amanecer lo hallaron sentado ahí, vivo…
+def s36():
+    p = "s36"; d = DUR[p]
+    s = BG_ALBA(p, 36, (250, 700, 110)) + SUELO(p, 1450, 38, False, 2, "#244a2a", "#7ab870")
+    s += person(f"{p}m", p, 560, 1760, 1.5, "man", "front", "blank", True, shirt="#c9d6b4", vest="#6a3a2a", mustache=True, tint="dawn") + tocon(p, 560, 1830, 1.55)
+    s += person(f"{p}a", p, 170, 1680, 1.0, "woman", "side", "surprised", False, hairstyle="braid", apron="#d9c9a8", skirt="#5a3a4a", tint="dawn") + person(f"{p}b", p, 930, 1680, 1.05, "man", "side", "surprised", True, shirt="#a89a74", pants="#3a322c", flip=-1, tint="dawn")
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -14) + FOG(p, 120) + PAR(p, "far", -20, 20) + FT(f"#{p}m-body", {"y": 0}, {"y": -4, "duration": 1.4, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.4))}, 0)
+    js += ARMS(f"{p}a", -40, -20) + ARMS(f"{p}b", -40, -20) + FT(f"#{p}a-head", {"rotation": -4, "svgOrigin": "0 40"}, {"rotation": 4, "duration": 1.2, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.2))}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 37 · con las manos cubiertas de musgo
+def s37():
+    p = "s37"; d = DUR[p]; t0 = lw(p, 17, 7)
+    s = defs(p, "amber") + sky(p, "amber") + DARK(.35) + fireflies(p, 10, 12, 700, 1700)
+    pts = [(-30, -60), (30, -120), (-20, -200), (36, -260), (-10, -330), (60, -190), (-60, -150), (4, -420)]
+    s += mano_arriba(380, 1640, 1.5, 1) + mano_arriba(700, 1640, 1.5, -1)
+    s += musgo_en(p, 0, [(380 + a * 1.5, 1640 + b * 1.0) for a, b in pts], 30, 3) + musgo_en(p, 8, [(700 - a * 1.5, 1640 + b * 1.0) for a, b in pts], 30, 5) + WARM(.1)
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -10) + FIRE(p, 10) + FT(f"#{p}-mg0", {"opacity": 0}, {"opacity": 0, "duration": .01}, 0)
+    for k in range(16): js += GROW(f"#{p}-mg{k}", t0 + .1 + k * .09, .5, (.2, 1))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 38 · el musgo nunca se le quitó
+def s38():
+    p = "s38"; d = DUR[p]
+    s = defs(p, "amber") + sky(p, "amber") + DARK(.3) + fireflies(p, 8, 14, 800, 1700)
+    s += palangana(p, 540, 1700, 1.5) + f'<g id="{p}-hd">' + mano_arriba(540, 1560, 1.35, 1) + musgo_en(p, 0, [(500, 1520), (570, 1450), (520, 1380), (580, 1320), (530, 1260), (470, 1440)], 30, 4) + '</g>'
+    s += f'<g transform="translate(540,1700) scale(1.5)"><path d="M-170 -70 Q0 -20 170 -70 L130 0 L-130 0Z" fill="#7a8896"/><path d="M-170 -70 Q0 -20 170 -70" stroke="#aab6c6" stroke-width="5" fill="none"/></g>'
+    s += "".join(f'<ellipse id="{p}-rp{k}" cx="540" cy="1596" rx="150" ry="30" fill="none" stroke="#cfe0ea" stroke-width="4" opacity="0"/>' for k in range(3)) + WARM(.1)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -8) + FIRE(p, 8)
+    js += FT(f"#{p}-hd", {"x": -26}, {"x": 26, "duration": .22, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .22)), "immediateRender": False}, .15)
+    for k in range(3): js += FT(f"#{p}-rp{k}", {"opacity": .6, "scale": .4, "svgOrigin": "540 1596"}, {"opacity": 0, "scale": 1.15, "duration": 1.1, "ease": "power1.out", "repeat": max(1, int(d / 1.1)), "immediateRender": False}, round(k * .35, 2))
+    for k in range(6): js += GROW(f"#{p}-mg{k}", lw(p, 18, 3) + k * .1, .4, (.4, 1))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 39 · y cada noche le sube más
+def s39():
+    p = "s39"; d = DUR[p]; t0 = lw(p, 18, 10)
+    s = defs(p, "amber") + sky(p, "amber") + stars(p, 39, 70, 800) + f'<g id="{p}-mn">' + moon(p, 540, 520, 120, 2.6) + '</g>' + DARK(.2) + fireflies(p, 8, 15, 800, 1700)
+    s += person(f"{p}m", p, 540, 1860, 2.0, "man", "front", "sad", False, shirt="#c9d6b4", vest="#6a3a2a", mustache=True, tint="amber")
+    pts = [(540, 1412), (470, 1392), (610, 1388), (600, 1330), (470, 1320), (545, 1450), (620, 1440), (455, 1445), (590, 1270), (500, 1255)]
+    s += musgo_en(p, 0, pts, 26, 6) + WARM(.1)
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -10) + FIRE(p, 8) + FT(f"#{p}-mn", {"x": -260}, {"x": 260, "duration": d, "ease": "none"}, 0) + FT(f"#{p}m-body", {"y": 0}, {"y": -6, "duration": 1.6, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.6))}, 0)
+    for k in range(10): js += GROW(f"#{p}-mg{k}", t0 + k * .22, .5, (.2, 1))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 40 · la próxima vez que entres al monte… (entrada al bosque, POV)
+def s40():
+    p = "s40"; d = DUR[p]
+    s = BG_BOSQUE(p, 40, 1300, (820, 460, 80), 1.1, True, True, 60) + SUELO(p, 1380, 41, True, 3) + mm_eyes(p, f"{p}e", 540, 700, .8, 30)
+    s += tronco(20, -140, 1960, 230, "#030c07", "#3f7a48", 80, True, mc=("#1a4a2a", "#2a6a3a"), mdens=.9) + tronco(1060, -140, 1960, 250, "#030c07", "#3f7a48", 81, True, mc=("#1a4a2a", "#2a6a3a"), mdens=.9)
+    js = CAM(p, 1.0, 1.4, 0, 0, 0, 20, "power1.in") + VINES(p, d, 2.4, 2.4) + PAR(p, "fz1", 0, -20) + EYES_ON(f"{p}e", lw(p, 19, 7), [], .6)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 41 · ¿le pedirías permiso? (velas al pie del árbol)
+def s41():
+    p = "s41"; d = DUR[p]
+    s = BG_BOSQUE(p, 41, 1300, None, .9, True, False, 40) + DARK(.3) + SUELO(p, 1450, 42, False, 2) + tronco(540, -260, 1720, 360, "#0f2a1a", "#6aa070", 44, True, mc=("#2a6a3a", "#4a8a4a"), mdens=1.4)
+    s += mm_eyes(p, f"{p}e", 540, 700, 1.6, 34) + vela(p, 410, 1700, 1.5, f"{p}-f0") + vela(p, 540, 1740, 1.8, f"{p}-f1") + vela(p, 670, 1700, 1.5, f"{p}-f2") + WARM(.08)
+    html, css = TITLE2(p, "¿PEDIRÍAS", "PERMISO?", 292, 140)
+    css += f' #{p}-t i {{ font-style:normal; display:inline-block; margin:0 .1em; }}'
+    html = f'<div id="{p}-t"><span><i id="{p}-w0">¿PEDIRÍAS</i></span><span class="b"><i id="{p}-w1">PERMISO?</i></span></div>'
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + VINES(p, d, 2.4, 2.4) + EYES_ON(f"{p}e", .3, [lw(p, 19, 10) + .5], .6) + WORDS_POP(p, 19, [10, 11])
+    for k in range(3): js += FT(f"#{p}-f{k}", {"opacity": .75}, {"opacity": 1, "duration": .2 + k * .03, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / (.2 + k * .03)))}, 0)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 42 · tarjeta final
+def s42():
+    p = "s42"; d = DUR[p]
+    s = defs(p) + sky(p) + stars(p, 42, 90, 1000) + hills(p, 1500, "#070b18", 5, 60) + f'<rect y="1500" width="1080" height="420" fill="#04060d"/>' + fog(p, [1500, 1680], .2)
+    s += BADGE(p, 540, 654, .36)
+    html = (f'<div id="{p}-top"><span>¿PEDIRÍAS PERMISO?</span></div><div id="{p}-name"><span class="n">SUSURROS DEL PUEBLO</span><span class="t">Leyendas y mitos de Colombia</span></div><div id="{p}-black"></div>')
+    css = (TITLE_CSS(f"#{p}-top", 330, 76, "#ffcf6e") + TITLE_CSS(f"#{p}-name", 1110, 92) +
+           f' #{p}-name {{ line-height:1.18; }} #{p}-name .t {{ font-size:38px; font-weight:400; letter-spacing:.24em; text-transform:uppercase; margin-top:12px; color:#c8d4ea; }} #{p}-black {{ position:absolute; inset:0; background:#000; opacity:0; }}')
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + FOG(p)
+    js += FT(f"#{p}-badge", {"opacity": 0, "scale": .85, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .9, "ease": "power2.out"}, .2)
+    js += FT(f"#{p}-name", {"opacity": 0, "y": 24}, {"opacity": 1, "y": 0, "duration": .8, "ease": "power2.out"}, .6) + TO(f"#{p}-black", {"opacity": 1, "duration": 2.0, "ease": "power1.in"}, d - 2.0)
+    return wrap(p, s, js, html, css, fade=False)
+
 # ==== FIN ESCENAS ====
 def _stub(sid):
     def f():
@@ -526,6 +895,10 @@ if "--audio" in sys.argv or not os.path.exists("assets/audio/bed.wav"):
 os.makedirs("compositions", exist_ok=True)
 for sid, f in MAKERS.items(): write(f"compositions/{sid}.html", f())
 write("compositions/captions.html", make_captions())
+import lint as _lint      # robustez (ep. 5): selectores sin elemento, texto fuera de zona segura, escenas estáticas…
+_issues = _lint.run("compositions")
+if _lint.report(_issues) and "--force" not in sys.argv:
+    print("lint: hay ERRORES (usa --force para continuar igualmente)"); sys.exit(2)
 hosts = "".join(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" data-start="{ST[sid]}" data-duration="{DUR[sid]}" data-track-index="{1 if k % 2 == 0 else 5}" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:{k+1}"></div>\n' for k, (sid, _, _) in enumerate(SCENE_DEF))
 index = f'''<!doctype html>
 <html lang="es">

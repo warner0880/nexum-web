@@ -1207,7 +1207,7 @@ def bez(p0, p1, p2, p3, t):
     """punto de una curva cúbica en t (para pegar hojas sobre bejucos/ramas)"""
     u = 1 - t
     return (u**3*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t**3*p3[0], u**3*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t**3*p3[1])
-TINT["bosque"] = "0.60 0 0 0 0.0  0 0.88 0 0 0.02  0 0 0.70 0 0.02  0 0 0 1 0"
+TINT["bosque"] = "0.66 0 0 0 0.0  0 0.76 0 0 0.02  0 0 0.68 0 0.03  0 0 0 1 0"   # más cálido que antes: la piel ya no sale verde lima
 PAL["bosque"] = dict(sky=("#020604", "#071810", "#12301f"), ground="#050c08", tint="bosque")
 PAL["tormenta"] = dict(sky=("#01030a", "#071225", "#16294a"), ground="#04070c", tint="night")
 
@@ -1405,9 +1405,9 @@ def tocon(p, x, y, s=1.0, moss=True, cls=None, hachazos=True):
 
 def arbol_marca(p, x, y, s=1.0, cls=None):
     """el 'mismo árbol': tronco enorme con un hueco que parece una boca, una cinta roja atada y una cicatriz en X. Pies en (x,y); alto ≈ 1 500·s."""
-    o = tronco(0, -1500, 0, 260, "#091810", "#4a8a5a", 91, True)
+    o = tronco(0, -2500, 0, 260, "#16381f", "#86c28c", 91, True, mc=("#2a6a3a", "#4a8a4a"), mdens=1.0)
     o += '<path d="M-52 -520 Q-70 -610 -22 -690 Q40 -700 62 -610 Q70 -520 20 -470 Q-20 -440 -52 -520Z" fill="#010402"/><path d="M-52 -520 Q-70 -610 -22 -690" stroke="#69b061" stroke-width="5" fill="none" opacity=".45"/>'
-    o += '<path d="M-130 -820 l90 -90 M-40 -820 l-90 -90" stroke="#c9b27a" stroke-width="9" stroke-linecap="round" opacity=".75"/>'
+    o += '<path d="M-130 -1150 l90 -90 M-40 -1150 l-90 -90" stroke="#c9b27a" stroke-width="9" stroke-linecap="round" opacity=".75"/>'
     o += '<g id="' + p + '-cinta"><rect x="-120" y="-380" width="240" height="26" fill="#b3261e"/><path d="M96 -380 q40 40 20 120 q-20 -60 -40 -90z" fill="#b3261e"/><path d="M-120 -380 L120 -380" stroke="#e05a4a" stroke-width="4" opacity=".6"/></g>'
     return f'<g transform="translate({x},{y}) scale({s})"' + (f' class="{cls}"' if cls else "") + f'>{o}</g>'
 
