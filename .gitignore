@@ -61,3 +61,5 @@ videos/sombreron/renders/work-*/
 videos/sombreron/renders/.*hf-transaction-*/
 videos/sombreron/assets/audio/el/master.wav
 videos/sombreron/renders/snap*/
+videos/sombreron/renders/final/
+videos/sombreron/renders/*.log
