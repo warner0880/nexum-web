@@ -63,3 +63,15 @@ videos/sombreron/assets/audio/el/master.wav
 videos/sombreron/renders/snap*/
 videos/sombreron/renders/final/
 videos/sombreron/renders/*.log
+
+# Madremonte (ep. 5): artefactos regenerables
+videos/madremonte/.hyperframes/
+videos/madremonte/node_modules/
+videos/madremonte/renders/*.mp4
+videos/madremonte/renders/work-*/
+videos/madremonte/renders/.*hf-transaction-*/
+videos/madremonte/assets/audio/el/master.wav
+videos/madremonte/assets/audio/el/takeB_tight.wav
+videos/madremonte/renders/snap*/
+videos/madremonte/renders/final/
+videos/madremonte/renders/*.log
