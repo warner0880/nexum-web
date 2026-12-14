@@ -1,11 +1,13 @@
 ---
 name: leyenda-tiktok-hyperframes
-description: Hacer un video vertical 9:16 de una leyenda, mito o cuento en español para TikTok/Reels con HyperFrames - guion, voz narradora local y gratis (Piper), ilustración vectorial 2D plana con personajes animados, subtítulos con palabra resaltada sincronizados, banda sonora sintetizada con ducking, revisión por fotogramas y render. Usar cuando pidan "video de una leyenda/mito/historia para TikTok", un video narrado animado en 2D, o repetir el estilo de La Llorona (videos/llorona).
+description: Hacer un video vertical 9:16 de una leyenda, mito o cuento en español para TikTok/Reels con HyperFrames - guion, voz narradora con ElevenLabs (plan gratis, vía conector) o Piper local de respaldo, ilustración vectorial 2D plana con personajes y animales animados, subtítulos con palabra resaltada sincronizados por palabra, banda sonora sintetizada con ducking, revisión por fotogramas y render. Usar cuando pidan "video de una leyenda/mito/historia para TikTok", un video narrado animado en 2D, o repetir el estilo de La Llorona (videos/llorona).
 ---
 
 # Leyenda animada para TikTok con HyperFrames
 
-Pipeline reproducible y **100 % local/gratis** que produjo `videos/llorona` (99 s, 29 escenas, 1080x1920, 30 fps).
+Pipeline reproducible que produjo `videos/llorona` (99 s, 29 escenas, 1080x1920, 30 fps). Costo real de la versión aprobada: 1 421 créditos de ElevenLabs (una toma; plan gratis = 10 000/mes) y cero en el resto (arte, audio y render son locales).
+
+**Versión aprobada por el usuario: v6** (voz Lázaro + el estilo plano con fauna y atrezo). Commit `46b5885` en `claude/zen-wright-4r157n`; el MP4 no se versiona (60 MB, se regenera con el flujo de abajo).
 Antes de escribir composiciones, carga también `/hyperframes` (contrato de render) y `/hyperframes-cli`.
 
 CLI: `node <repo>/.agents/skills/hyperframes/scripts/plugin-cli.mjs <comando>` (en este repo; ver `hyperframes/references/plugin-installation.md`).
@@ -16,7 +18,7 @@ CLI: `node <repo>/.agents/skills/hyperframes/scripts/plugin-cli.mjs <comando>` (
 |---|---|---|
 | Voz | **ElevenLabs v4** (conector de Claude, plan gratis 10 000 car./mes) en una sola toma continua; respaldo local Piper `es_MX-claude-high` | Mucho más humana que Piper. Sin ElevenLabs conectado, usar Piper (`voice.py`) |
 | Subtítulos | Con ElevenLabs: tiempos reales por palabra de `creative_transcribe_audio` (0 créditos), recortados contra la envolvente del audio (`el_import.py`). Con Piper: estimación por energía (`align.py`, ±100 ms) | Verificado: 238/238 arranques de palabra caen sobre voz |
-| Arte | SVG codificado: personajes con rig (ojos que parpadean, caminar, balanceo), parallax, niebla, luciérnagas, tinte nocturno, grano, viñeta | Plano y geométrico; no llega al detalle de ilustraciones pintadas |
+| Arte | SVG codificado: personajes con rig (ojos que parpadean, caminar, balanceo) y detalle de ropa/cara, fauna animada (vacas, perros, gallinas, búho, garza, bandadas), parallax, niebla, luciérnagas, cirros, estrellas fugaces, tinte nocturno | Plano y geométrico, sin volumen ni texturas; no llega a ilustraciones pintadas. Aceptado por el usuario como "ese estilo" |
 | Audio | Sintetizado con numpy (pads, viento, río, grillos, lluvia, pasos, latido, gritos) con ducking bajo la voz | Nunca se escuchó en la sesión de origen: **revisar niveles con ffmpeg**, no a oído |
 
 ## 1. Flujo (en orden)
