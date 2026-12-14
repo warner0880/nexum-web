@@ -8,5 +8,19 @@
     "additionalDirectories": [
       "c:\\Users\\frang\\OneDrive\\Documentos\\YO\\NEXUM ANALYTICS\\NEXUM\\web NEXUM\\src\\components"
     ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/video-skill.py\"",
+            "timeout": 10,
+            "statusMessage": "Revisando si es un video..."
+          }
+        ]
+      }
+    ]
   }
 }

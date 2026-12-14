@@ -1,9 +1,11 @@
 ---
 name: leyenda-tiktok-hyperframes
-description: Hacer un video vertical 9:16 de una leyenda, mito o cuento en español para TikTok/Reels con HyperFrames - guion, voz narradora con ElevenLabs (plan gratis, vía conector) o Piper local de respaldo, ilustración vectorial 2D plana con personajes y animales animados, subtítulos con palabra resaltada sincronizados por palabra, banda sonora sintetizada con ducking, revisión por fotogramas y render. Usar cuando pidan "video de una leyenda/mito/historia para TikTok", un video narrado animado en 2D, o repetir el estilo de La Llorona (videos/llorona).
+description: Hacer un video vertical 9:16 de una leyenda, mito o cuento en español para TikTok/Reels con HyperFrames - guion, voz narradora con ElevenLabs (plan gratis, vía conector) o Piper local de respaldo, ilustración vectorial 2D plana con personajes y animales animados, subtítulos con palabra resaltada sincronizados por palabra, banda sonora sintetizada con ducking, revisión por fotogramas y render. USAR SIEMPRE que el usuario pida hacer, crear, generar o armar un video (de cualquier tema: leyenda, mito, cuento, historia, relato, terror rural, TikTok, Reel, Short, "otro video", "el siguiente video"), un video narrado/animado en 2D, o repetir el estilo de La Llorona (videos/llorona). Se invoca ANTES de planear o escribir nada.
 ---
 
 # Leyenda animada para TikTok con HyperFrames
+
+> **Activación automática.** Esta skill se dispara sola cada vez que el usuario pide hacer un video: (1) el hook `UserPromptSubmit` de `.claude/settings.json` (script `.claude/hooks/video-skill.py`) inyecta la orden de invocarla; (2) la `description` de arriba la hace elegible por sí misma; (3) `CLAUDE.md` lo exige como regla del proyecto. Para apagarla: quitar el bloque `hooks` de `.claude/settings.json`.
 
 Pipeline reproducible que produjo `videos/llorona` (99 s, 29 escenas, 1080x1920, 30 fps). Costo real de la versión aprobada: 1 421 créditos de ElevenLabs (una toma; plan gratis = 10 000/mes) y cero en el resto (arte, audio y render son locales).
 
