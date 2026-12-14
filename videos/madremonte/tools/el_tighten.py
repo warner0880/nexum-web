@@ -6,7 +6,7 @@
 Las etiquetas v4 ([pause], [long pause]) y el tono lento dejan huecos de 1-2,6 s que suman ≈10 s: la voz de La Madremonte salió de 99 s
 (frente a 93,6 s del Sombrerón con 1 265 car.) y el video habría pasado de 103 s. Este paso:
   1) detecta tramos de silencio >= --min-gap (envolvente < -38 dB bajo el pico del 98 %),
-  2) los reduce a --max-pause (o a --long-pause si el tramo original duraba >= 2 s: el respiro antes de la minihistoria),
+  2) los reduce a --max-pause (o a --long-pause si el tramo original duraba >= --long-min, 1,5 s: el respiro antes de la minihistoria, donde cae la tarjeta),
   3) deja 60 ms de cola a cada lado para no morder las consonantes,
   4) reescribe los tiempos de words_raw.json con la misma correspondencia (lineal por tramos).
 Después se usa como siempre:  python3 tools/el_import.py out.wav words_tight.json
@@ -17,7 +17,8 @@ import numpy as np, soundfile as sf
 ap = argparse.ArgumentParser()
 ap.add_argument("mp3"); ap.add_argument("words"); ap.add_argument("out"); ap.add_argument("words_out")
 ap.add_argument("--max-pause", type=float, default=0.55); ap.add_argument("--long-pause", type=float, default=1.1)
-ap.add_argument("--min-gap", type=float, default=0.65); ap.add_argument("--report", action="store_true")
+ap.add_argument("--min-gap", type=float, default=0.65); ap.add_argument("--long-min", type=float, default=1.5, help="silencios >= esto se dejan en --long-pause (el respiro antes de la minihistoria)")
+ap.add_argument("--report", action="store_true")
 a = ap.parse_args()
 
 tmp = tempfile.mktemp(suffix=".wav")
@@ -41,7 +42,7 @@ TAIL = 6                                     # cuadros (60 ms) que se conservan 
 keep = np.ones(len(x), bool); cuts = []      # cuts = (t_original_inicio_del_recorte, segundos_recortados)
 for i0, i1 in runs:
     dur = (i1 - i0) * .010
-    target = a.long_pause if dur >= 2.0 else a.max_pause
+    target = a.long_pause if dur >= a.long_min else a.max_pause
     if dur <= target + .05: continue
     s0 = (i0 + TAIL) * H; s1 = (i1 - TAIL) * H            # zona que se puede recortar
     drop = int((dur - target) * sr)
