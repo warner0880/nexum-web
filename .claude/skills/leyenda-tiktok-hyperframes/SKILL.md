@@ -7,7 +7,7 @@ description: Hacer un video vertical 9:16 de una leyenda, mito o cuento en espa�
 
 > **Activación automática.** Esta skill se dispara sola cada vez que el usuario pide hacer un video: (1) el hook `UserPromptSubmit` de `.claude/settings.json` (script `.claude/hooks/video-skill.py`) inyecta la orden de invocarla; (2) la `description` de arriba la hace elegible por sí misma; (3) `CLAUDE.md` lo exige como regla del proyecto. Para apagarla: quitar el bloque `hooks` de `.claude/settings.json`.
 
-Pipeline reproducible que produjo `videos/llorona` (99 s, 29 escenas, 1080x1920, 30 fps). Costo real de la versión aprobada: 1 421 créditos de ElevenLabs (una toma; plan gratis = 10 000/mes) y cero en el resto (arte, audio y render son locales).
+Pipeline reproducible que produjo la serie **Susurros del Pueblo**: ep. 1 `videos/llorona` (99 s, 29 escenas) y ep. 2 `videos/mohan` (53,6 s, 23 escenas), 1080x1920, 30 fps. Costo real de ElevenLabs: Llorona 1 421 créditos por toma y Mohán 771 por toma (el conector genera 2 tomas por defecto: ≈ 2 842 y 1 542 gastados; plan gratis = 10 000/mes); arte, audio y render son locales y gratis.
 
 **Versión aprobada por el usuario: v6** (voz Lázaro + el estilo plano con fauna y atrezo). Commit `46b5885` en `claude/zen-wright-4r157n`; el MP4 no se versiona (60 MB, se regenera con el flujo de abajo).
 Antes de escribir composiciones, carga también `/hyperframes` (contrato de render) y `/hyperframes-cli`.
@@ -97,9 +97,26 @@ Conectores evaluados y descartados: ver `references/conectores.md`.
 - `ffmpeg tremolo f` mínimo 0.1.
 - `elevenlabsusercontent.com` (MP3 de ElevenLabs) y `at.adobe.com` (subida a Adobe) están bloqueados por defecto: permitir el primero con `update_environment`.
 - Bloqueos de red típicos: huggingface.co (Whisper/Parakeet/clonación de voz), vt.tiktok.com (subir el MP4 de referencia), cdn.jsdelivr.net, hosts de muchos MCP.
+- **Episodio 2 (El Mohán), lo aprendido**:
+  - GSAP **pisa el atributo `transform`** del elemento animado: si animas `scale` con `fromTo` sobre un grupo que ya traía `translate(..) scale(..)`, el escalado original se pierde (la insignia final salió a 1024 px). Pon el `translate/scale` en un `<g>` externo y anima solo un `<g>` interno (con `svgOrigin` en coordenadas locales del padre).
+  - Nada de `random()` de GSAP ni `Math.random()`: calcula desfases fijos en Python (gotas, partículas).
+  - Una lámina de «agua» oscura delante de algo que asoma se ve como un bloque negro si no iguala al río: mejor recortar con `clipPath` en la línea de agua (ver `s09`) y para brazos usar `hand_rising(..., up=N)` (cuánto del brazo asoma antes de la mano).
+  - Ajusta los cortes de escena a las **palabras** (`wt/lw/wk` en `build.py`): el cambio de imagen debe caer cuando se nombra lo que muestra. Imprime `timing.json` y compara con los tiempos por palabra antes de mirar fotogramas.
+  - Escenas de ≈2 s: la acción importante debe ocurrir en el primer segundo (los últimos 0,45 s se solapan con el fundido de la siguiente).
+  - Mezcla: voz + cama no deben pasar de −1 dB de pico; con `data-volume` voz 0.92 / cama 0.78 la mezcla quedó en −1,2 dB pico y −17,4 dB RMS. Para cambiar volúmenes hay que parar el render, editar y relanzarlo (no tocar `index.html` ni `assets/audio` mientras renderiza).
+  - Los enlaces firmados de `words_download_url` exigen la URL **completa** (con `response-content-disposition=…`); sin ese parámetro devuelven 403.
+  - `scaffold.sh` sigue siendo válido; el ejemplo completo de escenas con el kit nuevo está en `scripts/ejemplos/mohan/`.
 - La referencia de estilo (video de TikTok de leyenda rural): 2D plano 9:16, paleta nocturna, ojos grandes con esclerótica blanca, subtítulos al centro con palabra resaltada, planos amplios con mucha profundidad (copas, hierba, animales). Los vectores "Open Peeps" y similares no son animables: dibujar todo en SVG con rig propio.
 
 ## 6. Referencias
 
 - `references/conectores.md` — auditoría de conectores/herramientas gratis (voz, arte, video) y siguiente paso para subir calidad.
-- `scripts/` — plantilla completa (art/build/audio/voice/align + guion de ejemplo). Ejemplo vivo: `videos/llorona`.
+- `scripts/` — plantilla completa (art/build/audio/voice/align + guion de ejemplo). Ejemplos vivos: `videos/llorona` y `videos/mohan`.
+- `scripts/art.py` ya incluye el **kit de El Mohán** (episodio 2): `mohan_sit/mohan_bust` (rig con tiple, tabaco, garras, ojos que brillan; tinte `sil` = silueta), `hand_rising`, `water_eyes`, `canoe` (con pescador, farol y caña), `net`, `cave` (con luz dorada), `coin_pile/chest/idol/sparkle`, `offerings` (tabaco, sal, aguardiente), `smoke`, `notes`, `clothes`, `whirl`, `boulder`, `hat_float`.
+- `scripts/ejemplos/mohan/` — `build.py` (23 escenas, helpers `wt/lw/wk`, `NEAR`, `TITLE_CSS`, `FLOATUP`, `WATER_TOP`, `EYES_AT`, `EMBER_AT`), `audio.py` (tiple Karplus-Strong, burbujas, red, chapoteo, ofrendas, marea, latido) y `guion.txt`.
+
+## 7. La serie «Susurros del Pueblo»
+
+- Mismo formato en cada episodio: gancho de 3 s con texto grande en pantalla (p. ej. «NO PESQUES DE NOCHE»), 6-8 bloques de narración con imagen literal, cierre con pregunta al público + «Sígueme para la próxima leyenda» + tarjeta final con la insignia del canal (`branding/susurros-del-pueblo/icono.svg`, copiada a `assets/brand/`) y el texto en pantalla de cierre (p. ej. «¿TE ATREVERÍAS?»).
+- Cada episodio mejora algo respecto al anterior (ep. 2: kit de arte propio del monstruo, siluetas, texto en pantalla, cortes por palabra, tarjeta final de marca). Anota en `CLAUDE.md` qué se mejoró y qué falta.
+- Antes de cada voz: `account_get_usage` (plan gratis 10 000 créditos/mes) y pedir 1 sola toma si el conector lo permite.

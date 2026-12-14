@@ -16,6 +16,7 @@ TINT = {
     "night": "0.66 0 0 0 0.00  0 0.70 0 0 0.01  0 0 0.92 0 0.035  0 0 0 1 0",
     "dusk":  "1.0 0 0 0 0.0  0 0.80 0 0 0.0  0 0 0.70 0 0.02  0 0 0 1 0",
     "dawn":  "0.80 0 0 0 0.03  0 0.82 0 0 0.03  0 0 0.95 0 0.05  0 0 0 1 0",
+    "sil":   "0.10 0 0 0 0.012  0 0.12 0 0 0.024  0 0 0.20 0 0.07  0 0 0 1 0",
 }
 
 def defs(p, pal="night"):
@@ -28,6 +29,7 @@ def defs(p, pal="night"):
         f'<radialGradient id="{p}-lamp"><stop offset="0" stop-color="#ffd27a" stop-opacity=".7"/><stop offset=".45" stop-color="#ffb347" stop-opacity=".25"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>',
         f'<linearGradient id="{p}-dress" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9bbd6"/></linearGradient>',
         f'<radialGradient id="{p}-skin" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient>',
+        f'<radialGradient id="{p}-gold"><stop offset="0" stop-color="#fff0a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc94a" stop-opacity=".75"/><stop offset="1" stop-color="#c8801a" stop-opacity="0"/></radialGradient>',
         f'<filter id="{p}-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>',
         f'<filter id="{p}-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>',
         f'<filter id="{p}-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>']
@@ -573,3 +575,271 @@ def cypress_row(p, xs, y, s=1.0, col="#0a1a22", rim=None):
         h = 220 + (k * 53 % 90); sc = s * (.9 + (k * 37 % 30) / 100)
         o += f'<g transform="translate({x},{y}) scale({sc:.2f})"><path d="M0 {-h} Q34 {-h*.55} 22 0 L-22 0 Q-34 {-h*.55} 0 {-h}Z" fill="{col}"/>' + (f'<path d="M-2 {-h+10} Q-26 {-h*.55} -18 0" stroke="{rim}" stroke-width="3" fill="none" opacity=".6"/>' if rim else '') + '</g>'
     return o
+
+
+# ======================================================================= EL MOHÁN (episodio 2)
+# Kit del Mohán, del río y de la cueva. Convenciones: pies/origen en (0,0), y negativa hacia arriba;
+# rigs como en person(): <g id=-pos transform=…><g id=…>…</g></g> (GSAP rota el interior con svgOrigin "0 0").
+MO_SKIN, MO_DK, MO_HAIR, MO_HL = "#7d6a52", "#4d3f2f", "#0b1218", "#3a5266"
+BONE, GOLD, GOLD2, GOLDD = "#efe6c8", "#f2c14e", "#ffe28a", "#9a6a1c"
+
+def _tn(p, tint): return (f' filter="url(#{p}-t-{tint})"' if tint else "")
+
+def claw(x, y, rot, L=34, w=5.4, curv=7, col=BONE):
+    """garra curva que apunta a +y antes de rotar"""
+    return (f'<path transform="translate({x:.1f},{y:.1f}) rotate({rot:.1f})" d="M{-w} 0 Q{-w*.5:.1f} {L*.55:.1f} {curv} {L} Q{w*1.2:.1f} {L*.5:.1f} {w} 0Z" '
+            f'fill="{col}" stroke="#000" stroke-opacity=".3" stroke-width="1.2"/>')
+
+def hand_claw(skin=MO_SKIN, dk=MO_DK, L=34):
+    """mano peluda con garras; apunta a +y; origen en la muñeca"""
+    g = f'<ellipse cx="0" cy="14" rx="21" ry="17" fill="{skin}"/><ellipse cx="5" cy="20" rx="12" ry="8" fill="{dk}" opacity=".4"/>'
+    for a in (-26, -9, 9, 26):
+        r = math.radians(a); x0, y0 = math.sin(r) * 15, 24
+        tx, ty = x0 + math.sin(r) * 30, y0 + math.cos(r) * 30
+        g += (f'<path d="M{x0:.1f} {y0} L{tx:.1f} {ty:.1f}" stroke="{skin}" stroke-width="11" stroke-linecap="round"/>'
+              f'<path d="M{x0+2:.1f} {y0} L{tx+2:.1f} {ty:.1f}" stroke="{dk}" stroke-width="4" stroke-linecap="round" opacity=".35"/>')
+        g += claw(tx, ty - 2, -a * .9, L, 5.4, 7 if a > 0 else -7)
+    g += f'<path d="M-16 8 L-34 26" stroke="{skin}" stroke-width="11" stroke-linecap="round"/>' + claw(-34, 25, 40, L * .78, 5, -6)
+    g += f'<path d="M-20 -6 l-6 10 M-9 -8 l-3 12 M3 -8 l1 12 M14 -6 l5 10" stroke="{MO_HAIR}" stroke-width="3" stroke-linecap="round"/>'
+    return g
+
+def hairy_arm(x1, y1, x2, y2, w=24, skin=MO_SKIN, seed=1):
+    """brazo peludo de un segmento (trazo redondeado + pelos perpendiculares)"""
+    r = R(seed); dx, dy = x2 - x1, y2 - y1; L = math.hypot(dx, dy) or 1; nx, ny = -dy / L, dx / L
+    g = (f'<path d="M{x1} {y1} L{x2} {y2}" stroke="{skin}" stroke-width="{w}" stroke-linecap="round"/>'
+         f'<path d="M{x1+nx*w*.28:.1f} {y1+ny*w*.28:.1f} L{x2+nx*w*.28:.1f} {y2+ny*w*.28:.1f}" stroke="{MO_DK}" stroke-width="{w*.35:.1f}" stroke-linecap="round" opacity=".35"/>')
+    for k in range(max(2, int(L / 9))):
+        t = (k + .5) / max(2, int(L / 9)); px, py = x1 + dx * t, y1 + dy * t; sg = r.choice((-1, 1)); ln = r.uniform(7, 13)
+        g += f'<path d="M{px+nx*sg*w*.45:.1f} {py+ny*sg*w*.45:.1f} l{nx*sg*ln:.1f} {ny*sg*ln:.1f}" stroke="{MO_HAIR}" stroke-width="2.4" stroke-linecap="round"/>'
+    return g
+
+def mo_eyes(p, glow=True):
+    out = ""
+    for sx in (-1, 1):
+        cx = sx * 21
+        if glow: out += f'<circle cx="{cx}" cy="-4" r="28" fill="#ffe27a" opacity=".3" filter="url(#{p}-soft)"/>'
+        out += (f'<path d="M{cx-15} -4 Q{cx} -20 {cx+15} -4 Q{cx} 9 {cx-15} -4Z" fill="#fff4b0"/>'
+                f'<ellipse cx="{cx}" cy="-4" rx="4.6" ry="8.4" fill="#1a1006"/><circle cx="{cx+1.6}" cy="-7" r="1.9" fill="#fff"/>')
+    return out
+
+def mo_head(p, i, eyes=True, cigar=False):
+    """cabeza del Mohán en coordenadas locales (centro 0,0): melena enorme, barba larga hasta y≈224, ojos amarillos"""
+    g = f'<g id="{i}-head">'
+    g += (f'<path d="M-100 20 Q-130 -60 -70 -112 Q-40 -156 4 -128 Q46 -158 80 -110 Q136 -64 102 22 Q130 74 92 128 L70 84 L48 130 L26 84 L0 134 L-26 84 L-48 130 L-70 84 L-92 128 Q-130 74 -100 20Z" fill="{MO_HAIR}"/>'
+          f'<path d="M-70 -100 Q-90 -40 -84 10 M-10 -128 Q-24 -80 -22 -56 M60 -108 Q82 -50 80 8" stroke="{MO_HL}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>')
+    g += f'<ellipse cx="0" cy="0" rx="46" ry="53" fill="{MO_SKIN}"/><ellipse cx="0" cy="0" rx="46" ry="53" fill="url(#{p}-skin)"/>'
+    g += f'<path d="M-44 -4 Q-40 -50 0 -52 Q40 -50 44 -4 Q30 -30 0 -28 Q-30 -30 -44 -4Z" fill="#000" opacity=".16"/>'
+    g += f'<path d="M-52 -6 Q-62 -70 -8 -72 Q46 -76 54 -4 Q44 -40 24 -42 L14 -22 L2 -46 L-12 -26 L-26 -46 Q-44 -38 -52 -6Z" fill="{MO_HAIR}"/>'
+    g += f'<path d="M-40 -22 Q-24 -36 -5 -18 L-7 -9 Q-24 -24 -39 -12Z" fill="{MO_HAIR}"/><path d="M40 -22 Q24 -36 5 -18 L7 -9 Q24 -24 39 -12Z" fill="{MO_HAIR}"/>'
+    if eyes: g += f'<g id="{i}-eyes">{mo_eyes(p)}</g>'
+    g += (f'<path d="M-6 4 Q-17 22 -10 29 Q0 35 10 29 Q17 22 6 4 Q0 11 -6 4Z" fill="{MO_DK}"/>'
+          f'<path d="M-36 8 q7 9 2 18 M36 8 q-7 9 -2 18" stroke="#000" stroke-opacity=".25" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+    g += f'<path d="M-36 32 Q-18 18 0 29 Q18 18 36 32 Q20 46 0 40 Q-20 46 -36 32Z" fill="{MO_HAIR}"/>'
+    g += (f'<path d="M-48 18 Q-62 82 -34 150 L-22 196 L-8 160 L0 224 L10 160 L22 198 L34 150 Q62 82 48 18 Q32 48 0 44 Q-32 48 -48 18Z" fill="{MO_HAIR}"/>'
+          f'<path d="M-24 58 Q-30 110 -16 170 M0 52 L0 196 M24 58 Q30 110 16 170 M-38 40 Q-48 90 -30 130 M38 40 Q48 90 30 130" stroke="{MO_HL}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".65"/>')
+    if cigar:
+        g += (f'<path d="M8 41 L62 53" stroke="#6a4420" stroke-width="12" stroke-linecap="round"/><path d="M8 39 L62 51" stroke="#a9753a" stroke-width="4" stroke-linecap="round" opacity=".6"/>'
+              f'<circle cx="64" cy="54" r="15" fill="#ff7a2a" opacity=".5" filter="url(#{p}-soft)"/><circle cx="64" cy="54" r="6.5" fill="#ff5a1a"/><circle cx="63" cy="53" r="3" fill="#ffe08a"/>')
+    return g + '</g>'
+
+def mo_torso(w=72, top=-236, bot=-84, seed=5, fur=60):
+    r = R(seed)
+    g = f'<path d="M{-w} {bot} Q{-w-22} {(top+bot)/2:.0f} {-w+6} {top+6} Q0 {top-30} {w-6} {top+6} Q{w+22} {(top+bot)/2:.0f} {w} {bot}Z" fill="{MO_SKIN}"/>'
+    g += f'<path d="M{w*.25:.0f} {top+10} Q{w+14} {(top+bot)/2:.0f} {w} {bot} L{w*.3:.0f} {bot}Z" fill="#000" opacity=".16"/>'
+    for k in range(fur):
+        x = r.uniform(-w + 8, w - 8); y = r.uniform(top + 14, bot - 6); l = r.uniform(8, 16); a = r.uniform(-.7, .7)
+        g += f'<path d="M{x:.1f} {y:.1f} l{math.sin(a)*l:.1f} {math.cos(a)*l:.1f}" stroke="{MO_HAIR}" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>'
+    return g
+
+def tiple(p, col="#b5753a", dk="#5f3818"):
+    """tiple colombiano: cuerpo centrado en (0,0), mástil hacia -y, 12 cuerdas en 4 órdenes"""
+    g = f'<rect x="-9" y="-215" width="18" height="170" rx="4" fill="#3a2414"/><rect x="-13" y="-248" width="26" height="42" rx="6" fill="#3a2414"/>'
+    g += "".join(f'<circle cx="{sx*17}" cy="{yy}" r="4.4" fill="#d9cfa8"/>' for sx in (-1, 1) for yy in (-240, -226, -212))
+    g += "".join(f'<path d="M-9 {yy} L9 {yy}" stroke="#d9cfa8" stroke-width="2" opacity=".6"/>' for yy in (-190, -160, -134, -112, -92, -76, -62))
+    g += f'<path d="M-52 -34 Q-60 -80 -26 -78 Q0 -72 26 -78 Q60 -80 52 -34 Q42 -12 58 20 Q70 78 0 84 Q-70 78 -58 20 Q-42 -12 -52 -34Z" fill="{col}"/>'
+    g += f'<path d="M-52 -34 Q-60 -80 -26 -78 Q-10 -76 0 -74 Q-30 -66 -40 -30 Q-48 -10 -38 22 Q-46 60 -20 78 Q-70 78 -58 20 Q-42 -12 -52 -34Z" fill="#fff" opacity=".1"/>'
+    g += f'<circle cx="0" cy="12" r="20" fill="#1a0f08"/><circle cx="0" cy="12" r="23" fill="none" stroke="{dk}" stroke-width="4"/><rect x="-22" y="52" width="44" height="9" rx="3" fill="{dk}"/>'
+    g += "".join(f'<path d="M{k*4} -214 L{k*4} 56" stroke="#e8e0c0" stroke-width="1.3" opacity=".8"/>' for k in (-3, -1, 1, 3))
+    return g
+
+MO_TIP = (62, -251)      # brasa del tabaco en mohan_sit (coordenadas locales, antes de escala y flip)
+
+def mohan_sit(i, p, x, y, s=1.0, flip=1, tint=None, tiple_on=True, cigar=True, eyes=True, hs=.9):
+    """El Mohán sentado en una roca (pies en 0,0). ids: -pos -body -head -eyes -tiple -aR (antebrazo que rasguea, pivote en el codo)"""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"{_tn(p, tint)}><g id="{i}"><g id="{i}-body">'
+    for sx in (-1, 1):
+        g += (f'<path d="M{sx*40} -92 Q{sx*128} -104 {sx*132} -34 Q{sx*130} -2 {sx*98} 0 L{sx*30} 0Z" fill="{MO_SKIN}"/>'
+              f'<path d="M{sx*40} -92 Q{sx*128} -104 {sx*132} -34 Q{sx*100} -60 {sx*60} -66Z" fill="#000" opacity=".12"/>'
+              f'<ellipse cx="{sx*112}" cy="-2" rx="30" ry="11" fill="{MO_DK}"/>' + "".join(f'<ellipse cx="{sx*(96+k*13)}" cy="-6" rx="6" ry="8" fill="{MO_SKIN}"/>' for k in range(3)))
+    g += '<path d="M-82 -100 L82 -100 L96 -8 L74 2 L58 -16 L36 2 L14 -14 L-6 2 L-30 -14 L-54 2 L-72 -12 L-96 -6Z" fill="#26362f"/><path d="M-82 -100 L82 -100 L84 -84 L-84 -84Z" fill="#000" opacity=".25"/>'
+    g += mo_torso(72, -236, -84, 5, 60)
+    g += "".join(f'<ellipse cx="{sx*70}" cy="-226" rx="30" ry="24" fill="{MO_SKIN}"/>' for sx in (-1, 1)) + '</g>'
+    g += f'<g transform="translate(4,-300) scale({hs})">{mo_head(p, i, eyes, cigar)}</g>'
+    if tiple_on: g += f'<g id="{i}-tiple" transform="translate(34,-118) rotate(-52)">{tiple(p)}</g>'
+    g += hairy_arm(-70, -226, -112, -150, 26, MO_SKIN, 3) + hairy_arm(-112, -150, -88, -202, 24, MO_SKIN, 4)
+    g += f'<g transform="translate(-88,-202) rotate(-150)">{hand_claw(L=26)}</g>'
+    g += hairy_arm(72, -226, 104, -146, 26, MO_SKIN, 5)
+    g += (f'<g transform="translate(104,-146)"><g id="{i}-aR">' + hairy_arm(0, 0, -62, 22, 24, MO_SKIN, 6)
+          + f'<g transform="translate(-62,22) rotate(105)">{hand_claw(L=26)}</g></g></g>')
+    return g + '</g></g>'
+
+def mohan_bust(i, p, x, y, s=1.0, flip=1, tint=None, eyes=True, hs=1.0):
+    """El Mohán asomando (cabeza y hombros). Origen = línea de agua. ids: -pos -body -head -eyes"""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"{_tn(p, tint)}><g id="{i}"><g id="{i}-body">'
+    g += mo_torso(150, -90, 120, 8, 90) + '</g>'
+    g += f'<g transform="translate(0,-205) scale({hs})">{mo_head(p, i, eyes)}</g></g></g>'
+    return g
+
+def water_eyes(p, i, x, y, s=1.0, gap=34):
+    """dos ojos amarillos brillando bajo el agua. #i (opacity) > #i-eyes (parpadeo)"""
+    g = f'<g id="{i}" transform="translate({x},{y}) scale({s})" opacity="0"><g id="{i}-eyes">'
+    for sx in (-1, 1):
+        cx = sx * gap
+        g += (f'<circle cx="{cx}" cy="0" r="46" fill="#ffe27a" opacity=".3" filter="url(#{p}-glow)"/>'
+              f'<path d="M{cx-22} 0 Q{cx} -17 {cx+22} 0 Q{cx} 15 {cx-22} 0Z" fill="#fff4b0"/><ellipse cx="{cx}" cy="0" rx="5" ry="12" fill="#1a1006"/>')
+    return g + '</g></g>'
+
+def hand_rising(p, i, x, y, s=1.0, flip=1, tint=None, L=420, up=34):
+    """brazo peludo (cónico) que sale del agua con la mano abierta y garras hacia arriba. Origen = línea de agua; `up` = cuánto asoma el brazo sobre ella antes de la mano. ids: -pos > i"""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"{_tn(p, tint)}><g id="{i}">'
+    g += f'<path d="M-34 {L} Q-30 {L*.4:.0f} -22 {-up} L22 {-up} Q32 {L*.4:.0f} 38 {L}Z" fill="{MO_SKIN}"/><path d="M6 {L} Q10 {L*.4:.0f} 6 {-up} L22 {-up} Q32 {L*.4:.0f} 38 {L}Z" fill="#000" opacity=".14"/>'
+    r = R(11)
+    for k in range(int((L + up) / 13)):
+        yy = -up + 4 + k * 13; hw = 22 + (yy + up) / (L + up) * 14; sg = 1 if k % 2 else -1; ln = r.uniform(8, 15)
+        g += f'<path d="M{sg*hw:.0f} {yy} l{sg*ln:.1f} {r.uniform(-3,5):.1f}" stroke="{MO_HAIR}" stroke-width="2.6" stroke-linecap="round"/>'
+    g += f'<g transform="translate(0,{-up}) rotate(180) scale(1.9)">{hand_claw(L=36)}</g></g></g>'
+    return g
+
+def canoe(i, p, x, y, s=1.0, flip=1, tint=None, fisher=True, lamp=True, rod=True, hat=True, shirt="#efe6d2", look="front"):
+    """canoa de tronco con pescador sentado. ids: -pos (mueve/escala) > i (rota/vuelca; pivote 0 0 = flotación) > -fish -rod -lamp.
+    El tinte nocturno solo afecta al casco y al pescador, no a la luz del farol."""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"><g id="{i}"><g{_tn(p, tint)}>'
+    g += '<ellipse cx="0" cy="30" rx="215" ry="14" fill="#000" opacity=".3"/>'
+    g += '<path d="M-190 -36 Q-150 -26 0 -26 Q150 -26 190 -36 L176 -18 Q0 -8 -176 -18Z" fill="#26150a"/>'
+    if fisher:
+        g += (f'<clipPath id="{i}-clip"><rect x="-320" y="-640" width="640" height="676"/></clipPath><g id="{i}-fish"><g clip-path="url(#{i}-clip)">'
+              + person(f"{i}f", p, 10, 56, .58, "man", look, "calm", hat, shirt=shirt, pants="#3b3029", shadow=False, mustache=True, scarf="#c0392b") + '</g></g>')
+    if rod: g += f'<g id="{i}-rod"><path d="M34 -44 L-176 -214" stroke="#4a3320" stroke-width="6" stroke-linecap="round"/><path d="M-176 -214 L-190 26" stroke="#e8f0ff" stroke-opacity=".7" stroke-width="1.8"/></g>'
+    g += ('<path d="M-196 -40 Q-176 20 -110 30 L110 30 Q176 20 196 -40 Q150 -24 0 -24 Q-150 -24 -196 -40Z" fill="#6a4426"/>'
+          '<path d="M-196 -40 Q-150 -24 0 -24 Q150 -24 196 -40 L190 -30 Q0 -12 -190 -30Z" fill="#8f6038"/>'
+          '<path d="M-170 -2 Q0 12 170 -2 M-150 12 Q0 24 150 12" stroke="#2a190d" stroke-opacity=".4" stroke-width="3" fill="none"/>'
+          '<path d="M-110 30 Q0 38 110 30" stroke="#000" stroke-opacity=".25" stroke-width="5" fill="none"/>')
+    g += '<path d="M160 -34 L160 -128" stroke="#3a2414" stroke-width="6"/></g>' if lamp else '</g>'
+    if lamp: g += lantern(f"{i}l", p, 160, -138, .8)
+    return g + '</g></g>'
+
+def net(p, i, x, y, rx=230, ry=120, col="#d8d2b8", mesh=30):
+    """atarraya (red circular de lanzar) con malla en rombos, flotadores y plomos. ids: i > -n1 (malla) -n2 (segunda capa) -knot"""
+    pid = f"{i}-pat"
+    g = (f'<defs><pattern id="{pid}" width="{mesh}" height="{mesh}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+         f'<path d="M0 0 L{mesh} 0 M0 0 L0 {mesh}" stroke="{col}" stroke-width="2.6" fill="none"/></pattern></defs>')
+    g += f'<g transform="translate({x},{y})"><g id="{i}">'
+    for k, (rr, rot) in enumerate(((1.0, 0), (.86, 25))):
+        g += f'<g id="{i}-n{k+1}"><ellipse cx="0" cy="0" rx="{rx*rr}" ry="{ry*rr}" fill="url(#{pid})" opacity="{.95 if k == 0 else .7}"/><ellipse cx="0" cy="0" rx="{rx*rr}" ry="{ry*rr}" fill="none" stroke="{col}" stroke-width="4"/>'
+        for a in range(0, 360, 30):
+            ax, ay = math.cos(math.radians(a + rot)) * rx * rr, math.sin(math.radians(a + rot)) * ry * rr
+            g += f'<ellipse cx="{ax:.0f}" cy="{ay:.0f}" rx="9" ry="6" fill="{"#e8d6a0" if (a//30) % 2 else "#2a2a30"}"/>'
+        g += '</g>'
+    g += (f'<g id="{i}-knot" opacity="0"><path d="M-60 0 C-60 -50 60 -50 60 0 C60 50 -60 50 -60 0 M-30 -30 C40 -60 70 20 0 40 C-60 50 -70 -20 -10 -30 M20 -10 C50 -20 40 40 -10 30" stroke="{col}" stroke-width="7" fill="none" stroke-linecap="round"/></g>')
+    return g + '</g></g>'
+
+def cave(p, i, x, y, s=1.0, gold=False, rock="#0b1020", rim="#2a3f86"):
+    """peña con cueva (boca en el centro). Con gold=True la boca brilla dorada. ids: i, -glow"""
+    mouth = "M-120 0 Q-132 -150 0 -206 Q132 -150 120 0Z"
+    g = f'<g id="{i}" transform="translate({x},{y}) scale({s})">'
+    g += f'<path d="M-380 0 Q-360 -250 -150 -340 Q0 -410 150 -340 Q360 -250 380 0Z" fill="{rock}"/>'
+    g += f'<path d="M-380 0 Q-360 -250 -150 -340 Q-30 -392 40 -396 Q-110 -330 -190 -240 Q-300 -130 -330 0Z" fill="{rim}" opacity=".5"/>'
+    g += f'<clipPath id="{i}-mc"><path d="{mouth}"/></clipPath><path d="{mouth}" fill="#010208"/>'
+    if gold:
+        g += (f'<g clip-path="url(#{i}-mc)"><g id="{i}-glow"><ellipse cx="0" cy="-60" rx="170" ry="150" fill="url(#{p}-gold)"/>'
+              f'<ellipse cx="0" cy="-8" rx="110" ry="30" fill="{GOLD}"/><ellipse cx="-50" cy="-24" rx="46" ry="18" fill="{GOLD2}"/><ellipse cx="46" cy="-22" rx="38" ry="16" fill="{GOLD2}"/>'
+              f'<path d="M-30 -30 L-18 -70 L-6 -30Z M20 -30 L34 -88 L46 -30Z" fill="{GOLDD}"/></g></g>')
+    g += (f'<path d="M-124 -128 L-100 -92 L-84 -150 L-54 -88 L-30 -172 L0 -98 L28 -178 L56 -94 L84 -156 L100 -98 L126 -132 Q134 -156 0 -214 Q-134 -156 -124 -128Z" fill="{rock}"/>'
+          f'<path d="M-300 -60 Q-290 -140 -214 -170 M-250 -10 Q-250 -90 -170 -110" stroke="{rim}" stroke-width="5" fill="none" opacity=".35"/>'
+          '<path d="M-150 -330 Q-160 -270 -152 -214 M-40 -388 Q-48 -330 -42 -280 M100 -360 Q112 -300 104 -250 M210 -300 Q222 -246 214 -200" stroke="#142a1c" stroke-width="7" fill="none" stroke-linecap="round"/>')
+    return g + '</g>'
+
+def coin_pile(p, x, y, s=1.0, n=26, seed=4):
+    r = R(seed); g = f'<g transform="translate({x},{y}) scale({s})"><path d="M-170 0 Q-120 -90 0 -110 Q120 -90 170 0Z" fill="{GOLDD}"/>'
+    for k in range(n):
+        cx = r.uniform(-140, 140); cy = -r.uniform(0, 100) * (1 - abs(cx) / 200)
+        g += f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{r.uniform(15,24):.0f}" ry="{r.uniform(7,11):.0f}" fill="{r.choice([GOLD, GOLD2, "#e0a830"])}" stroke="{GOLDD}" stroke-width="2"/>'
+    return g + '</g>'
+
+def chest(p, x, y, s=1.0):
+    g = f'<g transform="translate({x},{y}) scale({s})"><rect x="-110" y="-110" width="220" height="110" rx="10" fill="#5a3418"/><rect x="-110" y="-110" width="220" height="30" fill="#7a4a24"/>'
+    g += f'<path d="M-100 -108 Q0 -190 100 -108Z" fill="#6a3d1c"/><path d="M-100 -108 Q0 -150 100 -108" stroke="#c9a24a" stroke-width="7" fill="none"/>'
+    g += f'<rect x="-114" y="-78" width="228" height="12" fill="#c9a24a"/><rect x="-14" y="-92" width="28" height="36" rx="5" fill="#e0b24a"/><circle cx="0" cy="-74" r="5" fill="#2a190d"/>'
+    g += f'<path d="M-90 -112 Q-40 -150 0 -146 Q60 -150 96 -112Z" fill="{GOLD}"/>' + "".join(f'<ellipse cx="{xx}" cy="{-122-k%2*9}" rx="18" ry="8" fill="{GOLD2}" stroke="{GOLDD}" stroke-width="2"/>' for k, xx in enumerate(range(-70, 80, 30)))
+    return g + '</g>'
+
+def idol(p, x, y, s=1.0):
+    return (f'<g transform="translate({x},{y}) scale({s})"><path d="M-30 0 L-22 -70 L22 -70 L30 0Z" fill="{GOLDD}"/><path d="M-34 -70 Q0 -96 34 -70 L26 -140 Q0 -170 -26 -140Z" fill="{GOLD}"/>'
+            f'<circle cx="0" cy="-168" r="26" fill="{GOLD2}"/><path d="M-26 -176 Q0 -210 26 -176 M-38 -160 l-20 -18 M38 -160 l20 -18" stroke="{GOLD}" stroke-width="6" fill="none" stroke-linecap="round"/>'
+            f'<circle cx="-9" cy="-170" r="3.4" fill="#2a190d"/><circle cx="9" cy="-170" r="3.4" fill="#2a190d"/></g>')
+
+def sparkle(p, x, y, s=1.0, cls="spk", col="#fff6c0"):
+    return f'<path class="{p}-{cls}" transform="translate({x},{y}) scale({s})" d="M0 -22 Q2 -3 22 0 Q2 3 0 22 Q-2 3 -22 0 Q-2 -3 0 -22Z" fill="{col}" opacity="0"/>'
+
+def offerings(p, i, x, y, s=1.0):
+    """ofrendas sobre una hoja de plátano: tabaco, sal y aguardiente. ids: i > -tab -sal -bot"""
+    g = f'<g transform="translate({x},{y}) scale({s})"><g id="{i}">'
+    g += '<path d="M-270 6 Q-130 -48 0 -40 Q140 -48 270 6 Q140 46 0 46 Q-130 46 -270 6Z" fill="#2f6a3c"/><path d="M0 -40 L0 44 M-130 -34 L-170 22 M130 -34 L170 22" stroke="#1f4a2a" stroke-width="3" opacity=".6"/>'
+    g += f'<g id="{i}-tab">' + "".join(
+        f'<g transform="translate({-170+k*14},{-8+k*22}) rotate({-12+k*9})"><rect x="-70" y="-13" width="140" height="26" rx="13" fill="#7a4a22"/><rect x="-70" y="-13" width="140" height="9" rx="4" fill="#a9753a" opacity=".6"/>'
+        f'<rect x="-20" y="-14" width="26" height="28" fill="#c0392b"/><rect x="-15" y="-14" width="4" height="28" fill="{GOLD}"/><path d="M-70 -4 l-9 -3 M-70 4 l-10 3" stroke="#7a4a22" stroke-width="3"/></g>' for k in range(2)) + '</g>'
+    g += (f'<g id="{i}-sal" transform="translate(10,-4)"><path d="M-64 -4 Q-58 44 0 48 Q58 44 64 -4Z" fill="#a8602f"/><ellipse cx="0" cy="-4" rx="64" ry="13" fill="#c27b44"/>'
+          '<path d="M-54 -6 Q-30 -54 0 -58 Q30 -54 54 -6Z" fill="#f4f1ea"/><path d="M-30 -20 Q-14 -40 4 -44" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></g>')
+    g += (f'<g id="{i}-bot" transform="translate(176,-6)"><rect x="-24" y="-124" width="48" height="136" rx="16" fill="#cfe4d8" opacity=".85"/><rect x="-24" y="-124" width="14" height="136" rx="7" fill="#fff" opacity=".35"/>'
+          '<rect x="-10" y="-166" width="20" height="48" rx="5" fill="#cfe4d8" opacity=".85"/><rect x="-12" y="-176" width="24" height="14" rx="3" fill="#a9753a"/>'
+          '<rect x="-24" y="-82" width="48" height="50" fill="#efe6d2"/><rect x="-24" y="-66" width="48" height="10" fill="#c0392b"/><circle cx="0" cy="-47" r="4" fill="#c0392b"/></g>')
+    return g + '</g></g>'
+
+def smoke(p, x, y, n=5, cls="smk", col="#cfd8ea", w=11, op=.6):
+    """espirales de humo (cada una = <g class=p-cls>, nace en 0,0 y sube): animar con y/opacity/scale en stagger"""
+    one = f'<path d="M0 0 C-34 -26 -34 -62 0 -74 C34 -86 34 -124 2 -134 C-24 -142 -22 -170 0 -178" stroke="{col}" stroke-width="{w}" stroke-linecap="round" fill="none" opacity="{op}" filter="url(#{p}-soft)"/>'
+    return f'<g transform="translate({x},{y})">' + "".join(f'<g class="{p}-{cls}" opacity="0">{one}</g>' for _ in range(n)) + '</g>'
+
+def notes(p, x, y, n=6, cls="nt", col="#ffe9a8", s=1.0):
+    """notas musicales flotantes (cada nota = <g class=p-cls>)"""
+    out = f'<g transform="translate({x},{y}) scale({s})">'
+    for k in range(n):
+        ox = (k % 3 - 1) * 70 + (k * 13) % 30; oy = -(k % 2) * 40
+        head = f'<ellipse cx="0" cy="0" rx="13" ry="9.5" transform="rotate(-22)" fill="{col}"/>'
+        if k % 2 == 0: shape = head + f'<path d="M11 -3 L11 -52" stroke="{col}" stroke-width="4.4" stroke-linecap="round"/><path d="M11 -52 Q30 -44 28 -26 Q24 -40 11 -40Z" fill="{col}"/>'
+        else: shape = head + f'<ellipse cx="34" cy="-8" rx="13" ry="9.5" transform="rotate(-22 34 -8)" fill="{col}"/><path d="M11 -3 L11 -54 L45 -62 L45 -10" stroke="{col}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M11 -54 L45 -62 L45 -48 L11 -40Z" fill="{col}"/>'
+        out += f'<g transform="translate({ox},{oy})"><g class="{p}-{cls}" opacity="0">{shape}<circle cx="14" cy="-20" r="30" fill="{col}" opacity=".16" filter="url(#{p}-soft)"/></g></g>'
+    return out + '</g>'
+
+def clothes(p, x, y, cls="clo"):
+    """prendas flotando río abajo (camisa, falda, toalla, blusa). cada una <g class=p-clo> con el pivote en su centro"""
+    shirt = '<path d="M-34 -20 L-16 -28 Q0 -18 16 -28 L34 -20 L50 6 L30 14 L24 2 L24 40 L-24 40 L-24 2 L-30 14 L-50 6Z" fill="{c}"/><path d="M-16 -28 Q0 -18 16 -28" stroke="#000" stroke-opacity=".25" stroke-width="3" fill="none"/>'
+    skirt = '<path d="M-26 -22 L26 -22 L52 38 Q0 50 -52 38Z" fill="{c}"/><rect x="-26" y="-26" width="52" height="9" fill="#00000030"/><path d="M-12 -18 L-22 38 M8 -18 L14 40" stroke="#000" stroke-opacity=".2" stroke-width="3"/>'
+    towel = '<rect x="-46" y="-22" width="92" height="44" rx="4" fill="{c}"/><path d="M-46 -8 L46 -8 M-46 8 L46 8" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>'
+    items = [(shirt, "#f4efe2", -380, 20, 0), (skirt, "#c0392b", -170, 70, 1), (towel, "#3a7ac9", 60, 10, 2), (shirt, "#f2c14e", 260, 62, 3)]
+    out = f'<g transform="translate({x},{y})">'
+    for k, (shp, c, dx, dy, _) in enumerate(items):
+        out += f'<g transform="translate({dx},{dy}) scale(1,.55)"><g class="{p}-{cls}">{shp.format(c=c)}</g></g>'
+    return out + '</g>'
+
+def whirl(p, cx, cy, R_=300, flat=.3, arms=3, col="#bcd0f0", extra=""):
+    """remolino visto en perspectiva: espirales que giran (animar #p-whirl con rotation, svgOrigin '0 0')"""
+    paths = ""
+    for k in range(arms):
+        pts = []
+        for j in range(61):
+            t = j / 60; a = t * 2.4 * math.pi + k * 2 * math.pi / arms; r = R_ * (1 - t * .95)
+            pts.append(f'{math.cos(a)*r:.0f} {math.sin(a)*r:.0f}')
+        paths += f'<path d="M{" L".join(pts)}" stroke="{col}" stroke-width="{8 - k}" fill="none" stroke-linecap="round" opacity="{.8-k*.1:.2f}"/>'
+    return (f'<g transform="translate({cx},{cy}) scale(1,{flat})"><ellipse cx="0" cy="0" rx="{R_*1.05}" ry="{R_*1.05}" fill="#02040c" opacity=".35"/>'
+            f'<g id="{p}-whirl">{paths}{extra}</g><circle cx="0" cy="0" r="{R_*.1:.0f}" fill="#01030a"/></g>')
+
+def boulder(x, y, s=1.0, col="#141b2e", hl="#34498f"):
+    return (f'<g transform="translate({x},{y}) scale({s})"><path d="M-220 0 Q-230 -110 -120 -150 Q-30 -190 70 -160 Q200 -130 230 -40 L240 0Z" fill="{col}"/>'
+            f'<path d="M-220 0 Q-230 -110 -120 -150 Q-30 -190 70 -160 Q-70 -140 -150 -90 Q-210 -50 -214 0Z" fill="{hl}" opacity=".55"/>'
+            f'<path d="M80 -150 Q170 -120 210 -50 Q150 -100 80 -150Z" fill="{hl}" opacity=".3"/></g>')
+
+def hat_float(i, p, x, y, s=1.0):
+    """sombrero de pescador flotando"""
+    return (f'<g id="{i}" transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="8" rx="90" ry="16" fill="#000" opacity=".3"/>'
+            f'<ellipse cx="0" cy="0" rx="84" ry="16" fill="#cdb07a"/><path d="M-48 -2 Q-50 -52 0 -54 Q50 -52 48 -2Z" fill="#e6cc9c"/><rect x="-48" y="-18" width="96" height="12" fill="#3a2a1c"/></g>')

@@ -39,3 +39,11 @@ videos/llorona/renders/la-llorona-v4.mp4
 videos/llorona/assets/audio/el/master.wav
 videos/llorona/renders/la-llorona-v5.mp4
 videos/llorona/renders/la-llorona-v6.mp4
+
+# El Mohán (episodio 2): archivos de trabajo y salidas pesadas
+videos/mohan/.hyperframes/
+videos/mohan/node_modules/
+videos/mohan/renders/*.mp4
+videos/mohan/renders/work-*/
+videos/mohan/renders/.*hf-transaction-*/
+videos/mohan/assets/audio/el/master.wav

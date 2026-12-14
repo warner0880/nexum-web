@@ -1,6 +1,6 @@
 # Memoria del proyecto — nexum-web
 
-> Se carga sola al abrir una sesión en este repo. Actualízala al cerrar cada jornada (fecha de la última puesta al día: **2026-12-14**).
+> Se carga sola al abrir una sesión en este repo. Actualízala al cerrar cada jornada (fecha de la última puesta al día: **2026-12-14**, tras el episodio 2).
 > Responder siempre en **español**. Rama de trabajo: `claude/zen-wright-4r157n`. No crear PRs salvo que se pida. Cada commit lleva el pie `Co-Authored-By` + `Claude-Session` que indique el sistema.
 
 ## 1. Qué hay en este repositorio (dos frentes independientes)
@@ -28,12 +28,14 @@
 - Pipeline (en `videos/llorona/tools/` y copia reutilizable en `.claude/skills/.../scripts/`): `guion.txt` → voz ElevenLabs (`el_import.py`) → `words.json` con tiempos reales → `build.py` (escenas SVG + GSAP + subtítulos; `art.py` es el kit de personajes, fauna, atrezo y cielos) → `audio.py` (banda sintetizada con ducking) → `check` + `snapshot` → render.
 - `scaffold.sh` crea un proyecto nuevo con los scripts; se validó que reproduce el mismo HTML byte a byte.
 
+- **El Mohán** (`videos/mohan`, episodio 2 de la serie, 53,6 s, 23 escenas). Guion del usuario (gancho «NO PESQUES DE NOCHE» → 6 bloques → cierre «¿TE ATREVERÍAS?» + «Sígueme para la próxima leyenda»). Mismo estilo y misma voz Lázaro (v4, 1 toma elegida de 2; costó 771 créditos por toma = 1 542). Novedades: kit de arte propio del Mohán en `art.py` (silueta con tinte `sil`, tiple, humo, ojos bajo el agua, mano con garras, canoa con pescador, red, cueva dorada, tesoro, ofrendas, remolinos), cortes de escena anclados a las palabras (`wt/lw/wk`), texto grande en pantalla, tarjeta final con la insignia del canal y audio con tiple Karplus-Strong. MP4 en `videos/mohan/renders/el-mohan-tiktok.mp4` (git-ignorado, se regenera: `python3 tools/build.py --audio` + render ≈ 8 min). Pendiente de validar por el usuario: la voz a oído.
+
 ## 5. Trampas y datos operativos (aprendidos a la mala)
 
 - **Render**: ≈13,5 min para 98 s. Lanzar con Bash `run_in_background: true`. Mientras renderiza NO tocar `index.html`, `compositions/` ni `assets/audio` (git add/commit sí se puede).
 - **CLI de HyperFrames**: `node /home/user/nexum-web/.agents/skills/hyperframes/scripts/plugin-cli.mjs <check|snapshot --at t1,t2 --output DIR|render -o archivo --skill hyperframes>`. `snapshot` **no** acepta `--skill`. Correr `check` tras cada cambio y **mirar los fotogramas** de lo editado antes de renderizar.
 - **Reglas de composición**: `class="clip"` + `data-start`/`data-duration`; `window.__timelines[id]`; usar `fromTo` (no `from`); nada de `repeat:-1` ni `Math.random()`; zona segura vertical para texto y personajes: y entre 288 y 1248. Rigs: `<g transform=translate><g id=…>` y rotar el grupo interno con `svgOrigin:"0 0"`.
-- **Voz / créditos**: plan gratis = 10 000 créditos/mes. Una toma de ~100 s cuesta ≈1 421; el conector genera 2 tomas por defecto (≈2 842), de modo que ya se gastó ≈2 842 en total (dato del 2026-12-14; **consultar `account_get_usage` antes del próximo video**). La transcripción con `eleven_scribe_v1` cuesta 0. Respaldo gratis y local: Piper. Los tiempos por palabra salen de ElevenLabs, no de Whisper-tiny (no daba marcas de tiempo).
+- **Voz / créditos**: plan gratis = 10 000 créditos/mes. Una toma de ~100 s cuesta ≈1 421; el conector genera 2 tomas por defecto (≈2 842), de modo que se llevan gastados ≈2 842 (Llorona) + 1 542 (Mohán) = **≈4 384 créditos** (datos del 2026-12-14; **consultar `account_get_usage` antes del próximo video**). La transcripción con `eleven_scribe_v1` cuesta 0. Respaldo gratis y local: Piper. Los tiempos por palabra salen de ElevenLabs, no de Whisper-tiny (no daba marcas de tiempo).
 - **No se puede escuchar audio** desde aquí: solo se miden niveles (media −16,3 dB, pico −1,1 dB) y tiempos. Pedir al usuario que valide la voz de cada video nuevo oyéndola.
 - **Red del contenedor**: el host `elevenlabsusercontent.com` se permitió en el entorno personal «Yo» (el usuario lo aprobó); `at.adobe.com` sigue bloqueado.
 - **Node en este repo**: el `package.json` raíz es `"type": "module"`; los scripts sueltos de Node van como `.cjs`.
@@ -45,7 +47,7 @@
 
 ## 7. Pendiente / próximos pasos
 
-1. Usuario: comprobar que `@susurrosdelpueblo` está libre, subir la foto de perfil y publicar La Llorona v6.
+1. Usuario: comprobar que `@susurrosdelpueblo` está libre, subir la foto de perfil, publicar La Llorona v6 y El Mohán, y decir qué le pareció la voz/el ritmo del Mohán para ajustar el episodio 3.
 2. Preparar bio, descripción tipo y hashtags del canal (se ofreció, falta hacerlo).
-3. Siguiente leyenda (ideas sin elegir): Mohán, Patasola, Sombrerón, Madremonte, Hombre Caimán, El Dorado. Pedir «haz un video de …» activa la skill sola.
+3. Siguiente leyenda (ideas sin elegir): Patasola, Sombrerón, Madremonte, Hombre Caimán, El Dorado, La Madremonte. La serie mantiene el formato (gancho de texto, bloques con imagen literal, cierre con pregunta + tarjeta de marca) y debe mejorar algo en cada episodio. Pedir «haz un video de …» activa la skill sola.
 4. Opcional: mejorar la voz con pausas y énfasis por escena si el usuario la siente plana; sumar un sello de marca (logo pequeño) en el cierre de los videos.
