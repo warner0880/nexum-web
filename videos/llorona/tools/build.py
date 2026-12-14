@@ -200,7 +200,7 @@ def s03():
     s += f'<g id="{p}-smoke" opacity=".5"><ellipse cx="420" cy="1260" rx="30" ry="46" fill="#fff" filter="url(#{p}-soft)"/><ellipse cx="438" cy="1190" rx="42" ry="56" fill="#fff" filter="url(#{p}-soft)"/></g>'
     s += hills(p, 1560, "#3d7a42", 8, 70, "#6fbf6a") + terraces(p, 1580, 1690, "#2c6a3a", "#79c46e", 5, 4) + hills(p, 1700, "#2f6636", 9, 50)
     s += person(f"{p}w1", p, 420, 1548, .2, "man", "front", "calm", True, shirt="#f3efe2", pants="#4a3a2a", shadow=False) + person(f"{p}w2", p, 740, 1552, .2, "woman", "front", "calm", False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#3a7ac9", shadow=False)
-    s += cow(f"{p}c1", p, 250, 1665, .5) + cow(f"{p}c2", p, 700, 1735, .66, -1) + cow(f"{p}c3", p, 930, 1620, .34) + haystack(520, 1690, .55)
+    s += cow(f"{p}c1", p, 240, 1670, .68) + cow(f"{p}c2", p, 700, 1745, .88, -1) + cow(f"{p}c3", p, 935, 1625, .46) + haystack(520, 1690, .55)
     s += f'<g class="{p}-near">' + palm_banana(150, 1920, 1.4, "#256a34", "#3a8c4a") + palm_banana(960, 1920, 1.5, "#256a34", "#3a8c4a") + '</g>'
     js = CAM(p, 1.0, 1.12, 40, -40, 0, -10) + CLOUDS(p, 220) + PAR(p, "far", 10, -14) + PAR(p, "mid", 30, -34) + PAR(p, "near", 60, -70)
     js += FLOCK(p, .2, d * .95, 7) + FLOCK(p, 1.2, d * .9, 5, "flock2", -300, 1450, 26, .24) + COW(f"{p}c1", d) + COW(f"{p}c2", d, .7) + COW(f"{p}c3", d, 1.3)
@@ -216,7 +216,7 @@ def s04():
     s += f'<g class="{p}-mid">' + house(p, 540, 1620, 1.75, False, "#f2e8d4", "#b5532f", seed=7) + '</g>'
     jar = '<g transform="translate(-46,-90)"><path d="M-22 0 Q-30 -40 -14 -56 L14 -56 Q30 -40 22 0Z" fill="#b5532f"/><rect x="-10" y="-66" width="20" height="12" fill="#8a3a22"/><path d="M-26 -30 Q0 -22 26 -30" stroke="#f2c14e" stroke-width="4" fill="none"/></g>'
     s += person(f"{p}m", p, 310, 1740, 1.55, "woman", "front", "calm", hat=False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#c0392b", hold=jar)
-    s += dog(f"{p}d", p, 600, 1885, 1.0, 1) + hen(f"{p}h1", p, 150, 1880, .8, 1) + hen(f"{p}h2", p, 285, 1908, .68, -1)
+    s += dog(f"{p}d", p, 610, 1890, 1.4, 1) + hen(f"{p}h1", p, 140, 1885, 1.1, 1) + hen(f"{p}h2", p, 290, 1912, .92, -1)
     s += f'<g class="{p}-near">' + palm_banana(990, 1920, 1.5, "#256a34", "#3a8c4a") + '</g>'
     js = CAM(p, 1.0, 1.1, 0, 20, 0, -30) + CLOUDS(p) + IDLE(f"{p}m", d) + BLINK(f"{p}m", [1.2, 3.4, 5.1]) + PAR(p, "mid", 0, -10)
     js += FLOCK(p, .1, d, 6) + DOG(f"{p}d", d) + HEN(f"{p}h1", d, .3) + HEN(f"{p}h2", d, .9)
@@ -233,7 +233,7 @@ def s05():
     s += f'<path d="M-20 520 Q540 660 1100 500" stroke="#3a2a1c" stroke-width="4" fill="none"/><g id="{p}-flags">' + "".join(f'<path d="M{k*66-10} {540+ (k*66-540)**2/2500} l24 0 l-12 38Z" fill="{cols[k%5]}"/>' for k in range(0, 17)) + '</g>'
     s += f'<path d="M0 1500 Q540 1440 1080 1500 L1080 1920 L0 1920Z" fill="#bfa77c"/>'
     bk = '<g transform="translate(-48,-70)"><path d="M-24 0 L24 0 L30 -34 L-30 -34Z" fill="#a8742c"/><circle cx="-8" cy="-42" r="12" fill="#e0457b"/><circle cx="10" cy="-44" r="11" fill="#f2c14e"/><circle cx="2" cy="-54" r="10" fill="#4ab870"/></g>'
-    s += hen(f"{p}h1", p, 760, 1600, .5, -1) + hen(f"{p}h2", p, 830, 1625, .42, 1) + dog(f"{p}d", p, 980, 1880, .8, -1)
+    s += hen(f"{p}h1", p, 760, 1610, .78, -1) + hen(f"{p}h2", p, 840, 1640, .64, 1) + dog(f"{p}d", p, 980, 1885, 1.15, -1)
     s += person(f"{p}a", p, 150, 1720, 1.35, "man", "front", "calm", True, shirt="#f3efe2", pants="#4a3a2a", flip=1, vest="#3a5a8a", mustache=True)
     s += person(f"{p}b", p, 930, 1700, 1.3, "woman", "front", "calm", False, skin="#b9795a", hair="#2a1a14", shirt="#efe6d2", skirt="#3a7ac9", flip=-1, hairstyle="bun", apron="#fff4e0", flower="#e0457b")
     s += person(f"{p}m", p, 540, 1790, 1.7, "woman", "front", "calm", False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#c0392b", hold=bk)
@@ -249,7 +249,7 @@ def s06():
     s = defs(p, "dusk") + sky(p) + sun(p, 300, 1000, 80) + rays(p, 300, 1000, 9, "#ffd9a0", .1, 110, 1900) + clouds(p, 4, [340, 520, 700], "#ffc9a0", .35) + birds(p, 7, 41, 470, 1.1, "#3a2a42") + birds(p, 4, 43, 720, .7, "#3a2a42", "flock2", 56)
     s += mountains(p, 1220, [("#4a2f4f", 300, "#d58a6a"), ("#2f2145", 230, "#a05a5a")]) + hills(p, 1330, "#2f2a3a", 5, 70)
     s += f'<path d="M0 1480 Q540 1400 1080 1480 L1080 1920 L0 1920Z" fill="#3a2a2a"/>'
-    s += tree(820, 1640, 2.1, "#2a1c16", "#2f4a3a", "#3d6046") + fence(0, 330, 1530, "#2a1c16", 70, 46) + cow(f"{p}c", p, 130, 1500, .38, 1, tint="dusk")
+    s += tree(820, 1640, 2.1, "#2a1c16", "#2f4a3a", "#3d6046") + fence(0, 330, 1530, "#2a1c16", 70, 46) + cow(f"{p}c", p, 140, 1505, .52, 1, tint="dusk")
     s += person(f"{p}a", p, 380, 1740, 1.6, "man", "side", "calm", True, shirt="#f3efe2", poncho=("#a8452f", "#f2c14e"), tint="dusk")
     s += person(f"{p}m", p, 660, 1740, 1.6, "woman", "side", "calm", False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#c0392b", flip=-1, tint="dusk")
     s += f'<g id="{p}-hearts">' + "".join(f'<path class="{p}-heart" d="M0 0 C-10 -12 -26 0 0 22 C26 0 10 -12 0 0Z" transform="translate({500+k*38},{1300-k*8}) scale({1+ (k%3)*.3})" fill="#ff6f8f" opacity="0"/>' for k in range(6)) + '</g>'
@@ -268,7 +268,7 @@ def s07():
     s += f'<path d="M300 700 Q360 1000 560 1500" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/>'
     s += f'<path d="M0 1640 Q540 1580 1080 1640 L1080 1920 L0 1920Z" fill="#2f4a2c"/>'
     s += child(f"{p}k1", p, 330, 1740, 2.1, True, "dusk", "calm", 1, "#d9a441") + child(f"{p}k2", p, 620, 1760, 2.0, False, "dusk", "calm", 1, "#e0457b")
-    s += dog(f"{p}d", p, 470, 1880, 1.0, 1, tint="dusk")
+    s += dog(f"{p}d", p, 470, 1885, 1.4, 1, tint="dusk")
     js = CAM(p, 1.0, 1.12, -20, 20, 0, -10) + CLOUDS(p) + FT(f"#{p}-kite", {"x": 0, "y": 0, "rotation": -6, "svgOrigin": "0 0"}, {"x": 40, "y": -30, "rotation": 6, "duration": d, "ease": "sine.inOut"}, 0)
     js += WALK(f"{p}k1", 330, 560, 0, d, .36, 30, ("aL", "aR"), 12) + WALK(f"{p}k2", 620, 850, 0, d, .36, 30, ("aL", "aR"), 12)
     js += FLOCK(p, .1, d, 6, "flock", -340, 1450, 30) + DOGRUN(f"{p}d", 430, 960, 0, d, .32)
@@ -283,7 +283,7 @@ def s08():
     s += person(f"{p}x", p, 560, 1620, .95, "man", "back", "calm", True, shirt="#e8e2d0", poncho=("#6a3a2a", "#c9a24a"), tint="dusk", hold='<path d="M52 -110 L88 -250" stroke="#4a3320" stroke-width="7"/><circle cx="92" cy="-262" r="26" fill="#a8452f"/>')
     s += person(f"{p}m", p, 190, 1790, 1.6, "woman", "front", "sad", False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#c0392b", tint="dusk")
     s += child(f"{p}k1", p, 80, 1800, 1.5, True, "dusk", "sad") + child(f"{p}k2", p, 330, 1800, 1.5, False, "dusk", "sad", -1, "#e0457b")
-    s += dog(f"{p}d", p, 500, 1860, .95, 1, tint="dusk")
+    s += dog(f"{p}d", p, 500, 1870, 1.3, 1, tint="dusk")
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + CLOUDS(p) + FT(f"#{p}-rain", {"y": 0}, {"y": 400, "duration": .5, "ease": "none", "repeat": int(d/.5)}, 0)
     js += WALK(f"{p}x", 560, 650, 0, d, .7, 20, ("aL", "aR"), 3) + FT(f"#{p}x-pos", {"scale": 1.1}, {"scale": .42, "duration": d, "ease": "power1.in"}, 0)
     js += IDLE(f"{p}m", d) + BLINK(f"{p}m", [1.6, 3.2]) + DOG(f"{p}d", d, .9, 7)
@@ -316,7 +316,7 @@ def s10():
 
 def s11():
     p = "s11"; d = DUR[p]
-    s = BG_NIGHT(p, (540, 640, 130), 1150, 540, 21, nbats=1, owl_xy=(905, 205, .8))
+    s = BG_NIGHT(p, (540, 640, 130), 1150, 540, 21, nbats=1, owl_xy=(900, 215, 1.05))
     s += f'<g class="{p}-mid">' + tree(120, 1400, 1.1, "#10131c", "#0f1a28", "#16273a") + tree(960, 1420, 1.2, "#10131c", "#0f1a28", "#16273a") + '</g>'
     s += f'<path d="M420 1150 L660 1150 L1180 1920 L-100 1920Z" fill="#1b1f2c"/><path d="M500 1150 L580 1150 L800 1920 L300 1920Z" fill="#262b3c" opacity=".7"/>'
     s += fog(p, [1200, 1380], .16) + fireflies(p, 12, 3, 1250, 1800)
@@ -335,7 +335,7 @@ def s12():
     p = "s12"; d = DUR[p]
     s = BG_NIGHT(p, (540, 560, 120), 1200, 540, 31, shoot_t=2.4, shoot_xy=(150, 130))
     s += RINGS_SVG(p, 540, 1560, 4, "#b8cdf0") + f'<path d="M-100 1920 L-100 1420 Q300 1380 560 1470 Q300 1700 100 1920Z" fill="#0b0f18"/>'
-    s += rocks(120, 1700, 1.4) + rocks(900, 1800, 1.2) + egret(p, 860, 1345, .5)
+    s += rocks(120, 1700, 1.4) + rocks(900, 1800, 1.2) + egret(p, 860, 1350, .72)
     s += person(f"{p}m", p, 280, 1580, 1.5, "woman", "back", "calm", False, skin="#c58a68", hair="#08080c", shirt="#f4ead6", skirt="#7a3a3a", tint="night", shadow=False)
     s += person(f"{p}k1", p, 410, 1610, 1.0, "kid", "back", "calm", False, shirt="#d9a441", pants="#4a3a30", hair="#08080c", skirt=None, tint="night", kidk=True, shadow=False)
     s += person(f"{p}k2", p, 490, 1620, .95, "kid", "back", "calm", False, shirt="#e0457b", pants="#4a3a30", hair="#08080c", skirt=None, tint="night", kidk=True, shadow=False)
@@ -372,7 +372,7 @@ def s14():
 
 def s15():
     p = "s15"; d = DUR[p]
-    s = BG_NIGHT(p, (260, 560, 110), 1220, 260, 77, owl_xy=(905, 205, .8))
+    s = BG_NIGHT(p, (260, 560, 110), 1220, 260, 77, owl_xy=(900, 215, 1.05))
     s += llorona(f"{p}l", p, 540, 1560, 1.55, "back", "out") + RINGS_SVG(p, 540, 1560, 4, "#cfe0ff")
     s += fog(p, [1250, 1420, 1650, 1800], .22) + f'<g class="{p}-near">' + reeds(p, 1920, 16, 71, "#02040a", (260, 560), 0, 1080) + '</g>' + fireflies(p, 8, 9, 1300, 1800)
     js = CAM(p, 1.0, 1.12, 40, -50, 0, -20) + FOG(p, 220) + SHIM(p) + REEDS(p) + PAR(p, "far", 0, 30) + FIRE(p, 8)
@@ -382,7 +382,7 @@ def s15():
 
 def s16():
     p = "s16"; d = DUR[p]
-    s = BG_NIGHT(p, (820, 600, 110), 1230, 820, 87, nbats=2, owl_xy=(905, 205, .8), shoot_t=1.6, shoot_xy=(80, 160))
+    s = BG_NIGHT(p, (820, 600, 110), 1230, 820, 87, nbats=2, owl_xy=(900, 215, 1.05), shoot_t=1.6, shoot_xy=(80, 160))
     s += f'<g class="{p}-mid">' + tree(100, 1420, 1.4, "#0e121b", "#0c1626", "#142238") + tree(940, 1440, 1.3, "#0e121b", "#0c1626", "#142238", "cypress") + '</g>'
     s += f'<path d="M-100 1560 Q500 1500 1180 1560 L1180 1920 L-100 1920Z" fill="#1b1f2a"/><path d="M-100 1700 Q500 1650 1180 1710" stroke="#2a3040" stroke-width="10" fill="none"/>'
     s += mule(f"{p}u", p, 280, 1700, 1.05, 1, "night") + person(f"{p}a", p, 640, 1700, 1.5, "man", "front", "calm", True, shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", hold=lantern(f"{p}a", p, 56, -88, 1.1))
@@ -416,7 +416,7 @@ def s18():
 
 def s19():
     p = "s19"; d = DUR[p]
-    s = BG_NIGHT(p, (200, 540, 100), 1160, None, 111, rv=None, owl_xy=(905, 205, .8))
+    s = BG_NIGHT(p, (200, 540, 100), 1160, None, 111, rv=None, owl_xy=(900, 215, 1.05))
     s += f'<g class="{p}-far"><rect x="640" y="1040" width="200" height="130" fill="#10141f"/><path d="M620 1040 L740 960 L860 1040Z" fill="#0a0d16"/><rect x="800" y="900" width="34" height="140" fill="#10141f"/><ellipse cx="820" cy="880" rx="40" ry="26" fill="#e8f0ff" opacity=".18" filter="url(#{p}-blur)"/><rect x="690" y="1090" width="40" height="40" fill="#ffcf6b" opacity=".85"/></g>'
     s += f'<rect y="1160" width="1080" height="760" fill="#0b1118"/>'
     s += f'<g class="{p}-back">' + corn(p, 1000, 1500, 31, "#071a1a", 30, "#0a2624", 5) + '</g>'
@@ -439,7 +439,7 @@ def s20():
 
 def s21():
     p = "s21"; d = DUR[p]
-    s = BG_NIGHT(p, (800, 560, 120), 1260, 800, 121, nbats=2, owl_xy=(905, 205, .8))
+    s = BG_NIGHT(p, (800, 560, 120), 1260, 800, 121, nbats=2, owl_xy=(900, 215, 1.05))
     s += f'<path d="M-100 1560 Q500 1500 1180 1580 L1180 1920 L-100 1920Z" fill="#12151f"/>' + reeds(p, 1640, 12, 17, "#05070d", (140, 300))
     s += llorona(f"{p}l", p, 850, 1590, .95, "back", "down") + RINGS_SVG(p, 850, 1600, 3, "#cfe0ff")
     s += person(f"{p}a", p, 150, 1760, 1.4, "man", "side", "scared", True, hair="#e8e8e8", shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", old=True, hold=lantern(f"{p}a", p, 56, -88, 1.1))
@@ -488,7 +488,7 @@ def s24():
 
 def s25():
     p = "s25"; d = DUR[p]
-    s = BG_NIGHT(p, (860, 460, 90), 1170, None, 141, rv=None, owl_xy=(190, 330, .8))
+    s = BG_NIGHT(p, (860, 460, 90), 1170, None, 141, rv=None, owl_xy=(190, 335, 1.05))
     s += f'<rect y="1170" width="1080" height="750" fill="#0b1118"/>' + f'<g class="{p}-back">' + corn(p, 960, 1500, 51, "#071a1a", 30, "#0a2624", 5) + '</g>'
     s += f'<g id="{p}-spec" opacity=".7">' + llorona(f"{p}l", p, 160, 1400, .55, "void", "up") + '</g>'
     s += f'<path d="M0 1920 C300 1740 600 1660 1080 1620 L1080 1690 C700 1730 440 1810 360 1920Z" fill="#2a2420"/>'
@@ -525,7 +525,7 @@ def s27():
 
 def s28():
     p = "s28"; d = DUR[p]
-    s = BG_NIGHT(p, (230, 560, 100), 1230, None, 151, rv=None, owl_xy=(905, 205, .8))
+    s = BG_NIGHT(p, (230, 560, 100), 1230, None, 151, rv=None, owl_xy=(900, 215, 1.05))
     s += f'<rect y="1230" width="1080" height="690" fill="#0b1018"/><path d="M-100 1560 Q540 1500 1180 1580 L1180 1920 L-100 1920Z" fill="#161a24"/>'
     hs = [(180, 1520, .78), (540, 1500, .74), (900, 1530, .8)]; wins = []
     for k, (x, y, sc) in enumerate(hs):
@@ -543,7 +543,7 @@ def s28():
 def s29():
     p = "s29"; d = DUR[p]; tl_ = round(starts[19] + WORDS[19][-3][1] - ST[p] - 0.05, 3) if WORDS else lt(p, 19, .62)   # el título entra con la palabra «Ay,»
     s = BG_NIGHT(p, (540, 620, 150), 1150, 540, 161, rv=("#040918", "#0f2145"), shoot_t=.9, shoot_xy=(110, 110))
-    s += llorona(f"{p}l", p, 800, 1160, .32, "back", "down") + RINGS_SVG(p, 540, 1480, 4, "#a9c4ee") + egret(p, 170, 1250, .5)
+    s += llorona(f"{p}l", p, 800, 1160, .32, "back", "down") + RINGS_SVG(p, 540, 1480, 4, "#a9c4ee") + egret(p, 170, 1255, .72)
     s += fog(p, [1180, 1330, 1580], .22) + f'<g class="{p}-near">' + reeds(p, 1920, 26, 171, "#02040a", (300, 780)) + '</g>' + fireflies(p, 9, 17, 1300, 1800)
     html = f'<div id="{p}-end">Ay, mis hijos…</div><div id="{p}-black"></div>'
     css = f'''#{p}-end {{ position:absolute; left:0; right:0; top:420px; text-align:center; font-family:"Oswald",sans-serif; font-weight:600; font-size:128px; letter-spacing:.04em; color:#eaf0ff; text-shadow:0 0 36px rgba(160,190,255,.8), 0 6px 26px rgba(0,0,0,.9); opacity:0; }}

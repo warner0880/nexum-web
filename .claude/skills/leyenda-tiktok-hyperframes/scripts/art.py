@@ -256,9 +256,9 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
             g += f'<g id="{i}-hairb"></g>'
     # piernas
     if kind == "woman":
-        leg = f'<rect x="-10" y="0" width="20" height="100" rx="10" fill="{skin}"/><ellipse cx="0" cy="104" rx="21" ry="9" fill="#2a1e18"/>'
+        leg = f'<rect x="-10" y="0" width="20" height="100" rx="10" fill="{skin}"/><rect x="2" y="0" width="8" height="100" rx="4" fill="#000" opacity=".1"/><ellipse cx="0" cy="104" rx="21" ry="9" fill="#2a1e18"/><path d="M-13 99 Q0 91 13 99" stroke="#b9824a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="110" rx="21" ry="3.6" fill="#6a5230"/>'
     else:
-        leg = f'<rect x="-12" y="0" width="24" height="104" rx="11" fill="{pants}"/><rect x="-12" y="0" width="9" height="104" rx="4" fill="#fff" opacity=".07"/><ellipse cx="2" cy="106" rx="22" ry="9" fill="{"#d8c8a0" if kind=="man" else "#2a1e18"}"/>'
+        leg = f'<rect x="-12" y="0" width="24" height="104" rx="11" fill="{pants}"/><rect x="-12" y="0" width="9" height="104" rx="4" fill="#fff" opacity=".07"/><path d="M-10 54 Q0 60 10 54" stroke="#000" stroke-opacity=".2" stroke-width="3" fill="none"/><rect x="-12" y="90" width="24" height="7" fill="#000" opacity=".16"/><ellipse cx="2" cy="106" rx="22" ry="9" fill="{"#d8c8a0" if kind=="man" else "#2a1e18"}"/><path d="M-16 102 Q2 94 20 102" stroke="#7a5a2c" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="2" cy="112" rx="22" ry="3.6" fill="#6a5230"/>'
     g += limb(f"{i}-lL", -19, -112, leg) + limb(f"{i}-lR", 19, -112, leg)
     # torso
     g += f'<g id="{i}-body">'
@@ -267,9 +267,18 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
         g += f'<path d="M20 -224 L34 -224 C42 -170 60 -120 92 -8 Q70 2 40 4 C40 -80 34 -160 20 -224Z" fill="#000" opacity=".14"/>'
         g += f'<path d="M-80 -22 Q0 -4 80 -22" stroke="#f2c14e" stroke-width="7" fill="none"/><path d="M-84 -38 Q0 -20 84 -38" stroke="#efe6d2" stroke-width="4" fill="none" stroke-dasharray="10 8"/>'
         g += f'<path d="M-34 -226 Q0 -238 34 -226 L32 -160 Q0 -150 -32 -160Z" fill="{shirt}"/><path d="M-20 -224 Q0 -206 20 -224" stroke="#d8c8a8" stroke-width="4" fill="none"/>'
+        g += ('<path d="M-36 -226 Q0 -240 36 -226 L40 -213 Q0 -225 -40 -213Z" fill="#fff" opacity=".55"/>'
+              '<path d="M-40 -213 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0 q6 8 12 0" stroke="#d8c8a8" stroke-width="2.6" fill="none"/>'
+              '<path d="M-32 -164 Q0 -152 32 -164" stroke="#000" stroke-opacity=".28" stroke-width="7" fill="none" stroke-linecap="round"/>'
+              '<path d="M-14 -150 Q-34 -80 -62 -14 M10 -150 Q8 -80 14 -6 M30 -146 Q50 -80 76 -16" stroke="#000" stroke-opacity=".12" stroke-width="4" fill="none"/>'
+              '<path d="M-18 -226 Q0 -208 18 -226" stroke="#e0b24a" stroke-width="5" fill="none" stroke-dasharray="3 5" stroke-linecap="round"/>')
     else:
         g += f'<path d="M-{body_w} -222 Q0 -238 {body_w} -222 L{body_w-4} -106 Q0 -96 -{body_w-4} -106Z" fill="{shirt}"/>'
         g += f'<path d="M12 -226 Q{body_w} -222 {body_w} -222 L{body_w-4} -106 Q20 -102 12 -104Z" fill="#000" opacity=".12"/>'
+        if not poncho:
+            g += ('<path d="M-16 -230 L0 -206 L-26 -214Z" fill="#fff" opacity=".4"/><path d="M16 -230 L0 -206 L26 -214Z" fill="#fff" opacity=".28"/><path d="M0 -206 L0 -112" stroke="#000" stroke-opacity=".16" stroke-width="3"/>'
+                  + "".join(f'<circle cx="0" cy="{yy}" r="3" fill="#000" opacity=".4"/>' for yy in (-190, -162, -134))
+                  + '<path d="M-26 -176 Q-18 -150 -24 -118 M24 -170 Q18 -146 22 -118" stroke="#000" stroke-opacity=".08" stroke-width="5" fill="none"/>')
         if kind == "man": g += f'<rect x="-{body_w-4}" y="-114" width="{2*(body_w-4)}" height="12" fill="#2a1e14"/><rect x="-7" y="-116" width="14" height="16" fill="#c9a24a"/>'
     if poncho:
         a, b = poncho
@@ -287,7 +296,9 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
     g += '</g>'
     # brazos
     sleeve = shirt if not poncho else poncho[0]
-    arm = f'<rect x="-12" y="-4" width="24" height="74" rx="12" fill="{sleeve}"/><rect x="-9.5" y="58" width="19" height="48" rx="9.5" fill="{skin}"/><circle cx="0" cy="106" r="12.5" fill="{skin}"/>'
+    arm = (f'<rect x="-12" y="-4" width="24" height="74" rx="12" fill="{sleeve}"/><rect x="3" y="-4" width="9" height="70" rx="4.5" fill="#000" opacity=".1"/><rect x="-9.5" y="58" width="19" height="48" rx="9.5" fill="{skin}"/><rect x="-12.5" y="52" width="25" height="9" rx="3" fill="#000" opacity=".16"/><circle cx="0" cy="106" r="12.5" fill="{skin}"/>'
+           f'<ellipse cx="-7" cy="117" rx="3.8" ry="7.5" fill="{skin}"/><ellipse cx="0" cy="119" rx="3.8" ry="8.5" fill="{skin}"/><ellipse cx="7" cy="117" rx="3.8" ry="7.5" fill="{skin}"/><ellipse cx="12" cy="104" rx="4" ry="8" fill="{skin}" transform="rotate(-25 12 104)"/>'
+           '<path d="M-3.5 113 l0 9 M3.5 113 l0 9" stroke="#000" stroke-opacity=".18" stroke-width="1.8"/>')
     sx = 46 if kind == "man" else 40
     g += limb(f"{i}-aL", -sx, -212, arm) + limb(f"{i}-aR", sx, -212, arm)
     if hold: g += hold
@@ -298,8 +309,12 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
     g += f'<ellipse cx="0" cy="0" rx="46" ry="49" fill="{skin}"/><ellipse cx="0" cy="0" rx="46" ry="49" fill="url(#{p}-skin)"/>'
     if face == "front":
         g += f'<circle cx="-29" cy="14" r="8" fill="#e0786a" opacity=".32"/><circle cx="29" cy="14" r="8" fill="#e0786a" opacity=".32"/>'
-        g += f'<ellipse cx="0" cy="10" rx="5.5" ry="4.5" fill="#000" opacity=".14"/>'
+        g += f'<ellipse cx="0" cy="10" rx="5.5" ry="4.5" fill="#000" opacity=".14"/><path d="M-3.5 4 Q0 13 3.5 4" stroke="#000" stroke-opacity=".28" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="-1.4" cy="6" rx="2.6" ry="1.8" fill="#fff" opacity=".22"/>'
+        girl = kind == "woman" or (kind == "kid" and skirt)
+        if girl: g += '<ellipse cx="0" cy="27" rx="11" ry="4.4" fill="#d0605a" opacity=".38"/>'
         g += f'<g id="{i}-eyes">{eyes_svg(state, look)}</g>' + brows_svg(state, "#d8d8d8" if old else "#2a1c14") + f'<g id="{i}-mouth">{mouth_svg(state)}</g>'
+        if girl: g += "".join(f'<path d="M{sx*28} -12 l{sx*6} -6 M{sx*30} -6 l{sx*8} -3" stroke="#1a1410" stroke-width="3" stroke-linecap="round" fill="none"/>' for sx in (-1, 1))
+        if kind == "woman": g += "".join(f'<circle cx="{sx*49}" cy="19" r="5" fill="#f2c14e"/><circle cx="{sx*50}" cy="17.5" r="1.8" fill="#fff" opacity=".7"/>' for sx in (-1, 1))
         if mustache and not old: g += f'<path d="M-17 20 Q-8 11 0 17 Q8 11 17 20 Q8 27 0 22 Q-8 27 -17 20Z" fill="{hair}"/>'
         if old: g += '<path d="M-26 22 Q-12 12 0 18 Q12 12 26 22 Q12 30 0 24 Q-12 30 -26 22Z" fill="#cfcfcf"/><path d="M-36 -2 q4 6 0 12 M36 -2 q-4 6 0 12" stroke="#000" stroke-opacity=".18" stroke-width="2.4" fill="none"/>'
     elif face == "side":
