@@ -27,3 +27,7 @@ dist-ssr
 # HyperFrames working files
 videos/llorona/.hyperframes/
 videos/llorona/node_modules/
+
+# intermedios de voz
+videos/llorona/assets/audio/seg/raw*.wav
+videos/llorona/renders/la-llorona-v2.mp4
