@@ -75,3 +75,13 @@ videos/madremonte/assets/audio/el/takeB_tight.wav
 videos/madremonte/renders/snap*/
 videos/madremonte/renders/final/
 videos/madremonte/renders/*.log
+videos/silbon/.hyperframes/
+videos/silbon/node_modules/
+videos/silbon/renders/*.mp4
+videos/silbon/renders/work-*/
+videos/silbon/renders/.*hf-transaction-*/
+videos/silbon/assets/audio/el/master.wav
+videos/silbon/assets/audio/el/takeB_tight.wav
+videos/silbon/renders/snap*/
+videos/silbon/renders/final/
+videos/silbon/renders/*.log
