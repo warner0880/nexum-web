@@ -52,5 +52,5 @@
 1. Usuario: comprobar que `@susurrosdelpueblo` está libre, subir la foto de perfil, publicar La Llorona v6 y El Mohán, y decir qué le pareció la voz/el ritmo del Mohán para ajustar el episodio 3.
 2. Preparar bio, descripción tipo y hashtags del canal (se ofreció, falta hacerlo).
 3. Siguiente leyenda (ideas sin elegir): Patasola, Sombrerón, Madremonte, Hombre Caimán, El Dorado, La Madremonte. La serie mantiene el formato (gancho de texto, bloques con imagen literal, **minihistoria final**, cierre con pregunta + tarjeta de marca) con **duración ≈ 98 s**, y debe mejorar algo en cada episodio. Pedir «haz un video de …» activa la skill sola.
-4. Pendiente de decidir por el usuario: si El Mohán se amplía a ≈ 98 s con minihistoria (costaría ≈ 1 450 créditos por toma de voz nueva y ≈ 15 min de render) o se deja como está.
+4. Decidido por el usuario (2026-12-14): **El Mohán se queda como está** (53,6 s, sin minihistoria). El formato de ≈ 98 s + minihistoria empieza con el episodio 3.
 5. Opcional: mejorar la voz con pausas y énfasis por escena si el usuario la siente plana; sumar un sello de marca (logo pequeño) en el cierre de los videos.
