@@ -239,7 +239,7 @@ def mouth_svg(state="calm"):
 
 def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, skin="#c98f6a", hair="#1a1410",
            shirt="#efe6d2", pants="#3b3029", poncho=None, skirt="#a8452f", flip=1, tint=None, old=False,
-           look=0, hold=None, shadow=True, kidk=False, ext=""):
+           look=0, hold=None, shadow=True, kidk=False, ext="", hairstyle="long", vest=None, apron=None, mustache=False, scarf=None, flower=None):
     """persona completa con rig: {i}-body {i}-head {i}-eyes {i}-aL {i}-aR {i}-lL {i}-lR.  kind: man|woman|kid"""
     hs = 1.0 if not kidk else 1.18      # cabeza más grande en niños
     body_w = 42 if kind == "man" else 34
@@ -247,7 +247,13 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
     if shadow: g += '<ellipse cx="0" cy="3" rx="64" ry="12" fill="#000" opacity=".3"/>'
     # pelo trasero (mujer)
     if kind == "woman" or (kind == "kid" and skirt):
-        g += f'<g id="{i}-hairb" transform="translate(0,-268)"><path d="M-54 -26 Q-74 70 -54 190 Q0 206 54 190 Q74 70 54 -26Z" fill="{hair}"/><path d="M-30 20 Q-40 100 -30 180" stroke="#fff" stroke-opacity=".08" stroke-width="10" fill="none"/></g>'
+        if hairstyle == "long":
+            g += f'<g id="{i}-hairb" transform="translate(0,-268)"><path d="M-54 -26 Q-74 70 -54 190 Q0 206 54 190 Q74 70 54 -26Z" fill="{hair}"/><path d="M-30 20 Q-40 100 -30 180" stroke="#fff" stroke-opacity=".08" stroke-width="10" fill="none"/></g>'
+        elif hairstyle == "braid":      # dos trenzas sobre los hombros
+            br = "".join(f'<ellipse cx="{sx*58}" cy="{40 + k*26}" rx="{15 - k*0.9:.1f}" ry="15" fill="{hair}" transform="rotate({sx*(4 + k)} {sx*58} {40 + k*26})"/>' for sx in (-1, 1) for k in range(6))
+            g += f'<g id="{i}-hairb" transform="translate(0,-268)"><path d="M-48 -20 Q-62 20 -56 44 L56 44 Q62 20 48 -20Z" fill="{hair}"/>{br}<circle cx="-62" cy="188" r="9" fill="#e0457b"/><circle cx="62" cy="188" r="9" fill="#e0457b"/></g>'
+        else:
+            g += f'<g id="{i}-hairb"></g>'
     # piernas
     if kind == "woman":
         leg = f'<rect x="-10" y="0" width="20" height="100" rx="10" fill="{skin}"/><ellipse cx="0" cy="104" rx="21" ry="9" fill="#2a1e18"/>'
@@ -270,6 +276,14 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
         g += f'<path d="M-60 -216 Q0 -246 60 -216 L74 -80 Q0 -62 -74 -80Z" fill="{a}"/><path d="M-70 -128 Q0 -112 70 -128 L72 -108 Q0 -92 -72 -108Z" fill="{b}"/><path d="M-72 -96 Q0 -80 72 -96 L74 -82 Q0 -66 -74 -82Z" fill="{b}" opacity=".8"/>'
         g += f'<path d="M-22 -234 Q0 -214 22 -234" stroke="#2a1e14" stroke-opacity=".5" stroke-width="5" fill="none"/>'
         for k in range(-6, 7): g += f'<path d="M{k*11} -80 l0 14" stroke="{a}" stroke-width="3"/>'
+    if vest and not poncho:      # chaleco sobre la camisa
+        g += (f'<path d="M-{body_w} -222 L-10 -228 L-6 -106 L-{body_w-4} -108Z" fill="{vest}"/><path d="M{body_w} -222 L10 -228 L6 -106 L{body_w-4} -108Z" fill="{vest}"/>'
+              f'<path d="M-10 -228 L-6 -106 M10 -228 L6 -106" stroke="#000" stroke-opacity=".25" stroke-width="3"/><circle cx="-3" cy="-170" r="3" fill="#2a1e14"/><circle cx="-3" cy="-140" r="3" fill="#2a1e14"/>')
+    if apron and kind == "woman":      # delantal
+        g += (f'<path d="M-24 -172 L24 -172 L58 -14 Q0 -2 -58 -14Z" fill="{apron}"/><path d="M-24 -172 L24 -172" stroke="#000" stroke-opacity=".2" stroke-width="4"/>'
+              f'<path d="M-24 -172 Q0 -150 24 -172" stroke="{apron}" stroke-width="6" fill="none"/><path d="M-36 -34 Q0 -22 36 -34" stroke="#000" stroke-opacity=".12" stroke-width="4" fill="none"/>')
+    if scarf:      # pañuelo al cuello
+        g += f'<path d="M-30 -228 Q0 -214 30 -228 L10 -190 L0 -178 L-10 -190Z" fill="{scarf}"/><path d="M-30 -228 Q0 -214 30 -228" stroke="#000" stroke-opacity=".18" stroke-width="3" fill="none"/>'
     g += '</g>'
     # brazos
     sleeve = shirt if not poncho else poncho[0]
@@ -286,6 +300,7 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
         g += f'<circle cx="-29" cy="14" r="8" fill="#e0786a" opacity=".32"/><circle cx="29" cy="14" r="8" fill="#e0786a" opacity=".32"/>'
         g += f'<ellipse cx="0" cy="10" rx="5.5" ry="4.5" fill="#000" opacity=".14"/>'
         g += f'<g id="{i}-eyes">{eyes_svg(state, look)}</g>' + brows_svg(state, "#d8d8d8" if old else "#2a1c14") + f'<g id="{i}-mouth">{mouth_svg(state)}</g>'
+        if mustache and not old: g += f'<path d="M-17 20 Q-8 11 0 17 Q8 11 17 20 Q8 27 0 22 Q-8 27 -17 20Z" fill="{hair}"/>'
         if old: g += '<path d="M-26 22 Q-12 12 0 18 Q12 12 26 22 Q12 30 0 24 Q-12 30 -26 22Z" fill="#cfcfcf"/><path d="M-36 -2 q4 6 0 12 M36 -2 q-4 6 0 12" stroke="#000" stroke-opacity=".18" stroke-width="2.4" fill="none"/>'
     elif face == "side":
         g += f'<g id="{i}-eyes"><ellipse cx="26" cy="-2" rx="11" ry="14" fill="#fbf8f2"/><circle cx="30" cy="-2" r="6" fill="#1a1410"/><circle cx="32" cy="-5" r="2" fill="#fff"/></g><path d="M20 -26 Q30 -30 38 -26" stroke="#2a1c14" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="45" cy="10" rx="6" ry="5" fill="{skin}"/><path d="M26 28 Q34 32 40 28" stroke="#6a2a22" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
@@ -294,6 +309,8 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
     if face == "back":
         g += f'<ellipse cx="0" cy="-2" rx="47" ry="50" fill="{hc}"/>'
     elif not hat:
+        if (kind == "woman" or kind == "kid") and hairstyle == "bun":
+            g += f'<circle cx="0" cy="-74" r="25" fill="{hc}"/><circle cx="0" cy="-74" r="25" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="4"/><path d="M-22 -58 Q0 -50 22 -58" stroke="#e0457b" stroke-width="6" fill="none" stroke-linecap="round"/>'
         if kind == "woman" or kind == "kid":
             g += f'<path d="M-49 -4 Q-56 -64 0 -64 Q56 -64 49 -4 Q42 -36 22 -40 Q4 -26 -18 -40 Q-40 -36 -49 -4Z" fill="{hc}"/><path d="M-30 -52 Q-6 -66 22 -54" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none"/>'
         else:
@@ -302,6 +319,8 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
         g += (f'<ellipse cx="0" cy="-34" rx="84" ry="16" fill="#cdb07a"/><path d="M-48 -36 Q-50 -86 0 -88 Q50 -86 48 -36Z" fill="#e6cc9c"/>'
               f'<path d="M-30 -80 Q-4 -92 28 -82" stroke="#fff" stroke-opacity=".4" stroke-width="5" fill="none"/><rect x="-48" y="-52" width="96" height="12" fill="#3a2a1c"/><ellipse cx="0" cy="-34" rx="84" ry="16" fill="none" stroke="#a8884e" stroke-width="3"/>'
               f'<path d="M-60 -30 Q0 -14 60 -30 Q0 -22 -60 -30Z" fill="#000" opacity=".25"/>')
+    if flower and face == "front" and not hat:      # flor en el pelo
+        g += "".join(f'<circle cx="{-36 + dx}" cy="{-40 + dy}" r="7" fill="{flower}"/>' for dx, dy in ((0, -9), (9, 0), (0, 9), (-9, 0))) + f'<circle cx="-36" cy="-40" r="5" fill="#f2c14e"/>'
     g += '</g></g>' + ext + '</g></g>'
     return g
 
@@ -383,3 +402,159 @@ def bats(p, n, seed, ymin=170, ymax=470):
                    f'<path id="{p}-bwR{k}" d="M0 0 Q16 -22 46 -12 Q34 -6 28 6 Q16 -2 8 8 Q3 4 0 8z" fill="#03050c"/>'
                    f'<ellipse cx="0" cy="3" rx="6" ry="9" fill="#03050c"/><path d="M-4 -4 l-3 -9 l6 5 l2 0 l6 -5 l-3 9z" fill="#03050c"/></g></g>')
     return "".join(out)
+
+
+# ------------------------------------------------------------------ fauna (siluetas planas, rig simple para GSAP)
+def _tf(i, x, y, s, flip, p, tint):
+    return (f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">')
+
+def cow(i, p, x, y, s=1.0, flip=1, col="#f3eee4", patch="#2b2622", tint=None, shadow=True):
+    """Vaca de perfil mirando a +x. Rig: {i}-head (pasta), {i}-tail."""
+    g = _tf(i, x, y, s, flip, p, tint)
+    if shadow: g += '<ellipse cx="0" cy="4" rx="180" ry="14" fill="#000" opacity=".28"/>'
+    for lx, dk in ((-104, 1), (-70, 0), (70, 0), (106, 1)):
+        g += f'<rect x="{lx-12}" y="-118" width="24" height="116" rx="9" fill="{"#d8d0c2" if dk else col}"/><rect x="{lx-13}" y="-16" width="26" height="16" rx="5" fill="#3a2e26"/>'
+    g += f'<g transform="translate(-142,-208)"><g id="{i}-tail"><path d="M0 0 Q-34 30 -22 104" stroke="{col}" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="-22" cy="110" rx="9" ry="18" fill="{patch}"/></g></g>'
+    g += f'<g id="{i}-body"><rect x="-150" y="-238" width="300" height="146" rx="66" fill="{col}"/>'
+    g += f'<path d="M-100 -236 Q-60 -250 -20 -232 Q-34 -190 -74 -176 Q-118 -184 -100 -236Z" fill="{patch}"/><path d="M40 -230 Q96 -240 130 -208 Q120 -168 80 -176 Q50 -190 40 -230Z" fill="{patch}"/><ellipse cx="-110" cy="-130" rx="26" ry="20" fill="{patch}"/>'
+    g += f'<ellipse cx="0" cy="-96" rx="130" ry="18" fill="#000" opacity=".1"/><ellipse cx="64" cy="-94" rx="28" ry="18" fill="#f2b8b0"/></g>'
+    g += (f'<g transform="translate(138,-206)"><g id="{i}-head"><rect x="-26" y="-12" width="70" height="86" rx="26" fill="{col}"/>'
+          f'<path d="M-8 -6 Q40 -30 76 24 Q92 62 66 78 Q34 88 6 60Z" fill="{col}"/><ellipse cx="74" cy="60" rx="30" ry="22" fill="#f2b8b0"/><ellipse cx="84" cy="56" rx="4" ry="6" fill="#a8685f"/><ellipse cx="66" cy="66" rx="4" ry="6" fill="#a8685f"/>'
+          f'<circle cx="40" cy="18" r="6.5" fill="#1a1410"/><circle cx="42" cy="16" r="2" fill="#fff"/><path d="M6 -6 L-4 -40 Q16 -34 24 -10Z" fill="#e9dfcc"/>'
+          f'<path d="M-14 6 Q-44 -2 -50 24 Q-26 30 -10 22Z" fill="{patch}"/><path d="M-6 -4 Q-2 -22 8 -26" stroke="#e9dfcc" stroke-width="7" fill="none" stroke-linecap="round"/></g></g>')
+    return g + '</g></g>'
+
+def dog(i, p, x, y, s=1.0, flip=1, col="#b98550", dk="#6f4a2a", belly="#e8cfa4", tint=None):
+    """Perro de perfil mirando a +x. Rig: {i}-tail, {i}-head, patas {i}-lf/{i}-lb."""
+    g = _tf(i, x, y, s, flip, p, tint) + '<ellipse cx="0" cy="3" rx="82" ry="9" fill="#000" opacity=".28"/>'
+    for nm, lx in (("lb", -40), ("lf", 42)):
+        g += f'<g transform="translate({lx},-50)"><g id="{i}-{nm}"><rect x="-8" y="0" width="16" height="48" rx="7" fill="{dk if nm=="lb" else col}"/><ellipse cx="3" cy="48" rx="13" ry="6" fill="#3a2a1e"/></g></g>'
+    g += f'<g transform="translate(-60,-84)"><g id="{i}-tail"><path d="M0 0 Q-30 -6 -36 -44" stroke="{col}" stroke-width="15" fill="none" stroke-linecap="round"/></g></g>'
+    g += f'<g id="{i}-body"><ellipse cx="0" cy="-64" rx="66" ry="34" fill="{col}"/><ellipse cx="6" cy="-46" rx="46" ry="14" fill="{belly}" opacity=".85"/></g>'
+    g += (f'<g transform="translate(62,-92)"><g id="{i}-head"><circle cx="0" cy="0" r="30" fill="{col}"/><ellipse cx="28" cy="10" rx="24" ry="15" fill="{belly}"/><circle cx="48" cy="2" r="7" fill="#1a1410"/>'
+          f'<circle cx="10" cy="-8" r="5" fill="#1a1410"/><circle cx="11.5" cy="-9.5" r="1.6" fill="#fff"/><path d="M-6 -22 Q-34 -8 -26 28 Q-6 26 4 -4Z" fill="{dk}"/><path d="M26 22 Q36 28 44 20" stroke="#6a2a22" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></g>')
+    return g + '</g></g>'
+
+def hen(i, p, x, y, s=1.0, flip=1, col="#c9733a", tint=None):
+    """Gallina de perfil mirando a +x. Rig: {i}-head (picoteo)."""
+    g = _tf(i, x, y, s, flip, p, tint) + '<ellipse cx="0" cy="2" rx="38" ry="6" fill="#000" opacity=".25"/>'
+    g += '<path d="M-6 -34 L-8 0 M-8 0 l-10 2 M-8 0 l2 6 M-8 0 l10 4 M10 -34 L12 0 M12 0 l-10 2 M12 0 l2 6 M12 0 l10 4" stroke="#e0a02a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    g += f'<path d="M-46 -54 L-74 -92 Q-52 -92 -34 -78 L-62 -100 Q-36 -98 -22 -78Z" fill="#7a3a1a"/><path d="M-46 -48 Q-40 -16 2 -14 Q44 -16 40 -56 Q32 -84 4 -82 Q-24 -80 -46 -48Z" fill="{col}"/><path d="M-20 -52 Q-6 -34 22 -48 Q8 -28 -18 -34Z" fill="#9a4a22"/>'
+    g += (f'<g transform="translate(34,-78)"><g id="{i}-head"><circle cx="0" cy="-8" r="13" fill="{col}"/><path d="M-6 -20 q2 -12 8 -4 q4 -10 8 0 q6 -6 4 8Z" fill="#d0342c"/><path d="M12 -10 L26 -6 L12 -2Z" fill="#f2c14e"/><circle cx="5" cy="-10" r="2.6" fill="#1a1410"/><ellipse cx="11" cy="3" rx="3" ry="6" fill="#d0342c"/></g></g>')
+    return g + '</g></g>'
+
+def owl(p, x, y, s=1.0, col="#0a0f22", rim="#3e4f8f"):
+    """Búho posado en una rama (arriba/borde). Rig: #{p}-owlh (cabeza), #{p}-owle (ojos)."""
+    g = f'<g id="{p}-owl" transform="translate({x},{y}) scale({s})">'
+    g += f'<path d="M-130 4 Q-20 -8 120 6" stroke="{col}" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M-130 -2 Q-20 -14 120 0" stroke="{rim}" stroke-width="3" fill="none" opacity=".7"/>'
+    g += f'<ellipse cx="0" cy="-52" rx="34" ry="52" fill="{col}"/><path d="M-30 -80 Q-38 -40 -24 -4" stroke="{rim}" stroke-width="3" fill="none" opacity=".7"/><ellipse cx="0" cy="-38" rx="20" ry="32" fill="#151c3a"/>'
+    g += f'<path d="M-6 -2 l-2 8 M-14 -2 l-2 8 M6 -2 l2 8 M14 -2 l2 8" stroke="#2a3050" stroke-width="3" stroke-linecap="round"/>'
+    g += (f'<g transform="translate(0,-104)"><g id="{p}-owlh"><ellipse cx="0" cy="0" rx="38" ry="30" fill="{col}"/><path d="M-34 -16 L-40 -46 L-16 -26Z M34 -16 L40 -46 L16 -26Z" fill="{col}"/>'
+          f'<path d="M-36 -8 Q-38 -26 -30 -34" stroke="{rim}" stroke-width="3" fill="none" opacity=".7"/>'
+          f'<g id="{p}-owle"><circle cx="-16" cy="-2" r="14" fill="#ffd86a"/><circle cx="16" cy="-2" r="14" fill="#ffd86a"/><circle cx="-16" cy="-2" r="5.5" fill="{col}"/><circle cx="16" cy="-2" r="5.5" fill="{col}"/>'
+          f'<circle cx="-16" cy="-2" r="30" fill="#ffd86a" opacity=".14"/><circle cx="16" cy="-2" r="30" fill="#ffd86a" opacity=".14"/></g><path d="M-5 8 L0 20 L5 8Z" fill="#c9a14a"/></g></g>')
+    return g + '</g>'
+
+def egret(p, x, y, s=1.0, col="#e6edf8", glow=True):
+    """Garza blanca de pie en el agua. Rig: #{p}-egn (cuello)."""
+    g = f'<g id="{p}-egret" transform="translate({x},{y}) scale({s})">'
+    if glow: g += f'<ellipse cx="10" cy="-150" rx="130" ry="190" fill="url(#{p}-aura)" opacity=".55"/>'
+    g += f'<path d="M-6 -96 L-10 0 M10 -96 L14 0" stroke="#4a5a70" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-10 0 l-14 2 M14 0 l14 2" stroke="#4a5a70" stroke-width="4" stroke-linecap="round"/>'
+    g += f'<path d="M-40 -128 Q-76 -104 -92 -86 Q-52 -92 -22 -104Z" fill="{col}" opacity=".9"/><ellipse cx="6" cy="-122" rx="44" ry="26" fill="{col}"/><path d="M-30 -118 Q0 -100 36 -116" stroke="#b9c6dc" stroke-width="3" fill="none" opacity=".7"/>'
+    g += (f'<g transform="translate(30,-132)"><g id="{p}-egn"><path d="M0 0 Q30 -30 6 -60 Q-12 -84 18 -104" stroke="{col}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="20" cy="-110" r="11" fill="{col}"/><path d="M29 -112 L66 -104 L29 -104Z" fill="#e8c24a"/><circle cx="23" cy="-113" r="2.4" fill="#0a1020"/></g></g>')
+    return g + '</g>'
+
+def fishjump(p, x, y, cls="fish"):
+    """Pececito plateado que salta; JS lo anima (id #{p}-{cls})."""
+    return (f'<g id="{p}-{cls}" opacity="0" transform="translate({x},{y})"><g class="{p}-{cls}in"><path d="M-24 0 Q0 -13 24 0 Q0 13 -24 0Z" fill="#d6e4f7"/><path d="M-22 0 L-38 -11 L-38 11Z" fill="#b9cbe6"/><path d="M-4 -9 L4 -20 L10 -8Z" fill="#b9cbe6"/>'
+            f'<circle cx="13" cy="-2" r="2.4" fill="#0a1020"/><path d="M-12 -3 Q0 -6 10 -3" stroke="#8da4c8" stroke-width="2" fill="none"/></g></g>')
+
+# ------------------------------------------------------------------ cielo
+def birds(p, n, seed, y=420, s=1.0, col="#2a3550", cls="flock", spread=70):
+    """Bandada en V. Grupo #{p}-{cls} (se desplaza con JS) y alas #{p}-{cls}-wl{k}/#{p}-{cls}-wr{k}."""
+    r = R(seed); out = [f'<g id="{p}-{cls}"><g transform="translate(0 {y}) scale({s})">']
+    for k in range(n):
+        side = 1 if k % 2 else -1; rank = (k + 1) // 2
+        dx = -rank * spread * 0.8 + r.uniform(-8, 8); dy = side * rank * spread * 0.45 + r.uniform(-10, 10); sc = r.uniform(.8, 1.15)
+        out.append(f'<g transform="translate({dx:.0f},{dy:.0f}) scale({sc:.2f})"><path id="{p}-{cls}-wl{k}" d="M0 0 Q-14 -20 -40 -9 Q-24 -6 -12 5Z" fill="{col}"/><path id="{p}-{cls}-wr{k}" d="M0 0 Q14 -20 40 -9 Q24 -6 12 5Z" fill="{col}"/><ellipse cx="0" cy="2" rx="6.5" ry="5" fill="{col}"/></g>')
+    return "".join(out) + '</g></g>'
+
+def wisps(p, seed, ys, color="#6d82b8", op=.2, cls="wisp"):
+    """Cirros alargados (vetas de nube) que cruzan el cielo."""
+    r = R(seed); out = []
+    for y in ys:
+        x = r.randint(-200, 700); w = r.randint(520, 860)
+        out.append(f'<g class="{p}-{cls}" opacity="{op}"><ellipse cx="{x}" cy="{y}" rx="{w/2:.0f}" ry="{r.randint(8,15)}" fill="{color}"/><ellipse cx="{x + w*.18:.0f}" cy="{y - 14}" rx="{w/3.2:.0f}" ry="{r.randint(6,10)}" fill="{color}"/><ellipse cx="{x - w*.2:.0f}" cy="{y + 12}" rx="{w/3.6:.0f}" ry="{r.randint(5,9)}" fill="{color}"/></g>')
+    return "".join(out)
+
+def shoot(p, x, y, ang=24, L=300):
+    """Estrella fugaz; id #{p}-shoot (JS la mueve y desvanece)."""
+    return (f'<g id="{p}-shoot" opacity="0"><linearGradient id="{p}-trail" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></linearGradient>'
+            f'<g transform="translate({x},{y}) rotate({ang})"><path d="M0 0 L{-L} 0" stroke="url(#{p}-trail)" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="0" r="5" fill="#fff"/><circle cx="0" cy="0" r="14" fill="#cfe0ff" opacity=".35"/></g></g>')
+
+def rays(p, cx, cy, n=7, color="#fff3c9", op=.16, span=70, length=1800):
+    """Rayos de sol en abanico (se ve como luz atravesando el cielo)."""
+    out = []
+    for k in range(n):
+        a = math.radians(-span / 2 + k * span / max(1, n - 1) + 90); w = math.radians(2.6)
+        x1, y1 = cx + math.cos(a - w) * length, cy + math.sin(a - w) * length; x2, y2 = cx + math.cos(a + w) * length, cy + math.sin(a + w) * length
+        out.append(f'<path d="M{cx} {cy} L{x1:.0f} {y1:.0f} L{x2:.0f} {y2:.0f}Z" fill="{color}" opacity="{op}"/>')
+    return f'<g class="{p}-rays">{"".join(out)}</g>'
+
+# ------------------------------------------------------------------ atrezo y campo
+def haystack(x, y, s=1.0, col="#d8b25a", dk="#a8843a"):
+    return (f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="4" rx="84" ry="10" fill="#000" opacity=".25"/><path d="M-76 0 Q-82 -84 0 -112 Q82 -84 76 0Z" fill="{col}"/>'
+            f'<path d="M-40 -6 Q-46 -62 -6 -100 M10 -4 Q14 -60 4 -108 M44 -6 Q50 -50 34 -86" stroke="{dk}" stroke-width="4" fill="none" opacity=".6"/><path d="M-76 -28 Q0 -18 76 -28" stroke="{dk}" stroke-width="5" fill="none" opacity=".5"/></g>')
+
+def stall(p, x, y, s=1.0, c1="#e0457b", c2="#fff4e0"):
+    """Puesto de mercado con toldo a rayas y cajones de fruta."""
+    g = f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="6" rx="190" ry="14" fill="#000" opacity=".22"/>'
+    g += '<rect x="-160" y="-250" width="12" height="250" fill="#6a4a2a"/><rect x="148" y="-250" width="12" height="250" fill="#6a4a2a"/>'
+    for k in range(8):
+        x0 = -176 + k * 44; g += f'<path d="M{x0} -250 L{x0+44} -250 L{x0+52} -196 L{x0+8} -196Z" fill="{c1 if k%2==0 else c2}"/>'
+    g += f'<path d="M-176 -196 Q-154 -178 -132 -196 Q-110 -178 -88 -196 Q-66 -178 -44 -196 Q-22 -178 0 -196 Q22 -178 44 -196 Q66 -178 88 -196 Q110 -178 132 -196 Q154 -178 176 -196" fill="none" stroke="{c1}" stroke-width="6"/>'
+    g += '<rect x="-170" y="-96" width="340" height="14" fill="#8a5a30"/><rect x="-160" y="-82" width="320" height="82" fill="#a8743c"/><path d="M-160 -50 L160 -50" stroke="#6a4420" stroke-width="3"/>'
+    for k, (cc, cx) in enumerate((("#e86f3c", -110), ("#d0342c", -40), ("#f2c14e", 30), ("#4ab870", 100))):
+        g += f'<rect x="{cx-30}" y="-120" width="60" height="26" rx="4" fill="#c9a46a"/>' + "".join(f'<circle cx="{cx-18+j*18}" cy="{-130 - (j%2)*6}" r="12" fill="{cc}"/>' for j in range(3))
+    return g + '</g>'
+
+def well(x, y, s=1.0):
+    return (f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="6" rx="86" ry="12" fill="#000" opacity=".25"/><rect x="-66" y="-70" width="132" height="70" rx="10" fill="#b9b2a2"/><path d="M-66 -40 L66 -40 M-22 -70 L-22 -40 M26 -40 L26 0" stroke="#8f887a" stroke-width="3"/>'
+            f'<rect x="-66" y="-84" width="132" height="18" rx="6" fill="#9c9484"/><rect x="-60" y="-190" width="10" height="110" fill="#6a4a2a"/><rect x="50" y="-190" width="10" height="110" fill="#6a4a2a"/>'
+            f'<path d="M-86 -186 L0 -236 L86 -186Z" fill="#a8452f"/><path d="M0 -190 L0 -120" stroke="#2a1e14" stroke-width="3"/><path d="M-12 -120 L12 -120 L8 -98 L-8 -98Z" fill="#8a5a30"/></g>')
+
+def laundry(p, x0, x1, y, cls="cloth"):
+    """Tendedero con ropa meciéndose (clase {p}-{cls})."""
+    cols = ["#f4ead6", "#e0457b", "#3a7ac9", "#f2c14e", "#4ab870"]; o = f'<path d="M{x0} {y} Q{(x0+x1)/2} {y+34} {x1} {y}" stroke="#4a3a2c" stroke-width="3" fill="none"/>'
+    n = 5
+    for k in range(n):
+        t = (k + .5) / n; px = x0 + (x1 - x0) * t; py = y + 34 * 4 * t * (1 - t)
+        o += f'<g class="{p}-{cls}" transform="translate({px:.0f},{py:.0f})"><g><rect x="-17" y="0" width="34" height="{44+(k%3)*10}" rx="3" fill="{cols[k%5]}"/><rect x="-17" y="0" width="34" height="8" fill="#000" opacity=".1"/></g></g>'
+    return o
+
+def field(p, y0, y1, c1="#7aa84a", c2="#8dbb55", n=9, xt=(120, 960), xb=(-260, 1340), horizon=None):
+    """Campo labrado: trapecio de surcos que convergen (profundidad)."""
+    out = [f'<path d="M{xt[0]} {y0} L{xt[1]} {y0} L{xb[1]} {y1} L{xb[0]} {y1}Z" fill="{c1}"/>']
+    for k in range(0, n, 2):
+        a0, a1 = k / n, (k + 1) / n
+        pt = lambda a, yy: (xt[0] + (xt[1] - xt[0]) * a, xb[0] + (xb[1] - xb[0]) * a)
+        t0, b0 = pt(a0, 0); t1, b1 = pt(a1, 0)
+        out.append(f'<path d="M{t0:.0f} {y0} L{t1:.0f} {y0} L{b1:.0f} {y1} L{b0:.0f} {y1}Z" fill="{c2}"/>')
+    return f'<g class="{p}-field">{"".join(out)}</g>'
+
+def terraces(p, y0, y1, col="#2f6a3a", hl="#5aa05a", n=7, seed=3):
+    """Cafetales en curvas de nivel sobre una ladera (franjas onduladas)."""
+    r = R(seed); out = []
+    for k in range(n):
+        y = y0 + (y1 - y0) * k / n; amp = r.uniform(14, 34); ph = r.uniform(0, 80)
+        d = f"M-20 {y:.0f} " + " ".join(f"Q{x+120:.0f} {y + (amp if (j%2==0) else -amp):.0f} {x+240:.0f} {y:.0f}" for j, x in enumerate(range(-20 - int(ph), 1100, 240)))
+        out.append(f'<path d="{d}" stroke="{hl}" stroke-width="{6 + k*1.2:.1f}" fill="none" opacity=".45" stroke-linecap="round"/><path d="{d}" transform="translate(0 {10 + k*2})" stroke="{col}" stroke-width="{8 + k*1.4:.1f}" fill="none" opacity=".55" stroke-linecap="round"/>')
+    return f'<g class="{p}-terr">{"".join(out)}</g>'
+
+def cypress_row(p, xs, y, s=1.0, col="#0a1a22", rim=None):
+    """Hilera de cipreses (silueta alta, da profundidad al horizonte)."""
+    o = ""
+    for k, x in enumerate(xs):
+        h = 220 + (k * 53 % 90); sc = s * (.9 + (k * 37 % 30) / 100)
+        o += f'<g transform="translate({x},{y}) scale({sc:.2f})"><path d="M0 {-h} Q34 {-h*.55} 22 0 L-22 0 Q-34 {-h*.55} 0 {-h}Z" fill="{col}"/>' + (f'<path d="M-2 {-h+10} Q-26 {-h*.55} -18 0" stroke="{rim}" stroke-width="3" fill="none" opacity=".6"/>' if rim else '') + '</g>'
+    return o

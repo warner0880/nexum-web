@@ -43,7 +43,15 @@ Dependencias: `pip install "sherpa-onnx<2" numpy scipy soundfile` (sherpa-onnx 2
 
 1. **Guion** (`guion.txt`): 18-24 líneas. Estructura probada: gancho/advertencia → origen → conflicto → tragedia → aparición → encuentro con un testigo → clímax de terror → cierre con regreso al presente ("aún se oye…"). Frases clave más lentas (índices en `voice.py`, `GAP` en `build.py`).
 2. **`SCENE_DEF`** en `build.py`: lista `(id, línea, fracción)`; **una escena nueva cada 2-4 s** y que ilustre literalmente lo que dice la narración (nada de planos genéricos). Los tiempos de escena salen de la duración real del audio.
-3. **Escenas** `sNN()`: cada una arma `svg + js` y llama `wrap(p, svg, js, html, css)`. Fondos reutilizables: `BG_NIGHT` (cielo/estrellas/luna/montañas/colinas/río + marco de copas y murciélagos opcionales). Personajes: `person()`, `child()`, `llorona()`, `mule()`; extender `art.py` para nuevos (animales, trajes).
+3. **Escenas** `sNN()`: cada una arma `svg + js` y llama `wrap(p, svg, js, html, css)`. Fondos reutilizables: `BG_NIGHT` (cielo/estrellas/luna/montañas/colinas/río + marco de copas y murciélagos opcionales). Personajes: `person()`, `child()`, `llorona()`, `mule()`.
+
+   **Kit de vida y atrezo (`art.py`)** — lo que más acerca el resultado a una referencia ilustrada:
+   - Fauna con rig listo para GSAP: `cow` (`-head` pasta, `-tail`), `dog` (`-tail`, `-head`, patas `-lf/-lb` para correr), `hen` (`-head` picotea), `owl` (`-owlh`, `-owle`), `egret` (`-egn`), `fishjump`, `birds` (bandada en V con alas `…-wl{k}/wr{k}`), `bats`.
+   - Cielo: `wisps` (cirros), `shoot` (estrella fugaz), `rays` (rayos de sol), `clouds`, `birds`.
+   - Campo y atrezo: `terraces` (cafetales), `field` (surcos), `haystack`, `stall` (puesto con toldo), `well`, `laundry`, `cypress_row`, `fence`.
+   - Variedad de personajes: `person(..., hairstyle="long|braid|bun|short", vest=, apron=, scarf=, mustache=, flower=)`. Mantén SIN cambios el look de la protagonista entre escenas (continuidad) y varía a los secundarios.
+   - Helpers JS en `build.py`: `FLOCK`, `COW`, `DOG`, `DOGRUN`, `HEN`, `OWL`, `FISH`, `SHOOT`, `EGRET`, `LAUNDRY`. `BG_NIGHT(..., owl_xy=(x,y,s), shoot_t=segundos)` añade cirros, búho y estrella fugaz a cualquier escena nocturna.
+   - Reglas aprendidas: el rig va en `<g transform=translate><g id=…>` (GSAP rota el interior con `svgOrigin:"0 0"`); verifica con `snapshot` que el animal no queda tapado por palmas/hierba de primer plano; no taparlos con el texto de los subtítulos (zona y≈1150–1350); sombrea con `tint="dusk|night"` en escenas tintadas.
 4. **Motion en cada escena**: cámara (`CAM`), parallax (`PAR`), niebla, reflejos, balanceo (`SWAY`), parpadeo (`BLINK`), caminar (`WALK`). Una escena estática se nota.
 5. `python3 tools/build.py --audio` y revisar con snapshot **cada** escena (usa `snapshot --at` con un instante dentro de cada una).
 
