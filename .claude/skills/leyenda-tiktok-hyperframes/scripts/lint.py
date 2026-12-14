@@ -6,6 +6,8 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
   W3  título de varias líneas con line-height < 1.12 -> `check` puede dar content_overlap (error) si lleva tildes en mayúscula.
   W1  escena casi estática (menos de 4 tweens aparte de cámara/entrada).
   W2  texto fijo (no subtítulo) fuera de la zona segura vertical y 288-1248.
+  W4  (ep. 6) títulos de escenas contiguas que se pisan en el fundido cruzado de 0,45 s: la escena saliente no apaga su título
+      (opacity 0) ≥ 0,45 s antes de su final y la entrante muestra el suyo en los primeros 0,5 s. Necesita las duraciones (`run(folder, DUR)`).
 Devuelve la lista de problemas; build.py imprime y, si hay errores E*, termina con código 2 (salvo --force)."""
 import glob, os, re
 
@@ -30,12 +32,36 @@ def _transform_scale(html, el_id):
     return sx, sy
 
 
-def run(folder="compositions"):
+def _title_times(html, sid):
+    """(entrada, salida) del título de la escena: entrada = primer tween con opacity 0 de partida sobre #sid-t / #sid-w* / #sid-title / #sid-lab;
+    salida = primer tween que lleva ese contenedor a opacity 0 (None si nunca se apaga). (None, None) si la escena no tiene título."""
+    cont = None
+    for c in ("%s-t" % sid, "%s-title" % sid, "%s-lab" % sid):
+        if re.search(r'\bid="%s"' % re.escape(c), html): cont = c; break
+    if not cont: return None, None
+    t_in, t_out = None, None
+    for kind, sel, a, b, pos in TWEEN.findall(html):
+        sel = sel.strip('"')
+        if not (sel == "#" + cont or sel.startswith("#%s-w" % sid) or sel.startswith("#" + cont + " ")): continue
+        pos = float(pos)
+        if kind == "fromTo" and re.search(r'"opacity":\s*0[,}]', a or ""): t_in = pos if t_in is None else min(t_in, pos)
+        if kind == "to" and sel == "#" + cont and re.search(r'"opacity":\s*0[,}]', a or ""): t_out = pos if t_out is None else min(t_out, pos)
+    return t_in, t_out
+
+
+def _title_top(html, sid):
+    m = re.search(r'#%s-(?:t|title|lab)\s*\{[^}]*?top:\s*(-?\d+)px' % re.escape(sid), html)
+    return int(m.group(1)) if m else None
+
+
+def run(folder="compositions", durs=None):
     issues = []
+    titles = {}
     for path in sorted(glob.glob(os.path.join(folder, "s*.html"))):
         sid = os.path.basename(path)[:-5]
         html = open(path, encoding="utf-8").read()
         ids, classes = _ids_and_classes(html)
+        titles[sid] = _title_times(html, sid) + (_title_top(html, sid),)
         tweens = TWEEN.findall(html)
         motion = 0
         for kind, sel, a, b, pos in tweens:
@@ -68,6 +94,14 @@ def run(folder="compositions"):
             sel, top, fs = m.group(1), int(m.group(2)), int(m.group(3))
             if (top < 288 and top > -999) or top + fs > 1250:
                 issues.append(("W", sid, "W2", "%s en top=%dpx (zona segura y 288-1248)" % (sel, top)))
+    if durs:
+        ids_sorted = sorted(titles)
+        for a, b in zip(ids_sorted, ids_sorted[1:]):
+            (ina, outa, topa), (inb, outb, topb) = titles[a], titles[b]
+            if ina is None or inb is None or a not in durs: continue
+            if topa is not None and topb is not None and abs(topa - topb) > 250: continue      # en otra zona de la pantalla no se pisan
+            if inb < .5 and (outa is None or outa > durs[a] - .45):
+                issues.append(("W", b, "W4", "su título entra a %.2fs y el de %s sigue visible en el fundido (apágalo a %.2fs)" % (inb, a, durs[a] - .5)))
     return issues
 
 

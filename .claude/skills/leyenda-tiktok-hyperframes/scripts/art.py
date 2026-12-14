@@ -996,7 +996,7 @@ def _leg(i, nm, px, py, col, hoof="#010207", L=200):
     return (f'<g transform="translate({px},{py})"><g id="{i}-{nm}"><path d="M-19 0 L19 0 L14 {L*.46:.0f} L10.5 {L-18} L-10.5 {L-18} L-14 {L*.46:.0f}Z" fill="{col}"/>'
             f'<path d="M-10.5 {L-20} L10.5 {L-20} L16 {L+2} L-15 {L+2}Z" fill="{hoof}"/><path d="M-13 {L-60} Q-2 {L-52} 12 {L-60}" stroke="{SB_RIM}" stroke-width="2.6" fill="none" opacity=".4"/></g></g>')
 
-def caballo(i, p, x, y, s=1.0, flip=1, tint=None, col=SB_COL, rim=SB_RIM, rider=False, hat_w=190, eye="#dfe9ff", hat=True):
+def caballo(i, p, x, y, s=1.0, flip=1, tint=None, col=SB_COL, rim=SB_RIM, rider=False, hat_w=190, eye="#dfe9ff", hat=True, extra=""):
     """Caballo negro de perfil mirando a +x. Pies en y=0. ids: {i}-pos > {i} > {i}-bob (cuerpo+jinete); patas {i}-lf1 {i}-lf2 {i}-lb1 {i}-lb2
     (pivotan en la cadera/hombro); {i}-tail {i}-mane {i}-head {i}-cape {i}-hat (si rider=True)."""
     g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"><g id="{i}"><g{_tn(p, tint)}>'
@@ -1033,7 +1033,7 @@ def caballo(i, p, x, y, s=1.0, flip=1, tint=None, col=SB_COL, rim=SB_RIM, rider=
               f'<path d="M30 -226 Q44 -200 52 -186" stroke="{rim}" stroke-width="2.6" fill="none" opacity=".5"/>'
               f'<circle cx="14" cy="-452" r="30" fill="#010205"/>'
               + (f'<g id="{i}-hat"><g transform="translate(14,-494)"><g id="{i}-hatin">{sombrero(f"{i}-h", p, 0, 0, hat_w/214, 1, None, col, rim)}</g></g></g>' if hat else ''))
-    g += '</g></g>'     # bob
+    g += extra + '</g></g>'     # bob (extra = jinete llanero, silla vacía…, en coordenadas del caballo)
     g += _leg(i, "lf1", 100, -198, col) + _leg(i, "lb1", -104, -202, col)
     return g + '</g></g></g>'
 
@@ -1497,3 +1497,161 @@ def vela(p, x, y, s=1.0, id_=None):
 def sombrero_paja(x, y, s=1.0, rot=0):
     return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><ellipse cx="0" cy="8" rx="96" ry="12" fill="#000" opacity=".3"/><ellipse cx="0" cy="-4" rx="84" ry="16" fill="#cdb07a"/><path d="M-48 -6 Q-50 -56 0 -58 Q50 -56 48 -6Z" fill="#e6cc9c"/>'
             '<rect x="-48" y="-22" width="96" height="12" fill="#3a2a1c"/><path d="M-30 -50 Q-4 -62 28 -52" stroke="#fff" stroke-opacity=".4" stroke-width="5" fill="none"/><ellipse cx="0" cy="-4" rx="84" ry="16" fill="none" stroke="#a8884e" stroke-width="3"/></g>')
+
+
+# ====================================================================== EL SILBÓN (episodio 6)
+# Llanura (Colombia/Venezuela): figura alta y flaca de silueta oscura con borde de luz azul, costal de huesos, silbido en ondas.
+# Todo mira a +x salvo flip=-1; los pies en (0,0). Rigs como person(): <g id=-pos transform><g id=…>.
+SL_COL, SL_RIM, SL_BAND = "#07090f", "#6a8ec0", "#1a2236"
+PAL["llano"] = dict(sky=("#02050f", "#0a1a38", "#35537c"), ground="#08101a", tint="night")
+
+def hueso(x, y, s=1.0, rot=0, col=None, sh="#b9ad8a"):
+    """hueso largo con dos nudos por punta, centrado en (x,y)"""
+    col = col or BONE
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><path d="M-46 -5 L46 -5 L46 5 L-46 5Z" fill="{col}"/>'
+            f'<circle cx="-48" cy="-8" r="9" fill="{col}"/><circle cx="-48" cy="8" r="9" fill="{col}"/><circle cx="48" cy="-8" r="9" fill="{col}"/><circle cx="48" cy="8" r="9" fill="{col}"/>'
+            f'<path d="M-40 2 L40 2" stroke="{sh}" stroke-width="2.5" opacity=".7"/></g>')
+
+def calavera(x, y, s=1.0, rot=0, col=None):
+    col = col or BONE
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><path d="M-46 -6 C-52 -62 -22 -84 0 -84 C22 -84 52 -62 46 -6 C44 10 34 18 30 30 L-30 30 C-34 18 -44 10 -46 -6Z" fill="{col}"/>'
+            f'<ellipse cx="-19" cy="-12" rx="14" ry="17" fill="#0a0c12"/><ellipse cx="19" cy="-12" rx="14" ry="17" fill="#0a0c12"/><path d="M0 4 L-7 22 L7 22Z" fill="#0a0c12"/>'
+            f'<path d="M-24 30 L-24 46 M-8 30 L-8 48 M8 30 L8 48 M24 30 L24 46" stroke="{col}" stroke-width="9" stroke-linecap="round"/><path d="M-36 -48 Q-10 -76 22 -70" stroke="#fff" stroke-width="5" fill="none" opacity=".4"/></g>')
+
+def _costal(col="#7a6640", dk="#4a3c22", rope="#2a2014", seed=3, bones=True, n=7, sc=1.0):
+    """costal colgando desde (0,0) (la atadura) hacia abajo; huesos asomando por la boca"""
+    r = R(seed)
+    g = f'<g transform="scale({sc})"><path d="M-34 0 C-104 46 -122 162 -90 244 C-60 306 60 306 90 244 C122 162 104 46 34 0Z" fill="{col}"/>'
+    g += f'<path d="M-44 22 C-92 90 -98 170 -70 238" stroke="{dk}" stroke-width="6" fill="none" opacity=".55"/><path d="M30 18 C72 70 90 150 74 214" stroke="#fff" stroke-width="5" fill="none" opacity=".16"/>'
+    for k in range(7):      # bultos de huesos bajo la tela
+        bx = r.uniform(-62, 62); by = r.uniform(60, 240); g += f'<ellipse cx="{bx:.0f}" cy="{by:.0f}" rx="{r.uniform(12,24):.0f}" ry="{r.uniform(8,15):.0f}" fill="{dk}" opacity=".28" transform="rotate({r.uniform(-60,60):.0f} {bx:.0f} {by:.0f})"/>'
+    g += f'<path d="M-30 -4 Q0 14 30 -4 L34 12 Q0 32 -34 12Z" fill="{rope}"/><path d="M-12 14 L-18 46 M10 16 L16 44" stroke="{rope}" stroke-width="5" stroke-linecap="round"/>'
+    if bones:       # huesos que asoman por la boca del costal (dibujados antes de la soga, detrás de ella)
+        bs_ = "".join(hueso(bx, by, bz, rt - 90) for bx, by, rt, bz in ((-18, -44, -38, .62), (14, -52, 18, .7), (-2, -36, -8, .55), (30, -30, 52, .5), (-34, -22, -64, .5))[:n])
+        g = g.replace('<path d="M-30 -4 Q0 14 30 -4', bs_ + '<path d="M-30 -4 Q0 14 30 -4', 1)
+    return g + '</g>'
+
+def costal(i, p, x, y, s=1.0, flip=1, tint=None, bones=True):
+    """costal de huesos colgando desde (x,y). ids {i}-pos > {i} (balancear con rotation, svgOrigin '0 0')"""
+    return f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"{_tn(p, tint)}><g id="{i}">{_costal(bones=bones)}</g></g>'
+
+def _silbon_eyes(face, i):
+    if face == "back": return ""
+    ex = (-12, 12) if face == "front" else (6, 24)
+    g = f'<g id="{i}-eyes">'
+    for e in ex:
+        g += f'<circle cx="{e}" cy="-566" r="15" fill="#cfe3ff" opacity=".28"/><ellipse cx="{e}" cy="-566" rx="6.4" ry="3.6" fill="#eef6ff"/>'
+    return g + '</g>'
+
+def silbon(i, p, x, y, s=1.0, flip=1, tint=None, face="front", hat_w=124, sack=True, mouth=True, shadow=True, eyes=True):
+    """El Silbón: ~710 px de alto a s=1. Rig: {i}-body (torso+cabeza+brazos), {i}-aL {i}-aR (brazos largos), {i}-lL {i}-lR (patas), {i}-head, {i}-eyes, {i}-sack (costal), {i}-mouth.
+    face: front|side|back. STEP(i,…,amp=11) lo hace caminar; los brazos cuelgan casi hasta las rodillas."""
+    col, rim = SL_COL, SL_RIM
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"{_tn(p, tint)}><g id="{i}">'
+    if shadow: g += '<ellipse cx="0" cy="4" rx="74" ry="11" fill="#000" opacity=".4"/>'
+    for nm, px_ in (("lR", 14), ("lL", -14)):
+        g += (f'<g transform="translate({px_},-300)"><g id="{i}-{nm}"><path d="M-11 0 L11 0 L8 150 L12 288 L-10 288 L-7 150Z" fill="{col}"/>'
+              f'<path d="M-11 4 L-8 150 L-10 286" stroke="{rim}" stroke-width="2.6" fill="none" opacity=".55"/><path d="M-12 284 L14 284 L30 300 L-14 300Z" fill="#020306"/></g></g>')
+    g += f'<g id="{i}-body">'
+    if sack and face == "side":
+        g += f'<g transform="translate(-36,-506)"><g id="{i}-sack">{_costal(sc=.82)}</g></g>'
+    elif sack and face == "front":      # de frente: el costal asoma por encima del hombro y cuelga a un lado
+        g += f'<g transform="translate(-52,-500)"><g id="{i}-sack">{_costal(sc=.78)}</g></g>'
+    # abrigo largo
+    g += (f'<path d="M-40 -522 C-50 -440 -42 -350 -38 -292 L-48 -246 L-20 -262 L0 -242 L20 -262 L48 -246 L38 -292 C42 -350 50 -440 40 -522 Z" fill="{col}"/>'
+          f'<path d="M-40 -520 C-48 -440 -42 -350 -38 -294" stroke="{rim}" stroke-width="3.4" fill="none" opacity=".7"/><path d="M0 -500 L0 -300" stroke="#10182a" stroke-width="3" opacity=".7"/>')
+    if sack and face == "back":      # de espaldas: el costal va SOBRE el abrigo, colgando entre los brazos
+        g += f'<g transform="translate(0,-508)"><g id="{i}-sack">{_costal(sc=.9)}</g></g>'
+    # brazos largos
+    for nm, px_, sg in (("aL", -40, 1), ("aR", 40, -1)):
+        g += (f'<g transform="translate({px_},-510)"><g id="{i}-{nm}"><path d="M-9 0 L9 0 L7 140 L11 270 L-9 270 L-7 140Z" fill="{col}"/>'
+              f'<path d="M{-9 * sg} 2 L{-7 * sg} 140 L{-9 * sg} 268" stroke="{rim}" stroke-width="2.4" fill="none" opacity=".5"/>'
+              f'<ellipse cx="0" cy="282" rx="11" ry="16" fill="{col}"/><path d="M-8 292 l-3 22 M0 294 l0 26 M8 292 l3 22" stroke="{col}" stroke-width="4.4" stroke-linecap="round"/></g></g>')
+    # cabeza y sombrero
+    g += f'<g id="{i}-head"><rect x="-10" y="-546" width="20" height="30" fill="{col}"/><ellipse cx="0" cy="-566" rx="30" ry="38" fill="#0c111c"/>'
+    g += f'<path d="M-30 -566 C-30 -600 -8 -606 0 -606" stroke="{rim}" stroke-width="2.6" fill="none" opacity=".5"/>'
+    if mouth and face != "back":
+        mx = 0 if face == "front" else 18
+        g += f'<g id="{i}-mouth"><ellipse cx="{mx}" cy="-544" rx="6" ry="7" fill="none" stroke="#cfe3ff" stroke-width="3" opacity=".8"/></g>'
+    g += f'<g transform="translate(0,-596)">{sombrero(f"{i}-h", p, 0, 0, 1, 1, None, col, rim, SL_BAND, hat_w)}</g>'
+    if eyes: g += _silbon_eyes(face, i)
+    g += '</g></g>'
+    return g + '</g></g>'
+
+def arcos_silbido(p, cx, cy, n=4, cls="wv", col="#dfe9ff", w=5, ang=62, side=1, r0=50):
+    """arcos de sonido (como un silbido que se abre) hacia +x (side=1) o -x. Se animan con RINGS_JS(p,cx,cy,t0,n,cls='wv')"""
+    a = math.radians(ang); out = []
+    x0 = cx + side * r0 * math.cos(a); y0 = cy - r0 * math.sin(a); y1 = cy + r0 * math.sin(a)
+    for _ in range(n):
+        out.append(f'<path class="{p}-{cls}" d="M{x0:.1f} {y0:.1f} A{r0} {r0} 0 0 {1 if side == 1 else 0} {x0:.1f} {y1:.1f}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0"/>')
+    return "".join(out)
+
+def palma_moriche(p, x, y, s=1.0, col="#06100c", rim="#2f5f50", cls="mor", h=620, seed=1, fronds=9):
+    """palma de moriche: tronco esbelto y corona de abanicos (cada uno {p}-{cls}, pivota en la corona con svgOrigin '0 0')"""
+    r = R(seed)
+    g = f'<g transform="translate({x},{y}) scale({s})"><path d="M-13 0 C-15 {-h*.4:.0f} -7 {-h*.75:.0f} 3 {-h} L16 {-h} C8 {-h*.75:.0f} 3 {-h*.4:.0f} 14 0Z" fill="{col}"/>'
+    g += f'<path d="M-12 -4 C-14 {-h*.4:.0f} -6 {-h*.75:.0f} 4 {-h+6:.0f}" stroke="{rim}" stroke-width="3" fill="none" opacity=".5"/>'
+    for k in range(0, int(h), 46): g += f'<path d="M-14 {-k} l28 -6" stroke="{rim}" stroke-width="2" opacity=".25"/>'
+    g += f'<g transform="translate(10,{-h})">'
+    for k in range(fronds):
+        ang = -92 + k * (184 / (fronds - 1)); L = r.uniform(190, 250)
+        dx = L * math.cos(math.radians(ang - 90 + 90)) ; ex = L * math.sin(math.radians(ang)) ; ey = -L * math.cos(math.radians(ang)) * .55 + L * .42 * (abs(ang) / 92)
+        mx, my = ex * .5, ey * .5 - 40
+        g += (f'<g class="{p}-{cls}"><path d="M0 0 Q{mx - 14:.0f} {my - 8:.0f} {ex:.0f} {ey:.0f} Q{mx + 18:.0f} {my + 22:.0f} 0 8Z" fill="{col}"/>'
+              f'<path d="M0 2 Q{mx:.0f} {my:.0f} {ex:.0f} {ey:.0f}" stroke="{rim}" stroke-width="2.4" fill="none" opacity=".55"/></g>')
+    return g + '</g></g>'
+
+def pasto(p, y, seed, n=26, col="#0a1c18", rim="#2f6a55", hmin=60, hmax=150, cls="gr", x0=-20, x1=1100):
+    """fila de matas de pasto (todo en un <g class={p}-{cls}> para mecerlo con SWAY, origen '540 {y}')"""
+    r = R(seed); o = f'<g class="{p}-{cls}">'
+    for k in range(n):
+        bx = x0 + (x1 - x0) * (k + r.uniform(.1, .9)) / n; by = y + r.uniform(-8, 22); hh = r.uniform(hmin, hmax)
+        for b in range(6):
+            lean = r.uniform(-36, 36); hb = hh * r.uniform(.55, 1.0); w = r.uniform(3, 6.5)
+            o += f'<path d="M{bx - w + b * 4 - 10:.0f} {by:.0f} Q{bx + lean * .4 + b * 4 - 10:.0f} {by - hb * .6:.0f} {bx + lean + b * 4 - 10:.0f} {by - hb:.0f} Q{bx + lean * .5 + b * 4 - 6:.0f} {by - hb * .55:.0f} {bx + w + b * 4 - 10:.0f} {by:.0f}Z" fill="{col}"/>'
+        o += f'<path d="M{bx - 8:.0f} {by - 2:.0f} Q{bx + 4:.0f} {by - hh * .6:.0f} {bx + r.uniform(-20, 20):.0f} {by - hh * .96:.0f}" stroke="{rim}" stroke-width="2" fill="none" opacity=".4"/>'
+    return o + '</g>'
+
+def rancho(p, x, y, s=1.0, lit=True, wall="#e2d3b0", roof="#7a5a2a", roof2="#54401f", seed=2):
+    """casa llanera: paredes de bahareque, techo de palma a dos aguas, corredor con postes y puerta/ventana encendidas"""
+    r = R(seed)
+    g = f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="8" rx="330" ry="18" fill="#000" opacity=".3"/>'
+    if lit: g += f'<circle cx="0" cy="-120" r="360" fill="url(#{p}-lamp)" opacity=".5"/>'
+    g += f'<rect x="-240" y="-176" width="480" height="176" fill="{wall}"/><rect x="-240" y="-30" width="480" height="30" fill="#000" opacity=".12"/>'
+    g += f'<path d="M-310 -150 L-190 -352 L190 -352 L310 -150 Q0 -128 -310 -150Z" fill="{roof}"/><path d="M-310 -150 Q0 -128 310 -150 L300 -134 Q0 -114 -300 -134Z" fill="{roof2}"/>'
+    for k in range(18): g += f'<path d="M{-300 + k * 34:.0f} -148 L{-182 + k * 21:.0f} -346" stroke="{roof2}" stroke-width="3" opacity=".55"/>'
+    g += f'<path d="M-186 -348 L186 -348" stroke="#fff" stroke-width="3" opacity=".18"/>'
+    glow = "#ffd77a" if lit else "#2a3042"
+    g += f'<rect x="-190" y="-142" width="72" height="84" fill="{glow}"/><rect x="118" y="-142" width="72" height="84" fill="{glow}"/><rect x="-34" y="-148" width="68" height="148" rx="4" fill="{"#ffc760" if lit else "#241a12"}"/>'
+    g += f'<path d="M-154 -142 L-154 -58 M-190 -100 L-118 -100 M154 -142 L154 -58 M118 -100 L190 -100" stroke="#5a3a22" stroke-width="4"/>'
+    for px_ in (-250, -160, 160, 250): g += f'<rect x="{px_ - 7}" y="-170" width="14" height="172" fill="#4a3320"/>'
+    g += '<rect x="-266" y="-6" width="532" height="9" fill="#3a2818"/>'
+    return g + '</g>'
+
+def aji(x, y, s=1.0, rot=0, col="#d8321c"):
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><path d="M-8 -40 C-26 -10 -20 40 18 78 C10 30 20 -12 8 -40Z" fill="{col}"/>'
+            f'<path d="M-4 -34 C-16 -6 -10 30 10 60" stroke="#ff8a6a" stroke-width="4" fill="none" opacity=".6"/><path d="M-12 -40 Q0 -54 12 -40 Q8 -34 0 -34 Q-8 -34 -12 -40Z" fill="#3a8a3a"/><path d="M0 -50 Q4 -66 18 -70" stroke="#2f7a30" stroke-width="5" fill="none" stroke-linecap="round"/></g>')
+
+def silla(x, y, s=1.0, rot=0, col="#4a2e18", rim="#9a6a3a"):
+    """silla de montar vacía (en coordenadas del caballo)"""
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><path d="M-54 0 C-60 -26 -40 -40 -22 -38 L26 -38 C52 -40 66 -22 58 0Z" fill="{col}"/>'
+            f'<path d="M-50 -22 Q0 -40 52 -22" stroke="{rim}" stroke-width="3" fill="none" opacity=".6"/><path d="M-6 0 L-8 38 L8 38 L8 0Z" fill="#2a1a0e"/><ellipse cx="0" cy="40" rx="16" ry="6" fill="#8a8a92"/></g>')
+
+def vaquero_jinete(shirt="#cdbf98", hatc="#e6d3a0", skin="#a97555", i="vq", laugh=False):
+    """jinete llanero (sin capa) para pasar como extra= a caballo(); coordenadas del caballo, silla en (8,-282). ids {i}-rider {i}-hat {i}-vh"""
+    g = f'<g id="{i}-rider">'
+    g += f'<path d="M-6 -286 Q30 -250 52 -196 L74 -184 L66 -164 L30 -176 Q-6 -214 -22 -262Z" fill="#2f3550"/><path d="M52 -196 L74 -184" stroke="{SB_RIM}" stroke-width="3" opacity=".6"/>'
+    g += f'<path d="M-30 -282 C-48 -362 -22 -426 14 -438 C52 -428 66 -362 56 -282Z" fill="{shirt}"/><path d="M12 -438 C48 -428 62 -366 54 -300" stroke="#fff" stroke-width="3" fill="none" opacity=".35"/>'
+    g += f'<path d="M30 -418 C62 -396 92 -372 112 -344" stroke="{shirt}" stroke-width="26" fill="none" stroke-linecap="round"/><circle cx="116" cy="-340" r="13" fill="{skin}"/><path d="M122 -344 Q160 -352 186 -388" stroke="#2a3248" stroke-width="3" fill="none" opacity=".8"/>'
+    g += f'<g id="{i}-vh"><circle cx="14" cy="-456" r="28" fill="{skin}"/><circle cx="26" cy="-460" r="4" fill="#1a120c"/>'
+    g += (f'<path d="M12 -442 Q24 -430 38 -442" stroke="#5a1a14" stroke-width="3.4" fill="none"/>' if not laugh else '<path d="M8 -446 Q24 -420 40 -446Z" fill="#4a1a1a"/><path d="M12 -444 Q24 -440 36 -444Z" fill="#f4eee0"/>')
+    g += f'</g><g id="{i}-hat"><ellipse cx="14" cy="-478" rx="72" ry="13" fill="{hatc}"/><path d="M-16 -480 Q-18 -526 14 -528 Q46 -526 44 -480Z" fill="{hatc}"/><rect x="-16" y="-494" width="60" height="9" fill="#5a3a22"/><ellipse cx="14" cy="-478" rx="72" ry="13" fill="none" stroke="#a8884e" stroke-width="2.4"/></g></g>'
+    return g
+
+def latigo(x, y, s=1.0, rot=0, cls=None, col="#3a2616"):
+    """látigo: mango en (x,y) y tira curva hacia +x"""
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"' + (f' class="{cls}"' if cls else "") +
+            f'><rect x="-10" y="-8" width="64" height="16" rx="7" fill="#6a4426"/><path d="M52 0 C120 -50 200 40 290 -12 C320 -30 340 -4 352 14" stroke="{col}" stroke-width="7" fill="none" stroke-linecap="round"/></g>')
+
+def cuerda_vueltas(x, y, w=70, n=4, gap=22, col="#8a6a3a"):
+    return "".join(f'<path d="M{x - w} {y + k * gap} Q{x} {y + k * gap + 14} {x + w} {y + k * gap}" stroke="{col}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M{x - w} {y + k * gap + 3} Q{x} {y + k * gap + 17} {x + w} {y + k * gap + 3}" stroke="#2a1c0e" stroke-width="2" fill="none" opacity=".5"/>' for k in range(n))

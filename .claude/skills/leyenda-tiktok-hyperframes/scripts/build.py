@@ -658,7 +658,7 @@ write("index.html", index)
 # --- (ep. 5) verificador de errores conocidos: se corre solo; con ERRORES sale con código 2 (usa --force para seguir)
 try:
     import lint as _lint
-    _issues = _lint.run("compositions")
+    _issues = _lint.run("compositions", DUR)
     if _lint.report(_issues) and "--force" not in sys.argv:
         print("lint: hay ERRORES (usa --force para continuar igualmente)"); sys.exit(2)
 except ImportError:
