@@ -339,3 +339,47 @@ def mule(i, p, x, y, s=1.0, flip=1, tint=None):
     return g
 
 def cart_basket(): return ''
+
+
+# ------------------------------------------------------------------ marco y profundidad (copas, hierba de primer plano, murciélagos)
+def canopy(p, side, seed, col="#050b19", rim="#26397d", reach=430, drop=330):
+    """Copa/rama oscura que entra por una esquina superior (enmarca la escena, como la acacia de la referencia)."""
+    r = R(seed); sg = 1 if side == "l" else -1; x0 = 0 if side == "l" else 1080
+    X = lambda dx: round(x0 + sg * dx, 1)
+    out = [f'<path d="M{X(-40)} 30 Q{X(reach*.38)} 40 {X(reach*.62)} {drop*.5:.0f} T{X(reach*.92)} {drop:.0f}" fill="none" stroke="{col}" stroke-width="30" stroke-linecap="round"/>',
+           f'<path d="M{X(reach*.3)} 52 Q{X(reach*.5)} {drop*.18:.0f} {X(reach*.62)} {drop*.2:.0f}" fill="none" stroke="{col}" stroke-width="14" stroke-linecap="round"/>']
+    clumps = []
+    for k in range(11):
+        t = k / 10
+        cx = X(-20 + t * reach + r.uniform(-45, 45)); cy = 40 + t * drop * .92 + r.uniform(-20, 55)
+        rx = r.uniform(78, 150) * (1.1 - t * .35); ry = rx * r.uniform(.5, .72)
+        clumps.append((cx, cy, rx, ry))
+    for cx, cy, rx, ry in clumps:   # borde de luz lunar (arriba-izquierda), detrás del relleno
+        out.append(f'<ellipse cx="{cx - sg*5:.0f}" cy="{cy - 9:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="{rim}" opacity=".85"/>')
+    for cx, cy, rx, ry in clumps:
+        out.append(f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="{col}"/>')
+    for k in range(7):     # hojas colgantes
+        lx = X(r.uniform(40, reach * .9)); ly = 60 + (abs(float(lx) - x0) / reach) * drop * .85 + r.uniform(20, 60); ll = r.uniform(34, 80)
+        out.append(f'<path d="M{lx} {ly:.0f} q{r.uniform(-8,8):.0f} {ll*.5:.0f} {r.uniform(-4,4):.0f} {ll:.0f} q{r.uniform(5,10):.0f} {-ll*.5:.0f} {r.uniform(4,9):.0f} {-ll:.0f}z" fill="{col}"/>')
+    return f'<g class="{p}-canopy-{side}">{"".join(out)}</g>'
+
+def fgrass(p, side, seed, col="#02040a", width=300, hmin=120, hmax=340):
+    """Hierba alta en el borde inferior (primer plano, delante de los personajes)."""
+    r = R(seed); out = []; x = 0.0
+    x0 = 0 if side == "l" else 1080 - width
+    while x < width:
+        bx = x0 + x; h = r.uniform(hmin, hmax) * (1 - .45 * (x / width) if side == "l" else .55 + .45 * (x / width)); lean = r.uniform(-34, 34)
+        out.append(f'<path d="M{bx-9:.0f} 1930 Q{bx-4+lean*.4:.0f} {1930-h*.6:.0f} {bx+lean:.0f} {1930-h:.0f} Q{bx+7+lean*.4:.0f} {1930-h*.6:.0f} {bx+9:.0f} 1930z" fill="{col}"/>')
+        x += r.uniform(9, 17)
+    return f'<g class="{p}-fgrass-{side}">{"".join(out)}</g>'
+
+def bats(p, n, seed, ymin=170, ymax=470):
+    """Murciélagos de silueta; cada uno = grupo #p-bat{k} con alas #p-bwL{k}/#p-bwR{k}."""
+    r = R(seed); out = []
+    for k in range(n):
+        y = r.randint(ymin, ymax); s = r.uniform(.8, 1.35)
+        out.append(f'<g id="{p}-bat{k}" transform="translate(-200 {y}) scale({s:.2f})"><g class="{p}-batin">'
+                   f'<path id="{p}-bwL{k}" d="M0 0 Q-16 -22 -46 -12 Q-34 -6 -28 6 Q-16 -2 -8 8 Q-3 4 0 8z" fill="#03050c"/>'
+                   f'<path id="{p}-bwR{k}" d="M0 0 Q16 -22 46 -12 Q34 -6 28 6 Q16 -2 8 8 Q3 4 0 8z" fill="#03050c"/>'
+                   f'<ellipse cx="0" cy="3" rx="6" ry="9" fill="#03050c"/><path d="M-4 -4 l-3 -9 l6 5 l2 0 l6 -5 l-3 9z" fill="#03050c"/></g></g>')
+    return "".join(out)

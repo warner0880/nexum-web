@@ -7,6 +7,7 @@ from art import *
 
 V = json.load(open("tools/voice.json", encoding="utf-8"))
 LINES = [v["text"] for v in V]; D = [v["dur"] for v in V]
+WORDS = json.load(open("tools/words.json", encoding="utf-8")) if os.path.exists("tools/words.json") else None
 GAP = {0: .55, 6: .35, 7: .9, 14: .55, 15: .6, 18: .5}      # silencio extra tras la línea (índice base 0)
 starts, t = [], 0.5
 for i, d in enumerate(D):
@@ -66,7 +67,23 @@ def RINGS_JS(p, cx, cy, t0, n, gap=.7, dur=2.6, sc=6, op=.6, cls="ring", sy=None
           + FT(f".{p}-{cls}", {"opacity": op}, {"opacity": 0, "duration": dur*.4, "stagger": gap, "ease": "power1.in", "immediateRender": False}, t0 + dur*.6))
 
 # ------------------------------------------------------------ envoltorio de escena
+DECOR = {}     # sid -> dict(bats=n)  (lo rellena BG_NIGHT)
+def decor_js(sid):
+    c = DECOR.get(sid)
+    if not c: return ""
+    d = DUR[sid]; js = SWAY(f".{sid}-canopy-l", 1.0, d, "-30 -30") + SWAY(f".{sid}-canopy-r", 1.0, d, "1110 -30", 0.0)
+    js += SWAY(f".{sid}-fgrass-l", 2.2, d * .8, "130 1930") + SWAY(f".{sid}-fgrass-r", 2.2, d * .9, "950 1930")
+    for k in range(c.get("bats", 0)):
+        t0 = 0.3 + k * d * 0.17; dd = max(2.4, d * 0.78)
+        js += FT(f"#{sid}-bat{k}", {"x": 0}, {"x": 1420 + k * 40, "duration": dd, "ease": "none"}, t0)
+        js += FT(f"#{sid}-bat{k} .{sid}-batin", {"y": 0}, {"y": -46 - 14 * k, "duration": dd / 2, "ease": "sine.inOut", "yoyo": True, "repeat": 1}, t0)
+        for w, org in (("L", "100% 100%"), ("R", "0% 100%")):
+            js += FT(f"#{sid}-bw{w}{k}", {"scaleY": 1, "transformOrigin": org}, {"scaleY": .28, "duration": .17, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(dd / .17))}, t0)
+    return js
+
 def wrap(sid, svg, js, html="", css="", fade=True, fade_dur=0.45):
+    if sid in DECOR:
+        svg += fgrass(sid, "l", 5) + fgrass(sid, "r", 6); js += decor_js(sid)
     fi = "" if (sid == "s01" or not fade) else FT(f"#{sid}-cam", {"opacity": 0}, {"opacity": 1, "duration": fade_dur, "ease": "power1.out"}, 0)
     return f'''<template>
   <style>
@@ -87,18 +104,21 @@ def wrap(sid, svg, js, html="", css="", fade=True, fade_dur=0.45):
 </template>
 '''
 
-def BG_NIGHT(p, moon_xy=(790, 760, 105), horizon=1180, mx=None, seed=3, pal="night", rv=("#050c1e", "#12274a")):
+def BG_NIGHT(p, moon_xy=(790, 760, 105), horizon=1180, mx=None, seed=3, pal="night", rv=("#050c1e", "#12274a"), frame=True, nbats=0):
     s = defs(p, pal) + sky(p) + stars(p, seed, 80, 900)
     if moon_xy: s += moon(p, *moon_xy)
     s += f'<g class="{p}-far">' + mountains(p, horizon - 30, [("#0c1433", 270, "#2a3a7a"), ("#101b3d", 190, "#34478a")]) + '</g>'
     s += hills(p, horizon, "#0b1330", seed + 2, 60)
     if mx is not None or rv: s += river(p, horizon, rv[0], rv[1], mx if mx else (moon_xy[0] if moon_xy else None), 170)
+    if frame:
+        s += bats(p, nbats, seed + 40) + canopy(p, "l", seed + 7) + canopy(p, "r", seed + 8, reach=360, drop=270)
+        DECOR[p] = {"bats": nbats}
     return s
 
 # =========================================================== ESCENAS
 def s01():
     p = "s01"; d = DUR[p]
-    s = BG_NIGHT(p, (790, 760, 105), 1190, seed=11)
+    s = BG_NIGHT(p, (790, 760, 105), 1190, seed=11, nbats=2)
     s += llorona(f"{p}f", p, 300, 1205, .34, "back")
     s += fog(p, [1230, 1360, 1580], .2) + f'<g class="{p}-near">' + reeds(p, 1920, 26, 3, "#03060d", (430, 820)) + reeds(p, 1920, 9, 5, "#02040a", (820, 1100)) + '</g>' + fireflies(p, 10, 4, 1260, 1760)
     html = f'<div id="{p}-title"><span class="t1">LA LLORONA</span><span class="t2">Leyenda de Colombia</span></div>'
@@ -233,7 +253,7 @@ def s10():
 
 def s11():
     p = "s11"; d = DUR[p]
-    s = BG_NIGHT(p, (540, 640, 130), 1150, 540, 21)
+    s = BG_NIGHT(p, (540, 640, 130), 1150, 540, 21, nbats=1)
     s += f'<g class="{p}-mid">' + tree(120, 1400, 1.1, "#10131c", "#0f1a28", "#16273a") + tree(960, 1420, 1.2, "#10131c", "#0f1a28", "#16273a") + '</g>'
     s += f'<path d="M420 1150 L660 1150 L1180 1920 L-100 1920Z" fill="#1b1f2c"/><path d="M500 1150 L580 1150 L800 1920 L300 1920Z" fill="#262b3c" opacity=".7"/>'
     s += fog(p, [1200, 1380], .16) + fireflies(p, 12, 3, 1250, 1800)
@@ -299,7 +319,7 @@ def s15():
 
 def s16():
     p = "s16"; d = DUR[p]
-    s = BG_NIGHT(p, (820, 600, 110), 1230, 820, 87)
+    s = BG_NIGHT(p, (820, 600, 110), 1230, 820, 87, nbats=2)
     s += f'<g class="{p}-mid">' + tree(100, 1420, 1.4, "#0e121b", "#0c1626", "#142238") + tree(940, 1440, 1.3, "#0e121b", "#0c1626", "#142238", "cypress") + '</g>'
     s += f'<path d="M-100 1560 Q500 1500 1180 1560 L1180 1920 L-100 1920Z" fill="#1b1f2a"/><path d="M-100 1700 Q500 1650 1180 1710" stroke="#2a3040" stroke-width="10" fill="none"/>'
     s += mule(f"{p}u", p, 280, 1700, 1.05, 1, "night") + person(f"{p}a", p, 640, 1700, 1.5, "man", "front", "calm", True, shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", hold=lantern(f"{p}a", p, 56, -88, 1.1))
@@ -356,7 +376,7 @@ def s20():
 
 def s21():
     p = "s21"; d = DUR[p]
-    s = BG_NIGHT(p, (800, 560, 120), 1260, 800, 121)
+    s = BG_NIGHT(p, (800, 560, 120), 1260, 800, 121, nbats=2)
     s += f'<path d="M-100 1560 Q500 1500 1180 1580 L1180 1920 L-100 1920Z" fill="#12151f"/>' + reeds(p, 1640, 12, 17, "#05070d", (140, 300))
     s += llorona(f"{p}l", p, 850, 1590, .95, "back", "down") + RINGS_SVG(p, 850, 1600, 3, "#cfe0ff")
     s += person(f"{p}a", p, 150, 1760, 1.4, "man", "side", "scared", True, hair="#e8e8e8", shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", old=True, hold=lantern(f"{p}a", p, 56, -88, 1.1))
@@ -478,10 +498,13 @@ def make_captions():
     groups = []
     for li, text in enumerate(LINES):
         words = text.split()
-        wt = [len(w.strip('.…,')) + (5 if w.endswith(('…', '...')) else 4 if w.endswith('.') else 2.5 if w.endswith(',') else 0) + 1.2 for w in words]
-        total = sum(wt); span = D[li] * .985; cur = starts[li]; timed = []
-        for w, x in zip(words, wt):
-            l = span * x / total; timed.append((w, cur, cur + l)); cur += l
+        if WORDS and len(WORDS[li]) == len(words):          # tiempos reales (tools/align.py)
+            timed = [(w, starts[li] + a, starts[li] + b) for w, a, b in WORDS[li]]
+        else:                                               # respaldo: estimación por letras
+            wt = [len(w.strip('.…,')) + (5 if w.endswith(('…', '...')) else 4 if w.endswith('.') else 2.5 if w.endswith(',') else 0) + 1.2 for w in words]
+            total = sum(wt); span = D[li] * .985; cur = starts[li]; timed = []
+            for w, x in zip(words, wt):
+                l = span * x / total; timed.append((w, cur, cur + l)); cur += l
         i = 0
         while i < len(timed):
             n = min(4, len(timed) - i)

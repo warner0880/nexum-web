@@ -31,3 +31,5 @@ videos/llorona/node_modules/
 # intermedios de voz
 videos/llorona/assets/audio/seg/raw*.wav
 videos/llorona/renders/la-llorona-v2.mp4
+videos/llorona/renders/la-llorona-v3.mp4
+__pycache__/
