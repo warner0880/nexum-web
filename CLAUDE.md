@@ -1,6 +1,6 @@
 # Memoria del proyecto — nexum-web
 
-> Se carga sola al abrir una sesión en este repo. Actualízala al cerrar cada jornada (fecha de la última puesta al día: **2026-12-14**, tras el episodio 2).
+> Se carga sola al abrir una sesión en este repo. Actualízala al cerrar cada jornada (fecha de la última puesta al día: **2026-12-14**, tras el episodio 2 y tras fijar el formato de la serie).
 > Responder siempre en **español**. Rama de trabajo: `claude/zen-wright-4r157n`. No crear PRs salvo que se pida. Cada commit lleva el pie `Co-Authored-By` + `Claude-Session` que indique el sistema.
 
 ## 1. Qué hay en este repositorio (dos frentes independientes)
@@ -15,6 +15,7 @@
 - **Cada vez que el usuario pida hacer, crear o generar un video** (leyenda, mito, cuento, historia, TikTok, Reel, Short, «otro video»…), lo PRIMERO es invocar la skill `leyenda-tiktok-hyperframes` (`.claude/skills/leyenda-tiktok-hyperframes/SKILL.md`) y seguir su flujo completo, antes de planear, escribir código o llamar a otras herramientas.
 - Se activa por tres capas: hook `UserPromptSubmit` (`.claude/hooks/video-skill.py`, registrado en `.claude/settings.json`, solo vale en este repo), `description` de la skill y esta regla. Si el hook no aparece, aplicar la regla igual. Apagarlo = quitar el bloque `hooks` de `settings.json`.
 - Estilo y voz **aprobados por el usuario (v6)**: 2D plano vectorial 9:16, 1080×1920, 30 fps, subtítulos con palabra resaltada, narrador ElevenLabs «Lázaro – Deep Suspense Narrator» (`3amlBWhQrrewyPfd6zPh`, modelo v4, una sola toma continua). **No cambiarlos salvo que lo pida.**
+- **Formato fijo de la serie (decisión del usuario, 2026-12-14; vale desde el episodio 3)**: cada video dura **≈ 98 s, como La Llorona** (95–100 s) y **termina con una minihistoria** (micro-relato de 18–24 s ligado a la leyenda, con giro final) puesta antes del cierre «pregunta + Sígueme para la próxima leyenda». Estructura y presupuesto en `SKILL.md` §7: gancho 0–4 s · leyenda 4–70 s · minihistoria 70–92 s · cierre 92–98 s; ≈ 1 250–1 300 caracteres de guion; ≈ 36–42 escenas. El Mohán (ep. 2, 53,6 s, sin minihistoria) no se rehace salvo que el usuario lo pida.
 
 ## 3. Canal y marca
 
@@ -36,7 +37,7 @@
 - **CLI de HyperFrames**: `node /home/user/nexum-web/.agents/skills/hyperframes/scripts/plugin-cli.mjs <check|snapshot --at t1,t2 --output DIR|render -o archivo --skill hyperframes>`. `snapshot` **no** acepta `--skill`. Correr `check` tras cada cambio y **mirar los fotogramas** de lo editado antes de renderizar.
 - **Reglas de composición**: `class="clip"` + `data-start`/`data-duration`; `window.__timelines[id]`; usar `fromTo` (no `from`); nada de `repeat:-1` ni `Math.random()`; zona segura vertical para texto y personajes: y entre 288 y 1248. Rigs: `<g transform=translate><g id=…>` y rotar el grupo interno con `svgOrigin:"0 0"`.
 - **Fundido entre escenas** (arreglado en el ep. 2 y en la plantilla de la skill): `#root` de cada escena transparente + pistas alternas (1/5) en los hosts; antes cada corte caía a negro.
-- **Voz / créditos**: plan gratis = 10 000 créditos/mes. Una toma de ~100 s cuesta ≈1 421; el conector genera 2 tomas por defecto (≈2 842), de modo que se llevan gastados ≈2 842 (Llorona) + 1 542 (Mohán) = **≈4 384 créditos** (datos del 2026-12-14; **consultar `account_get_usage` antes del próximo video**). La transcripción con `eleven_scribe_v1` cuesta 0. Respaldo gratis y local: Piper. Los tiempos por palabra salen de ElevenLabs, no de Whisper-tiny (no daba marcas de tiempo).
+- **Voz / créditos**: plan gratis = 10 000 créditos/mes. Una toma de ~100 s cuesta ≈1 421–1 450; el conector genera 2 tomas por defecto (≈2 850–2 900). Según `account_get_usage` del 2026-12-14: **1 542 usados de 10 000 en el periodo actual (El Mohán), quedan 8 458; se reinicia el 2027-01-13** (los créditos de La Llorona cayeron en un periodo anterior; la cifra «4 384» que había aquí estaba mal). Con videos de 98 s caben 2 con 2 tomas + 1 con 1 toma, o 5 con 1 sola toma. **Consultar `account_get_usage` antes de cada video.** La transcripción con `eleven_scribe_v1` cuesta 0. Respaldo gratis y local: Piper. Los tiempos por palabra salen de ElevenLabs, no de Whisper-tiny (no daba marcas de tiempo).
 - **No se puede escuchar audio** desde aquí: solo se miden niveles (media −16,3 dB, pico −1,1 dB) y tiempos. Pedir al usuario que valide la voz de cada video nuevo oyéndola.
 - **Red del contenedor**: el host `elevenlabsusercontent.com` se permitió en el entorno personal «Yo» (el usuario lo aprobó); `at.adobe.com` sigue bloqueado.
 - **Node en este repo**: el `package.json` raíz es `"type": "module"`; los scripts sueltos de Node van como `.cjs`.
@@ -50,5 +51,6 @@
 
 1. Usuario: comprobar que `@susurrosdelpueblo` está libre, subir la foto de perfil, publicar La Llorona v6 y El Mohán, y decir qué le pareció la voz/el ritmo del Mohán para ajustar el episodio 3.
 2. Preparar bio, descripción tipo y hashtags del canal (se ofreció, falta hacerlo).
-3. Siguiente leyenda (ideas sin elegir): Patasola, Sombrerón, Madremonte, Hombre Caimán, El Dorado, La Madremonte. La serie mantiene el formato (gancho de texto, bloques con imagen literal, cierre con pregunta + tarjeta de marca) y debe mejorar algo en cada episodio. Pedir «haz un video de …» activa la skill sola.
-4. Opcional: mejorar la voz con pausas y énfasis por escena si el usuario la siente plana; sumar un sello de marca (logo pequeño) en el cierre de los videos.
+3. Siguiente leyenda (ideas sin elegir): Patasola, Sombrerón, Madremonte, Hombre Caimán, El Dorado, La Madremonte. La serie mantiene el formato (gancho de texto, bloques con imagen literal, **minihistoria final**, cierre con pregunta + tarjeta de marca) con **duración ≈ 98 s**, y debe mejorar algo en cada episodio. Pedir «haz un video de …» activa la skill sola.
+4. Pendiente de decidir por el usuario: si El Mohán se amplía a ≈ 98 s con minihistoria (costaría ≈ 1 450 créditos por toma de voz nueva y ≈ 15 min de render) o se deja como está.
+5. Opcional: mejorar la voz con pausas y énfasis por escena si el usuario la siente plana; sumar un sello de marca (logo pequeño) en el cierre de los videos.

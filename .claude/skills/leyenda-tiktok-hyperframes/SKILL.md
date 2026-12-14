@@ -45,7 +45,7 @@ Dependencias: `pip install "sherpa-onnx<2" numpy scipy soundfile` (sherpa-onnx 2
 
 ## 2. Cómo adaptar a otra leyenda
 
-1. **Guion** (`guion.txt`): 18-24 líneas. Estructura probada: gancho/advertencia → origen → conflicto → tragedia → aparición → encuentro con un testigo → clímax de terror → cierre con regreso al presente ("aún se oye…"). Frases clave más lentas (índices en `voice.py`, `GAP` en `build.py`).
+1. **Guion** (`guion.txt`): 18-24 líneas (para la serie «Susurros del Pueblo» sigue el formato fijo de §7: ≈ 98 s con minihistoria al final). Estructura probada: gancho/advertencia → origen → conflicto → tragedia → aparición → encuentro con un testigo → clímax de terror → cierre con regreso al presente ("aún se oye…"). Frases clave más lentas (índices en `voice.py`, `GAP` en `build.py`).
 2. **`SCENE_DEF`** en `build.py`: lista `(id, línea, fracción)`; **una escena nueva cada 2-4 s** y que ilustre literalmente lo que dice la narración (nada de planos genéricos). Los tiempos de escena salen de la duración real del audio.
 3. **Escenas** `sNN()`: cada una arma `svg + js` y llama `wrap(p, svg, js, html, css)`. Fondos reutilizables: `BG_NIGHT` (cielo/estrellas/luna/montañas/colinas/río + marco de copas y murciélagos opcionales). Personajes: `person()`, `child()`, `llorona()`, `mule()`.
 
@@ -118,6 +118,25 @@ Conectores evaluados y descartados: ver `references/conectores.md`.
 
 ## 7. La serie «Susurros del Pueblo»
 
-- Mismo formato en cada episodio: gancho de 3 s con texto grande en pantalla (p. ej. «NO PESQUES DE NOCHE»), 6-8 bloques de narración con imagen literal, cierre con pregunta al público + «Sígueme para la próxima leyenda» + tarjeta final con la insignia del canal (`branding/susurros-del-pueblo/icono.svg`, copiada a `assets/brand/`) y el texto en pantalla de cierre (p. ej. «¿TE ATREVERÍAS?»).
-- Cada episodio mejora algo respecto al anterior (ep. 2: kit de arte propio del monstruo, siluetas, texto en pantalla, cortes por palabra, tarjeta final de marca). Anota en `CLAUDE.md` qué se mejoró y qué falta.
-- Antes de cada voz: `account_get_usage` (plan gratis 10 000 créditos/mes) y pedir 1 sola toma si el conector lo permite.
+### Formato fijo (decisión del usuario, 2026-12-14; vale desde el episodio 3)
+
+**Duración = la de La Llorona: ≈ 98 s** (rango aceptable 95–100 s; `END` de `timing.json`). El ep. 2 (El Mohán) quedó en 53,6 s y se mantiene así salvo que el usuario pida ampliarlo. **Al final de cada video va una minihistoria.**
+
+| Tramo | Segundos | Narración | Qué lleva |
+|---|---|---|---|
+| Gancho | 0–4 | 1-2 líneas (~70 car.) | Advertencia/pregunta + texto grande en pantalla (p. ej. «NO PESQUES DE NOCHE») |
+| La leyenda | 4–70 | 12-16 líneas (~800 car.) | 8-10 bloques con imagen literal (origen, conflicto, aparición, testigos, clímax) |
+| **Minihistoria** | 70–92 | 4-6 líneas (~270 car.) | Micro-relato propio, ver abajo |
+| Cierre | 92–98 | 2-3 líneas (~90 car.) | Pregunta al público + «Sígueme para la próxima leyenda» + tarjeta final con la insignia (`branding/susurros-del-pueblo/icono.svg`, copiada a `assets/brand/`) y texto en pantalla de cierre (p. ej. «¿TE ATREVERÍAS?») |
+
+- **Presupuesto de voz**: ≈ 1 250-1 300 caracteres de guion (≈ 1 400-1 450 con etiquetas v4 = créditos por toma). Referencias medidas: La Llorona 1 257 car. → 98,5 s; El Mohán 701 car. → 53,6 s (voz a ≈ 14 car./s). Mide el guion con `len()` antes de gastar créditos y ajusta con `[pause]`.
+- **Escenas**: ≈ 36-42 (El Mohán iba a 2,3 s por escena, La Llorona a 3,4 s). Render ≈ 14-17 min para 98 s: lánzalo en background como siempre.
+- **Minihistoria** = relato corto y cerrado, de 18-24 s, **ligado a la leyenda del episodio** (un caso que «cuentan» en un pueblo concreto: un pescador, una lavandera, un arriero, una abuela…). Debe tener principio-nudo-giro: la última línea es un remate inquietante que enlaza con la pregunta del cierre. Redáctala con «cuentan que / dicen que»; **no inventes fechas, nombres de personas reales ni datos históricos presentados como ciertos**. Va **antes** del cierre para que lo último que oiga el público sea la pregunta + «Sígueme» (si el usuario la quiere después del cierre, basta con mover las líneas del `guion.txt` y los `SCENE_DEF`).
+- **Cómo se distingue en pantalla** (recurso de marca propuesto): tarjeta de título «MINIHISTORIA» de ≈ 1,2 s con la insignia pequeña, y un cambio de luz (p. ej. tono cálido de farol/vela en vez del azul nocturno de la leyenda) con 8-10 escenas de 2-3 s. Misma voz y mismo estilo. Si el usuario prefiere otro look, cámbialo y anótalo.
+- `guion.txt`: una línea por unidad; deja la minihistoria como bloque consecutivo para que `SCENE_DEF` la cubra con sus propios `wt/lw/wk`.
+
+### Reglas de la serie
+
+- Mismo formato en cada episodio: gancho de 3-4 s con texto grande en pantalla, bloques de narración con imagen literal, minihistoria, cierre con pregunta + «Sígueme para la próxima leyenda» + tarjeta final con la insignia del canal.
+- Cada episodio mejora algo respecto al anterior (ep. 2: kit de arte propio del monstruo, siluetas, texto en pantalla, cortes por palabra, tarjeta final de marca; ep. 3: duración de 98 s + minihistoria). Anota en `CLAUDE.md` qué se mejoró y qué falta.
+- Antes de cada voz: `account_get_usage` (plan gratis 10 000 créditos/mes; el contador se reinicia mensualmente y el conector genera 2 tomas por defecto: a ≈ 1 450 por toma, un video de 98 s cuesta ≈ 2 900 con 2 tomas o ≈ 1 450 con 1). Calcula cuántos videos caben antes de generar y avisa al usuario si no alcanza.

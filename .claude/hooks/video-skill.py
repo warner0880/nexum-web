@@ -22,7 +22,9 @@ CONTEXT = (
     f"`{SKILL}` con la herramienta Skill y sigue su flujo completo (guion -> voz ElevenLabs "
     "'Lazaro' -> escenas SVG 2D planas -> subtitulos con palabra resaltada -> audio -> "
     "check/snapshot -> render). Usa el estilo y la voz aprobados (v6, La Llorona) salvo que el "
-    "usuario pida otra cosa. Si el pedido no es un video narrado/animado de una historia "
+    "usuario pida otra cosa. FORMATO FIJO DE LA SERIE (desde el episodio 3): duracion ~98 s "
+    "(igual que La Llorona) y una minihistoria al final, antes del cierre (ver seccion 7 de la skill). "
+    "Si el pedido no es un video narrado/animado de una historia "
     "(por ejemplo, analizar o editar un video que ya existe), dilo en una linea y adapta el "
     "flujo en vez de forzarlo. Responde en espanol."
 )
