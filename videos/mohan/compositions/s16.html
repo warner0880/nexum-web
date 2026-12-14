@@ -1,6 +1,6 @@
 <template>
   <style>
-    #root { position:absolute; inset:0; overflow:hidden; background:#04060d; }
+    #root { position:absolute; inset:0; overflow:hidden; background:transparent; }
     #s16-cam { position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:50% 62%; }
     #s16-cam svg { display:block; overflow:visible; }
     
@@ -11,7 +11,7 @@
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s16-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
+    tl.fromTo("#s16-cam",{"opacity": 0},{"opacity": 1, "duration": 0.35, "ease": "power1.out"},0.000);
 tl.fromTo("#s16-cam",{"scale": 1.0, "x": 0, "y": 0},{"scale": 1.18, "x": 0, "y": -40, "duration": 3.009, "ease": "none"},0.000);
 tl.fromTo(".s16-far",{"x": 20, "y": 0},{"x": -20, "y": 0, "duration": 3.009, "ease": "none"},0.000);
 tl.fromTo(".s16-near",{"x": 50, "y": 0},{"x": -50, "y": 0, "duration": 3.009, "ease": "none"},0.000);

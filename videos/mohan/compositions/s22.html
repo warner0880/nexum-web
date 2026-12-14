@@ -1,6 +1,6 @@
 <template>
   <style>
-    #root { position:absolute; inset:0; overflow:hidden; background:#04060d; }
+    #root { position:absolute; inset:0; overflow:hidden; background:transparent; }
     #s22-cam { position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:50% 62%; }
     #s22-cam svg { display:block; overflow:visible; }
     #s22-title { position:absolute; left:0; right:0; top:310px; text-align:center; font-family:"Oswald",sans-serif; font-weight:700; line-height:1.02; letter-spacing:.05em; color:#ffcf6e; font-size:120px; text-shadow:0 6px 30px rgba(0,0,0,.85), 0 0 26px rgba(255,207,110,.32); } #s22-title span { display:block; }
@@ -11,7 +11,7 @@
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s22-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
+    tl.fromTo("#s22-cam",{"opacity": 0},{"opacity": 1, "duration": 0.35, "ease": "power1.out"},0.000);
 tl.fromTo("#s22-cam",{"scale": 1.0, "x": 0, "y": 0},{"scale": 1.1, "x": 0, "y": -30, "duration": 2.13, "ease": "none"},0.000);
 tl.fromTo(".s22-fogb",{"x": -80.0},{"x": 80.0, "duration": 2.13, "ease": "none"},0.000);
 tl.fromTo(".s22-refl",{"x": -9},{"x": 9, "duration": 2.13, "ease": "sine.inOut"},0.000);

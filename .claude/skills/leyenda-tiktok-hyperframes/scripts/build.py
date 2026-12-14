@@ -124,13 +124,13 @@ def decor_js(sid):
             js += FT(f"#{sid}-bw{w}{k}", {"scaleY": 1, "transformOrigin": org}, {"scaleY": .28, "duration": .17, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(dd / .17))}, t0)
     return js
 
-def wrap(sid, svg, js, html="", css="", fade=True, fade_dur=0.45):
+def wrap(sid, svg, js, html="", css="", fade=True, fade_dur=0.35):
     if sid in DECOR:
         svg += fgrass(sid, "l", 5) + fgrass(sid, "r", 6); js += decor_js(sid)
     fi = "" if (sid == "s01" or not fade) else FT(f"#{sid}-cam", {"opacity": 0}, {"opacity": 1, "duration": fade_dur, "ease": "power1.out"}, 0)
     return f'''<template>
   <style>
-    #root {{ position:absolute; inset:0; overflow:hidden; background:#04060d; }}
+    #root {{ position:absolute; inset:0; overflow:hidden; background:transparent; }}
     #{sid}-cam {{ position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:50% 62%; }}
     #{sid}-cam svg {{ display:block; overflow:visible; }}
     {css}
@@ -610,7 +610,7 @@ if "--audio" in sys.argv or not os.path.exists("assets/audio/bed.wav"):
 os.makedirs("compositions", exist_ok=True)
 for sid, f in MAKERS.items(): write(f"compositions/{sid}.html", f())
 write("compositions/captions.html", make_captions())
-hosts = "".join(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" data-start="{ST[sid]}" data-duration="{DUR[sid]}" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:{k+1}"></div>\n' for k, (sid, _, _) in enumerate(SCENE_DEF))
+hosts = "".join(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" data-start="{ST[sid]}" data-duration="{DUR[sid]}" data-track-index="{1 if k % 2 == 0 else 5}" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:{k+1}"></div>\n' for k, (sid, _, _) in enumerate(SCENE_DEF))
 index = f'''<!doctype html>
 <html lang="es">
   <head>
