@@ -12,23 +12,23 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s13-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
-tl.fromTo("#s13-cam",{"scale": 1.2, "x": 0, "y": -50},{"scale": 1.0, "x": 0, "y": 40, "duration": 3.499, "ease": "power1.inOut"},0.000);
-tl.fromTo(".s13-fogb",{"x": -80.0},{"x": 80.0, "duration": 3.499, "ease": "none"},0.000);
-tl.fromTo(".s13-refl",{"x": -9},{"x": 9, "duration": 3.499, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s13-waves",{"x": -30},{"x": 30, "duration": 3.499, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s13-reed",{"rotation": -1.6, "svgOrigin": "540 1920"},{"rotation": 1.6, "duration": 3.499, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s13-ff:nth-child(1)",{"x": 40.0, "y": 0, "opacity": 0.2},{"x": -40.0, "y": -30, "opacity": 1, "duration": 1.6, "ease": "sine.inOut", "repeat": 2, "yoyo": true},0.000);
+tl.fromTo("#s13-cam",{"scale": 1.2, "x": 0, "y": -50},{"scale": 1.0, "x": 0, "y": 40, "duration": 3.03, "ease": "power1.inOut"},0.000);
+tl.fromTo(".s13-fogb",{"x": -80.0},{"x": 80.0, "duration": 3.03, "ease": "none"},0.000);
+tl.fromTo(".s13-refl",{"x": -9},{"x": 9, "duration": 3.03, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s13-waves",{"x": -30},{"x": 30, "duration": 3.03, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s13-reed",{"rotation": -1.6, "svgOrigin": "540 1920"},{"rotation": 1.6, "duration": 3.03, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s13-ff:nth-child(1)",{"x": 40.0, "y": 0, "opacity": 0.2},{"x": -40.0, "y": -30, "opacity": 1, "duration": 1.6, "ease": "sine.inOut", "repeat": 1, "yoyo": true},0.000);
 tl.fromTo(".s13-ff:nth-child(2)",{"x": 0.0, "y": 0, "opacity": 0.2},{"x": 20.0, "y": -44, "opacity": 1, "duration": 2.1, "ease": "sine.inOut", "repeat": 1, "yoyo": true},0.370);
 tl.fromTo(".s13-ff:nth-child(3)",{"x": -40.0, "y": 0, "opacity": 0.2},{"x": -20.0, "y": -58, "opacity": 1, "duration": 2.6, "ease": "sine.inOut", "repeat": 1, "yoyo": true},0.740);
-tl.fromTo(".s13-ff:nth-child(4)",{"x": 20.0, "y": 0, "opacity": 0.2},{"x": 40.0, "y": -72, "opacity": 1, "duration": 1.6, "ease": "sine.inOut", "repeat": 2, "yoyo": true},1.110);
+tl.fromTo(".s13-ff:nth-child(4)",{"x": 20.0, "y": 0, "opacity": 0.2},{"x": 40.0, "y": -72, "opacity": 1, "duration": 1.6, "ease": "sine.inOut", "repeat": 1, "yoyo": true},1.110);
 tl.fromTo(".s13-ff:nth-child(5)",{"x": -20.0, "y": 0, "opacity": 0.2},{"x": 0.0, "y": -30, "opacity": 1, "duration": 2.1, "ease": "sine.inOut", "repeat": 1, "yoyo": true},1.480);
 tl.fromTo(".s13-ff:nth-child(6)",{"x": 40.0, "y": 0, "opacity": 0.2},{"x": -40.0, "y": -44, "opacity": 1, "duration": 2.6, "ease": "sine.inOut", "repeat": 1, "yoyo": true},0.350);
 tl.fromTo(".s13-ring",{"scaleX": 0.2, "scaleY": 0.065, "opacity": 0, "svgOrigin": "540 1400"},{"scaleX": 8, "scaleY": 2.6, "opacity": 0.55, "duration": 3.2, "stagger": 0.9, "ease": "power1.out", "immediateRender": false},0.200);
 tl.fromTo(".s13-ring",{"opacity": 0.55},{"opacity": 0, "duration": 1.2800000000000002, "stagger": 0.9, "ease": "power1.in", "immediateRender": false},2.120);
-tl.fromTo(".s13-canopy-l",{"rotation": -1.0, "svgOrigin": "-30 -30"},{"rotation": 1.0, "duration": 3.499, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s13-canopy-r",{"rotation": -1.0, "svgOrigin": "1110 -30"},{"rotation": 1.0, "duration": 3.499, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s13-fgrass-l",{"rotation": -2.2, "svgOrigin": "130 1930"},{"rotation": 2.2, "duration": 2.7992000000000004, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s13-fgrass-r",{"rotation": -2.2, "svgOrigin": "950 1930"},{"rotation": 2.2, "duration": 3.1491000000000002, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s13-canopy-l",{"rotation": -1.0, "svgOrigin": "-30 -30"},{"rotation": 1.0, "duration": 3.03, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s13-canopy-r",{"rotation": -1.0, "svgOrigin": "1110 -30"},{"rotation": 1.0, "duration": 3.03, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s13-fgrass-l",{"rotation": -2.2, "svgOrigin": "130 1930"},{"rotation": 2.2, "duration": 2.424, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s13-fgrass-r",{"rotation": -2.2, "svgOrigin": "950 1930"},{"rotation": 2.2, "duration": 2.727, "ease": "sine.inOut"},0.000);
 
     window.__timelines["s13"] = tl;
   </script>

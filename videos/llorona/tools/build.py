@@ -12,6 +12,8 @@ GAP = {0: .55, 6: .35, 7: .9, 14: .55, 15: .6, 18: .5}      # silencio extra tra
 starts, t = [], 0.5
 for i, d in enumerate(D):
     starts.append(round(t, 3)); t += d + 0.42 + GAP.get(i, 0)
+EL = json.load(open("tools/el.json")) if os.path.exists("tools/el.json") else None   # narración continua importada (el_import.py)
+if EL: starts = EL["starts"]
 END = round(starts[-1] + D[-1] + 3.6, 2)
 def at(l, f=0.0): return starts[l] + D[l] * f
 
@@ -478,7 +480,7 @@ def s28():
     return wrap(p, s, js)
 
 def s29():
-    p = "s29"; d = DUR[p]; tl_ = lt(p, 19, .62)
+    p = "s29"; d = DUR[p]; tl_ = round(starts[19] + WORDS[19][-3][1] - ST[p] - 0.05, 3) if WORDS else lt(p, 19, .62)   # el título entra con la palabra «Ay,»
     s = BG_NIGHT(p, (540, 620, 150), 1150, 540, 161, rv=("#040918", "#0f2145"))
     s += llorona(f"{p}l", p, 800, 1160, .32, "back", "down") + RINGS_SVG(p, 540, 1480, 4, "#a9c4ee")
     s += fog(p, [1180, 1330, 1580], .22) + f'<g class="{p}-near">' + reeds(p, 1920, 26, 171, "#02040a", (300, 780)) + '</g>' + fireflies(p, 9, 17, 1300, 1800)
@@ -505,6 +507,7 @@ def make_captions():
             total = sum(wt); span = D[li] * .985; cur = starts[li]; timed = []
             for w, x in zip(words, wt):
                 l = span * x / total; timed.append((w, cur, cur + l)); cur += l
+        if li == len(LINES) - 1 and WORDS and len(timed) > 3: timed = timed[:-3]       # «Ay, mis hijos.» lo muestra el título final
         i = 0
         while i < len(timed):
             n = min(4, len(timed) - i)

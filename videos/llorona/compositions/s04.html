@@ -12,13 +12,13 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s04-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
-tl.fromTo("#s04-cam",{"scale": 1.0, "x": 0, "y": 0},{"scale": 1.1, "x": 20, "y": -30, "duration": 4.214, "ease": "none"},0.000);
-tl.fromTo(".s04-cl",{"x": -70.0},{"x": 70.0, "duration": 4.214, "ease": "none"},0.000);
+tl.fromTo("#s04-cam",{"scale": 1.0, "x": 0, "y": 0},{"scale": 1.1, "x": 20, "y": -30, "duration": 4.045, "ease": "none"},0.000);
+tl.fromTo(".s04-cl",{"x": -70.0},{"x": 70.0, "duration": 4.045, "ease": "none"},0.000);
 tl.fromTo("#s04m-head",{"rotation": -1.6, "svgOrigin": "0 40"},{"rotation": 1.6, "duration": 3.2, "ease": "sine.inOut", "repeat": 1, "yoyo": true},0.000);
 tl.fromTo("#s04m-eyes",{"scaleY": 1, "svgOrigin": "0 -2"},{"scaleY": 0.08, "duration": 0.07, "yoyo": true, "repeat": 1, "ease": "none", "immediateRender": false},1.200);
 tl.fromTo("#s04m-eyes",{"scaleY": 1, "svgOrigin": "0 -2"},{"scaleY": 0.08, "duration": 0.07, "yoyo": true, "repeat": 1, "ease": "none", "immediateRender": false},3.400);
 tl.fromTo("#s04m-eyes",{"scaleY": 1, "svgOrigin": "0 -2"},{"scaleY": 0.08, "duration": 0.07, "yoyo": true, "repeat": 1, "ease": "none", "immediateRender": false},5.100);
-tl.fromTo(".s04-mid",{"x": 0, "y": 0},{"x": -10, "y": 0, "duration": 4.214, "ease": "none"},0.000);
+tl.fromTo(".s04-mid",{"x": 0, "y": 0},{"x": -10, "y": 0, "duration": 4.045, "ease": "none"},0.000);
 tl.fromTo("#s04m-aR",{"rotation": 4, "svgOrigin": "0 0"},{"rotation": -4, "duration": 2.4, "ease": "sine.inOut", "repeat": 3, "yoyo": true},0.000);
 
     window.__timelines["s04"] = tl;

@@ -14,8 +14,8 @@ CLI: `node <repo>/.agents/skills/hyperframes/scripts/plugin-cli.mjs <comando>` (
 
 | Pieza | Estado | Nota |
 |---|---|---|
-| Voz | Piper `es_MX-claude-high`, local | Buena y clara, pero sintética. Para voz realmente humana: motor externo vía `voice.py --from-dir` (ver §3) |
-| Subtítulos | Tiempos por palabra alineados contra la envolvente de energía del audio (`align.py`) | Precisión ~±100 ms; no es alineación forzada fonética |
+| Voz | **ElevenLabs v4** (conector de Claude, plan gratis 10 000 car./mes) en una sola toma continua; respaldo local Piper `es_MX-claude-high` | Mucho más humana que Piper. Sin ElevenLabs conectado, usar Piper (`voice.py`) |
+| Subtítulos | Con ElevenLabs: tiempos reales por palabra de `creative_transcribe_audio` (0 créditos), recortados contra la envolvente del audio (`el_import.py`). Con Piper: estimación por energía (`align.py`, ±100 ms) | Verificado: 238/238 arranques de palabra caen sobre voz |
 | Arte | SVG codificado: personajes con rig (ojos que parpadean, caminar, balanceo), parallax, niebla, luciérnagas, tinte nocturno, grano, viñeta | Plano y geométrico; no llega al detalle de ilustraciones pintadas |
 | Audio | Sintetizado con numpy (pads, viento, río, grillos, lluvia, pasos, latido, gritos) con ducking bajo la voz | Nunca se escuchó en la sesión de origen: **revisar niveles con ffmpeg**, no a oído |
 
@@ -24,8 +24,11 @@ CLI: `node <repo>/.agents/skills/hyperframes/scripts/plugin-cli.mjs <comando>` (
 ```
 scaffold.sh videos/<nombre>          # copia scripts a <proyecto>/tools y crea package/meta
 tools/guion.txt                      # 1 línea = 1 unidad de narración (≈ 2-5 s)
+# Voz A (recomendada) - ElevenLabs, ver §3:  tools/el_import.py take.mp3 words.json  -> master.wav + tools/{el,words,voice}.json
+# Voz B (respaldo local):
 python3 tools/voice.py               # Piper (o --from-dir DIR con otro motor) -> assets/audio/seg/NN.wav + tools/voice.json
-python3 tools/align.py               # -> tools/words.json (tiempos por palabra)
+python3 tools/align.py               # -> tools/words.json (tiempos por palabra estimados)
+# Si existe tools/el.json, build.py/audio.py lo usan (narración continua); bórralo para volver a Piper.
 python3 tools/build.py --audio       # -> index.html, compositions/*.html, assets/audio/{voice,bed}.wav, tools/timing.json
 <cli> check                          # 0 errores obligatorio; revisar warnings
 <cli> snapshot --at t1,t2,...        # mirar los fotogramas (contact-sheet.jpg) ANTES de renderizar
@@ -44,11 +47,22 @@ Dependencias: `pip install "sherpa-onnx<2" numpy scipy soundfile` (sherpa-onnx 2
 4. **Motion en cada escena**: cámara (`CAM`), parallax (`PAR`), niebla, reflejos, balanceo (`SWAY`), parpadeo (`BLINK`), caminar (`WALK`). Una escena estática se nota.
 5. `python3 tools/build.py --audio` y revisar con snapshot **cada** escena (usa `snapshot --at` con un instante dentro de cada una).
 
-## 3. Voz: motores y qué se verificó
+## 3. Voz: ElevenLabs (verificado) y respaldo local
 
-- **Local (por defecto)**: Piper `es_MX-claude-high` vía sherpa-onnx; parámetros `noise_scale=0.72 noise_scale_w=0.9`; masterización ffmpeg (recorte de silencios, EQ cálido, compresión, mini-reverb, loudnorm -16 LUFS). Kokoro (`hyperframes tts`, voz `ef_dora`) también funciona pero suena menos natural.
-- **Motor externo** (mejor realismo): generar un archivo por línea del guion con el motor que tengas (ElevenLabs, Speko, grabación propia) en `DIR/01.mp3 … NN.mp3` y correr `python3 tools/voice.py --from-dir DIR [--dry]` (`--dry` = sin eco/EQ añadidos). Después `align.py` y `build.py --audio` como siempre.
-- Conectores del catálogo de Claude evaluados (ver `references/conectores.md`): ninguno gratis y ya conectado servía para voz; **Adobe Enhance Speech** no es utilizable desde el contenedor porque `at.adobe.com` está bloqueado por la red.
+**ElevenLabs por el conector de Claude** (`mcp__ElevenLabs__*` restringido o `Elevenlabs_MCP` completo; el usuario lo conecta en claude.ai → Conectores). Flujo probado:
+1. `account_get_usage` (plan gratis = 10 000 caracteres/mes) y `creative_list_voices` con `languages:["es"]`, `use_cases:["narrative_story"]`. Para terror/misterio: **Lázaro – Deep Suspense Narrator** `3amlBWhQrrewyPfd6zPh` (latino, grave, serena). Alternativa de "leyenda": Roiman `pxQ7TsB3g9pbFQmf3pq9`.
+2. Una sola toma con TODO el guion, líneas separadas por línea en blanco y etiquetas de v4 donde cambia la entrega: `[whispers]` al abrir, `[pause]`/`[long pause]` en suspensos, `[slowly]` en el clímax, `[sad] [whispers]` en el último verso. `creative_generate_speech` con `model_id:"eleven_v4"`, `estimate_only:true` primero. **Por defecto genera 2 tomas (cuesta el doble)**; 1 421 caracteres = 1 421 créditos por toma. No reintentar: cobra de nuevo.
+3. Sondear `creative_get_flow_run_status` (la toma de ~95 s tarda 2-3 min). Devuelve `content_url` de cada toma.
+4. `creative_add_flow_asset_node` (modality audio + generation_id) y `creative_transcribe_audio` (`eleven_scribe_v1`, 0 créditos) con `connect_from`. El resultado trae `words` con `start/end` por palabra y `words_download_url`.
+5. **Descargar** `content_url` y `words_download_url` con curl. Requiere que el entorno permita `elevenlabsusercontent.com` (pedirlo con `update_environment`; si no, la red devuelve 403). Los enlaces firmados caducan (~2 h): descargar enseguida.
+6. `python3 tools/el_import.py take.mp3 words.json`: descarta etiquetas, verifica que las palabras coinciden con el guion, masteriza (-16 LUFS, sin eco), recorta el final de cada palabra con la envolvente real (el TTS incluye la pausa posterior en `end`), y escribe `el.json/words.json/voice.json`. La voz arranca a 0.5 s; los huecos entre líneas salen de la propia narración.
+7. `build.py --audio`: las escenas se anclan a los tiempos reales de cada línea.
+
+Detalles: el "transcript" refleja el prompt (con etiquetas) y los tiempos provienen del propio TTS; igualmente se comprobó contra el audio. El último verso lo muestra el título final (`s29`) y se omite de los subtítulos para no duplicarlo.
+
+**Respaldo local**: Piper `es_MX-claude-high` vía sherpa-onnx; `voice.py` (parámetros `noise_scale=0.72 noise_scale_w=0.9`, masterización ffmpeg con mini-reverb). Kokoro (`hyperframes tts`, `ef_dora`) suena menos natural. Otro motor cualquiera: `voice.py --from-dir DIR [--dry]` con `DIR/01.mp3 … NN.mp3` (un archivo por línea).
+
+Conectores evaluados y descartados: ver `references/conectores.md`.
 
 ## 4. Revisión como senior (checklist antes de entregar)
 
@@ -67,6 +81,7 @@ Dependencias: `pip install "sherpa-onnx<2" numpy scipy soundfile` (sherpa-onnx 2
 - Tinte nocturno demasiado azul vuelve la piel azul: matriz suave (`0.66/0.70/0.92`).
 - Anillos de ondas: `vector-effect="non-scaling-stroke"` o se engrosan al escalar.
 - `ffmpeg tremolo f` mínimo 0.1.
+- `elevenlabsusercontent.com` (MP3 de ElevenLabs) y `at.adobe.com` (subida a Adobe) están bloqueados por defecto: permitir el primero con `update_environment`.
 - Bloqueos de red típicos: huggingface.co (Whisper/Parakeet/clonación de voz), vt.tiktok.com (subir el MP4 de referencia), cdn.jsdelivr.net, hosts de muchos MCP.
 - La referencia de estilo (video de TikTok de leyenda rural): 2D plano 9:16, paleta nocturna, ojos grandes con esclerótica blanca, subtítulos al centro con palabra resaltada, planos amplios con mucha profundidad (copas, hierba, animales). Los vectores "Open Peeps" y similares no son animables: dibujar todo en SVG con rig propio.
 

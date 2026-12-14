@@ -1,111 +1,168 @@
 [
  {
   "text": "Si escuchas un llanto junto al río… no te acerques.",
-  "dur": 3.45,
-  "pauses": []
+  "dur": 3.72,
+  "pauses": [
+   [
+    2.08,
+    2.8
+   ]
+  ]
  },
  {
   "text": "Dicen que hace mucho tiempo, en un pueblo entre las montañas de Colombia, vivía una joven llamada María.",
-  "dur": 6.688,
+  "dur": 6.01,
   "pauses": []
  },
  {
   "text": "Era hermosa, trabajadora, y todo el pueblo la admiraba.",
-  "dur": 3.575,
-  "pauses": []
+  "dur": 3.61,
+  "pauses": [
+   [
+    1.8,
+    2.08
+   ]
+  ]
  },
  {
   "text": "Un día se enamoró de un hombre apuesto, y juntos tuvieron dos hijos.",
-  "dur": 4.692,
-  "pauses": []
+  "dur": 4.14,
+  "pauses": [
+   [
+    2.11,
+    2.4
+   ]
+  ]
  },
  {
   "text": "Pero con los años, él se fue, y la dejó sola con su dolor.",
-  "dur": 3.69,
-  "pauses": []
+  "dur": 3.83,
+  "pauses": [
+   [
+    1.06,
+    1.32
+   ],
+   [
+    1.9,
+    2.16
+   ]
+  ]
  },
  {
   "text": "Una noche de luna llena, la rabia y la tristeza la cegaron.",
-  "dur": 3.946,
-  "pauses": []
+  "dur": 3.61,
+  "pauses": [
+   [
+    1.27,
+    1.56
+   ]
+  ]
  },
  {
   "text": "Tomó a sus hijos de la mano, y los llevó hasta la orilla del río…",
-  "dur": 4.051,
-  "pauses": []
+  "dur": 3.734,
+  "pauses": [
+   [
+    1.464,
+    1.754
+   ]
+  ]
  },
  {
   "text": "y nunca volvieron a salir.",
-  "dur": 1.729,
+  "dur": 1.7,
   "pauses": []
  },
  {
   "text": "Cuando María murió, el cielo no quiso recibirla.",
-  "dur": 3.365,
-  "pauses": []
+  "dur": 3.52,
+  "pauses": [
+   [
+    1.09,
+    1.36
+   ]
+  ]
  },
  {
   "text": "Su alma quedó condenada a buscarlos, por todos los ríos del mundo.",
-  "dur": 4.603,
+  "dur": 4.0,
   "pauses": []
  },
  {
   "text": "Los arrieros cuentan que, al caer la noche, se oye un lamento largo que sube desde el agua.",
-  "dur": 6.022,
-  "pauses": []
+  "dur": 5.63,
+  "pauses": [
+   [
+    2.59,
+    2.88
+   ]
+  ]
  },
  {
   "text": "Una figura blanca, de cabello negro hasta la cintura, camina entre la niebla.",
-  "dur": 4.772,
+  "dur": 4.63,
   "pauses": []
  },
  {
   "text": "Don Anselmo, un campesino, volvía tarde del trapiche, cuando escuchó el llanto.",
-  "dur": 4.984,
+  "dur": 4.68,
   "pauses": []
  },
  {
   "text": "Creyó que era una mujer en apuros, y se acercó.",
-  "dur": 3.279,
+  "dur": 2.62,
   "pauses": []
  },
  {
   "text": "Ella se giró, lentamente…",
-  "dur": 2.257,
+  "dur": 3.04,
   "pauses": [
    [
-    1.153,
-    1.298
+    0.89,
+    1.28
    ]
   ]
  },
  {
   "text": "No tenía rostro. Solo un vacío oscuro, y un grito que le heló la sangre.",
-  "dur": 4.794,
-  "pauses": []
+  "dur": 5.62,
+  "pauses": [
+   [
+    3.25,
+    3.76
+   ]
+  ]
  },
  {
   "text": "Don Anselmo corrió hasta caer rendido.",
-  "dur": 2.556,
+  "dur": 2.26,
   "pauses": []
  },
  {
   "text": "A la mañana siguiente lo encontraron mudo, con el pelo blanco, mirando al río.",
-  "dur": 4.813,
+  "dur": 4.41,
   "pauses": []
  },
  {
   "text": "Por eso dicen que, si oyes llorar a una mujer de noche, no debes responder.",
-  "dur": 4.956,
+  "dur": 4.84,
   "pauses": []
  },
  {
   "text": "Y desde entonces, cuando cae la noche… aún se oye su llanto. Ay, mis hijos.",
-  "dur": 5.084,
+  "dur": 6.83,
   "pauses": [
    [
-    3.585,
-    3.745
+    1.15,
+    1.52
+   ],
+   [
+    2.74,
+    3.413
+   ],
+   [
+    5.71,
+    6.0
    ]
   ]
  }

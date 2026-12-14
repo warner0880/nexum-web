@@ -13,12 +13,19 @@ Estado a 2026-12-14, desde un contenedor cloud de Claude Code con red restringid
 | HyperFrames by HeyGen (`compose`) | Componer video hospedado | **Deshabilitado para agentes locales** (Claude Code). Se usa la CLI local + skills. |
 | OpusClip | Cortes/subtítulos de video existente | No aplica a video generado desde cero. |
 
+## ElevenLabs — conectado y VERIFICADO (voz + tiempos por palabra)
+
+- Plan gratis: 10 000 caracteres/mes, 3 ranuras de voz. Voces de biblioteca profesionales disponibles vía el conector.
+- `creative_generate_speech` (eleven_v4): 1 421 caracteres = 1 421 créditos por toma, 2 tomas por defecto. Toma de 95 s lista en ~2-3 min.
+- `creative_transcribe_audio` (eleven_scribe_v1): 0 créditos; devuelve palabra por palabra `start/end`.
+- Audio y JSON alojados en `elevenlabsusercontent.com` (enlaces firmados, caducan): el contenedor necesita ese host permitido.
+- Falta (conector restringido): imagen, video y música. El conector completo `https://api.elevenlabs.io/v1/mcp` los añade; no se probó.
+
 ## Candidatos del registro de conectores (requieren que el usuario los conecte en claude.ai → Conectores)
 
 Precio y plan gratuito **no verificados** en todos.
 
-- **Speko** — "llamadas, transcribir audio y narrar texto": candidato para voz *y* para tiempos por palabra reales.
-- **ElevenLabs** — la descripción habla de gestionar agentes de voz (ElevenAgents); puede no exponer TTS simple. Comprobar sus herramientas tras conectar.
+- **Speko** — "llamadas, transcribir audio y narrar texto": ya no hace falta (ElevenLabs cubre voz y tiempos).
 - **Stewdio** — motion graphics por descripción con editor visual (arte/animación).
 - **Picsart Media Studio** — efectos, looks, presets de movimiento, animación de texto.
 - **VideoDB**, **Cardboard**, **Tella**, **Riverside** — edición de video y subtítulos; sirven para postproducción, no para generar escenas.
@@ -31,6 +38,6 @@ Precio y plan gratuito **no verificados** en todos.
 
 ## Siguiente paso recomendado para subir calidad
 
-1. Conectar Speko o un motor TTS neuronal y regenerar la voz con `voice.py --from-dir`.
+1. (Hecho) Voz con ElevenLabs. Mejora pendiente: probar 2-3 voces y elegir a oído; `creative_design_voice` para una voz propia (usa ranuras de voz).
 2. Ampliar `art.py`: animales (vacas, caballos, perros), vestuario variado, texturas de suelo, copas de acacia detalladas; es lo que más separa el resultado de la referencia.
 3. Si hay presupuesto de créditos: generar fondos/personajes vectoriales con Figma y vectorizarlos/rig en SVG propio.

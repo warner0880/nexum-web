@@ -12,21 +12,21 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s12-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
-tl.fromTo("#s12-cam",{"scale": 1.0, "x": 30, "y": 0},{"scale": 1.18, "x": -10, "y": -20, "duration": 2.759, "ease": "power1.inOut"},0.000);
-tl.fromTo(".s12-fogb",{"x": -80.0},{"x": 80.0, "duration": 2.759, "ease": "none"},0.000);
-tl.fromTo(".s12-refl",{"x": -9},{"x": 9, "duration": 2.759, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s12-waves",{"x": -30},{"x": 30, "duration": 2.759, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s12-reed",{"rotation": -1.6, "svgOrigin": "540 1920"},{"rotation": 1.6, "duration": 2.759, "ease": "sine.inOut"},0.000);
+tl.fromTo("#s12-cam",{"scale": 1.0, "x": 30, "y": 0},{"scale": 1.18, "x": -10, "y": -20, "duration": 3.029, "ease": "power1.inOut"},0.000);
+tl.fromTo(".s12-fogb",{"x": -80.0},{"x": 80.0, "duration": 3.029, "ease": "none"},0.000);
+tl.fromTo(".s12-refl",{"x": -9},{"x": 9, "duration": 3.029, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s12-waves",{"x": -30},{"x": 30, "duration": 3.029, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s12-reed",{"rotation": -1.6, "svgOrigin": "540 1920"},{"rotation": 1.6, "duration": 3.029, "ease": "sine.inOut"},0.000);
 tl.fromTo("#s12m-head",{"rotation": -0.8, "svgOrigin": "0 40"},{"rotation": 0.8, "duration": 3.4, "ease": "sine.inOut", "repeat": 1, "yoyo": true},0.000);
 tl.fromTo("#s12k1-head",{"rotation": -0.8, "svgOrigin": "0 40"},{"rotation": 0.8, "duration": 3.4, "ease": "sine.inOut", "repeat": 1, "yoyo": true},0.000);
 tl.fromTo("#s12k2-head",{"rotation": -0.8, "svgOrigin": "0 40"},{"rotation": 0.8, "duration": 3.4, "ease": "sine.inOut", "repeat": 1, "yoyo": true},0.000);
-tl.fromTo(".s12-ring",{"scaleX": 0.2, "scaleY": 0.07333333333333335, "opacity": 0, "svgOrigin": "540 1560"},{"scaleX": 6, "scaleY": 2.2, "opacity": 0.55, "duration": 2.6, "stagger": 0.7, "ease": "power1.out", "immediateRender": false},1.517);
-tl.fromTo(".s12-ring",{"opacity": 0.55},{"opacity": 0, "duration": 1.04, "stagger": 0.7, "ease": "power1.in", "immediateRender": false},3.077);
-tl.fromTo("#s12m-hairb",{"rotation": -2, "svgOrigin": "0 -300"},{"rotation": 2, "duration": 2.759, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s12-canopy-l",{"rotation": -1.0, "svgOrigin": "-30 -30"},{"rotation": 1.0, "duration": 2.759, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s12-canopy-r",{"rotation": -1.0, "svgOrigin": "1110 -30"},{"rotation": 1.0, "duration": 2.759, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s12-fgrass-l",{"rotation": -2.2, "svgOrigin": "130 1930"},{"rotation": 2.2, "duration": 2.2072, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s12-fgrass-r",{"rotation": -2.2, "svgOrigin": "950 1930"},{"rotation": 2.2, "duration": 2.4831, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s12-ring",{"scaleX": 0.2, "scaleY": 0.07333333333333335, "opacity": 0, "svgOrigin": "540 1560"},{"scaleX": 6, "scaleY": 2.2, "opacity": 0.55, "duration": 2.6, "stagger": 0.7, "ease": "power1.out", "immediateRender": false},1.666);
+tl.fromTo(".s12-ring",{"opacity": 0.55},{"opacity": 0, "duration": 1.04, "stagger": 0.7, "ease": "power1.in", "immediateRender": false},3.226);
+tl.fromTo("#s12m-hairb",{"rotation": -2, "svgOrigin": "0 -300"},{"rotation": 2, "duration": 3.029, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s12-canopy-l",{"rotation": -1.0, "svgOrigin": "-30 -30"},{"rotation": 1.0, "duration": 3.029, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s12-canopy-r",{"rotation": -1.0, "svgOrigin": "1110 -30"},{"rotation": 1.0, "duration": 3.029, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s12-fgrass-l",{"rotation": -2.2, "svgOrigin": "130 1930"},{"rotation": 2.2, "duration": 2.4232, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s12-fgrass-r",{"rotation": -2.2, "svgOrigin": "950 1930"},{"rotation": 2.2, "duration": 2.7261, "ease": "sine.inOut"},0.000);
 
     window.__timelines["s12"] = tl;
   </script>

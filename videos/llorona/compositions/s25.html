@@ -12,17 +12,17 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s25-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
-tl.fromTo("#s25-cam",{"scale": 1.0, "x": 0, "y": 0},{"scale": 1.1, "x": 0, "y": 0, "duration": 3.426, "ease": "none"},0.000);
-tl.fromTo(".s25-back",{"x": 0, "y": 0},{"x": -300, "y": 0, "duration": 3.426, "ease": "none"},0.000);
-tl.fromTo(".s25-front",{"x": 0, "y": 0},{"x": -700, "y": 0, "duration": 3.426, "ease": "none"},0.000);
-tl.fromTo("#s25a-pos",{"x": 300},{"x": 800, "duration": 3.426, "ease": "none"},0.000);
-tl.fromTo("#s25a-lL",{"rotation": -40, "svgOrigin": "0 0"},{"rotation": 40, "duration": 0.18, "ease": "sine.inOut", "repeat": 19, "yoyo": true},0.000);
-tl.fromTo("#s25a-lR",{"rotation": 40, "svgOrigin": "0 0"},{"rotation": -40, "duration": 0.18, "ease": "sine.inOut", "repeat": 19, "yoyo": true},0.000);
-tl.fromTo("#s25a-aL",{"rotation": 32.0, "svgOrigin": "0 0"},{"rotation": -32.0, "duration": 0.18, "ease": "sine.inOut", "repeat": 19, "yoyo": true},0.000);
-tl.fromTo("#s25a-body",{"y": 0},{"y": -12, "duration": 0.09, "ease": "sine.inOut", "repeat": 38, "yoyo": true},0.000);
+tl.fromTo("#s25-cam",{"scale": 1.0, "x": 0, "y": 0},{"scale": 1.1, "x": 0, "y": 0, "duration": 3.13, "ease": "none"},0.000);
+tl.fromTo(".s25-back",{"x": 0, "y": 0},{"x": -300, "y": 0, "duration": 3.13, "ease": "none"},0.000);
+tl.fromTo(".s25-front",{"x": 0, "y": 0},{"x": -700, "y": 0, "duration": 3.13, "ease": "none"},0.000);
+tl.fromTo("#s25a-pos",{"x": 300},{"x": 800, "duration": 3.13, "ease": "none"},0.000);
+tl.fromTo("#s25a-lL",{"rotation": -40, "svgOrigin": "0 0"},{"rotation": 40, "duration": 0.18, "ease": "sine.inOut", "repeat": 17, "yoyo": true},0.000);
+tl.fromTo("#s25a-lR",{"rotation": 40, "svgOrigin": "0 0"},{"rotation": -40, "duration": 0.18, "ease": "sine.inOut", "repeat": 17, "yoyo": true},0.000);
+tl.fromTo("#s25a-aL",{"rotation": 32.0, "svgOrigin": "0 0"},{"rotation": -32.0, "duration": 0.18, "ease": "sine.inOut", "repeat": 17, "yoyo": true},0.000);
+tl.fromTo("#s25a-body",{"y": 0},{"y": -12, "duration": 0.09, "ease": "sine.inOut", "repeat": 34, "yoyo": true},0.000);
 tl.fromTo("#s25a-lamp",{"rotation": -14, "svgOrigin": "56 -88"},{"rotation": 14, "duration": 0.36, "ease": "sine.inOut"},0.000);
-tl.fromTo("#s25-spec",{"x": 0},{"x": 160, "duration": 3.426, "ease": "none"},0.000);
-tl.fromTo(".s25-spd",{"opacity": 0, "x": 0},{"opacity": 0.5, "x": -160, "duration": 0.3, "repeat": 11, "stagger": 0.05, "ease": "none"},0.000);
+tl.fromTo("#s25-spec",{"x": 0},{"x": 160, "duration": 3.13, "ease": "none"},0.000);
+tl.fromTo(".s25-spd",{"opacity": 0, "x": 0},{"opacity": 0.5, "x": -160, "duration": 0.3, "repeat": 10, "stagger": 0.05, "ease": "none"},0.000);
 tl.to("#s25-cam",{"x": 8, "y": 6, "duration": 0.09},0.000);
 tl.to("#s25-cam",{"x": -8, "y": 6, "duration": 0.09},0.090);
 tl.to("#s25-cam",{"x": 8, "y": -6, "duration": 0.09},0.180);
@@ -40,12 +40,10 @@ tl.to("#s25-cam",{"x": -8, "y": 6, "duration": 0.09},1.170);
 tl.to("#s25-cam",{"x": 8, "y": -6, "duration": 0.09},1.260);
 tl.to("#s25-cam",{"x": -8, "y": -6, "duration": 0.09},1.350);
 tl.to("#s25-cam",{"x": 8, "y": 6, "duration": 0.09},1.440);
-tl.to("#s25-cam",{"x": -8, "y": 6, "duration": 0.09},1.530);
-tl.to("#s25-cam",{"x": 8, "y": -6, "duration": 0.09},1.620);
-tl.fromTo(".s25-canopy-l",{"rotation": -1.0, "svgOrigin": "-30 -30"},{"rotation": 1.0, "duration": 3.426, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s25-canopy-r",{"rotation": -1.0, "svgOrigin": "1110 -30"},{"rotation": 1.0, "duration": 3.426, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s25-fgrass-l",{"rotation": -2.2, "svgOrigin": "130 1930"},{"rotation": 2.2, "duration": 2.7408, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s25-fgrass-r",{"rotation": -2.2, "svgOrigin": "950 1930"},{"rotation": 2.2, "duration": 3.0834, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s25-canopy-l",{"rotation": -1.0, "svgOrigin": "-30 -30"},{"rotation": 1.0, "duration": 3.13, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s25-canopy-r",{"rotation": -1.0, "svgOrigin": "1110 -30"},{"rotation": 1.0, "duration": 3.13, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s25-fgrass-l",{"rotation": -2.2, "svgOrigin": "130 1930"},{"rotation": 2.2, "duration": 2.504, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s25-fgrass-r",{"rotation": -2.2, "svgOrigin": "950 1930"},{"rotation": 2.2, "duration": 2.817, "ease": "sine.inOut"},0.000);
 
     window.__timelines["s25"] = tl;
   </script>

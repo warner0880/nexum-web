@@ -12,11 +12,11 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s23-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
-tl.fromTo("#s23-cam",{"scale": 1.0, "x": 0, "y": 0},{"scale": 1.2, "x": 0, "y": 30, "duration": 2.847, "ease": "none"},0.000);
+tl.fromTo("#s23-cam",{"scale": 1.0, "x": 0, "y": 0},{"scale": 1.2, "x": 0, "y": 30, "duration": 3.26, "ease": "none"},0.000);
 tl.fromTo("#s23-void",{"opacity": 0},{"opacity": 1, "duration": 1.2, "ease": "power2.in"},0.100);
-tl.fromTo("#s23-wisps",{"x": -20},{"x": 20, "duration": 2.847, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s23-ring",{"scaleX": 0.2, "scaleY": 0.2, "opacity": 0, "svgOrigin": "540 1090"},{"scaleX": 5, "scaleY": 5, "opacity": 0.5, "duration": 1.6, "stagger": 0.3, "ease": "power1.out", "immediateRender": false},1.647);
-tl.fromTo(".s23-ring",{"opacity": 0.5},{"opacity": 0, "duration": 0.6400000000000001, "stagger": 0.3, "ease": "power1.in", "immediateRender": false},2.607);
+tl.fromTo("#s23-wisps",{"x": -20},{"x": 20, "duration": 3.26, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s23-ring",{"scaleX": 0.2, "scaleY": 0.2, "opacity": 0, "svgOrigin": "540 1090"},{"scaleX": 5, "scaleY": 5, "opacity": 0.5, "duration": 1.6, "stagger": 0.3, "ease": "power1.out", "immediateRender": false},2.060);
+tl.fromTo(".s23-ring",{"opacity": 0.5},{"opacity": 0, "duration": 0.6400000000000001, "stagger": 0.3, "ease": "power1.in", "immediateRender": false},3.020);
 
     window.__timelines["s23"] = tl;
   </script>

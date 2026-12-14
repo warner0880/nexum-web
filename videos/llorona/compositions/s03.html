@@ -12,11 +12,11 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s03-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
-tl.fromTo("#s03-cam",{"scale": 1.0, "x": 40, "y": 0},{"scale": 1.12, "x": -40, "y": -10, "duration": 3.794, "ease": "none"},0.000);
-tl.fromTo(".s03-cl",{"x": -110.0},{"x": 110.0, "duration": 3.794, "ease": "none"},0.000);
-tl.fromTo(".s03-far",{"x": 10, "y": 0},{"x": -14, "y": 0, "duration": 3.794, "ease": "none"},0.000);
-tl.fromTo(".s03-mid",{"x": 30, "y": 0},{"x": -34, "y": 0, "duration": 3.794, "ease": "none"},0.000);
-tl.fromTo(".s03-near",{"x": 60, "y": 0},{"x": -70, "y": 0, "duration": 3.794, "ease": "none"},0.000);
+tl.fromTo("#s03-cam",{"scale": 1.0, "x": 40, "y": 0},{"scale": 1.12, "x": -40, "y": -10, "duration": 3.455, "ease": "none"},0.000);
+tl.fromTo(".s03-cl",{"x": -110.0},{"x": 110.0, "duration": 3.455, "ease": "none"},0.000);
+tl.fromTo(".s03-far",{"x": 10, "y": 0},{"x": -14, "y": 0, "duration": 3.455, "ease": "none"},0.000);
+tl.fromTo(".s03-mid",{"x": 30, "y": 0},{"x": -34, "y": 0, "duration": 3.455, "ease": "none"},0.000);
+tl.fromTo(".s03-near",{"x": 60, "y": 0},{"x": -70, "y": 0, "duration": 3.455, "ease": "none"},0.000);
 tl.fromTo("#s03-smoke",{"y": 0, "opacity": 0.5},{"y": -90, "opacity": 0, "duration": 3.2, "ease": "sine.out", "repeat": 3},0.000);
 
     window.__timelines["s03"] = tl;

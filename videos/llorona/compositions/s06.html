@@ -12,8 +12,8 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s06-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
-tl.fromTo("#s06-cam",{"scale": 1.0, "x": 20, "y": 0},{"scale": 1.14, "x": -20, "y": -20, "duration": 3.031, "ease": "none"},0.000);
-tl.fromTo(".s06-cl",{"x": -70.0},{"x": 70.0, "duration": 3.031, "ease": "none"},0.000);
+tl.fromTo("#s06-cam",{"scale": 1.0, "x": 20, "y": 0},{"scale": 1.14, "x": -20, "y": -20, "duration": 2.727, "ease": "none"},0.000);
+tl.fromTo(".s06-cl",{"x": -70.0},{"x": 70.0, "duration": 2.727, "ease": "none"},0.000);
 tl.fromTo("#s06a-head",{"rotation": -1.6, "svgOrigin": "0 40"},{"rotation": 1.6, "duration": 3.2, "ease": "sine.inOut", "repeat": 1, "yoyo": true},0.000);
 tl.fromTo("#s06m-head",{"rotation": -1.6, "svgOrigin": "0 40"},{"rotation": 1.6, "duration": 3.2, "ease": "sine.inOut", "repeat": 1, "yoyo": true},0.000);
 tl.fromTo("#s06m-eyes",{"scaleY": 1, "svgOrigin": "0 -2"},{"scaleY": 0.08, "duration": 0.07, "yoyo": true, "repeat": 1, "ease": "none", "immediateRender": false},1.400);
@@ -21,7 +21,7 @@ tl.fromTo("#s06m-eyes",{"scaleY": 1, "svgOrigin": "0 -2"},{"scaleY": 0.08, "dura
 tl.fromTo("#s06a-eyes",{"scaleY": 1, "svgOrigin": "0 -2"},{"scaleY": 0.08, "duration": 0.07, "yoyo": true, "repeat": 1, "ease": "none", "immediateRender": false},2.000);
 tl.fromTo(".s06-heart",{"y": 0, "opacity": 0},{"y": -260, "opacity": 0.9, "duration": 2.4, "stagger": 0.5, "ease": "power1.out"},0.400);
 tl.fromTo(".s06-heart",{"opacity": 0.9},{"opacity": 0, "duration": 0.8, "stagger": 0.5},1.600);
-tl.fromTo("#s06m-hairb",{"rotation": -2.4, "svgOrigin": "0 -300"},{"rotation": 2.4, "duration": 3.031, "ease": "sine.inOut"},0.000);
+tl.fromTo("#s06m-hairb",{"rotation": -2.4, "svgOrigin": "0 -300"},{"rotation": 2.4, "duration": 2.727, "ease": "sine.inOut"},0.000);
 
     window.__timelines["s06"] = tl;
   </script>

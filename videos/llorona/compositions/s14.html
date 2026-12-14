@@ -12,16 +12,16 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s14-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
-tl.fromTo("#s14-cam",{"scale": 1.0, "x": 0, "y": 0},{"scale": 1.08, "x": 0, "y": 0, "duration": 4.235, "ease": "none"},0.000);
-tl.fromTo("#s14-cL",{"x": -560},{"x": 0, "duration": 3.0492, "ease": "power2.inOut"},0.100);
-tl.fromTo("#s14-cR",{"x": 560},{"x": 0, "duration": 3.0492, "ease": "power2.inOut"},0.100);
-tl.fromTo("#s14-shaft",{"opacity": 0.6},{"opacity": 0, "duration": 2.9645, "ease": "power2.in"},0.200);
-tl.fromTo("#s14-beam",{"opacity": 0.25},{"opacity": 0, "duration": 2.9645},0.200);
+tl.fromTo("#s14-cam",{"scale": 1.0, "x": 0, "y": 0},{"scale": 1.08, "x": 0, "y": 0, "duration": 4.05, "ease": "none"},0.000);
+tl.fromTo("#s14-cL",{"x": -560},{"x": 0, "duration": 2.916, "ease": "power2.inOut"},0.100);
+tl.fromTo("#s14-cR",{"x": 560},{"x": 0, "duration": 2.916, "ease": "power2.inOut"},0.100);
+tl.fromTo("#s14-shaft",{"opacity": 0.6},{"opacity": 0, "duration": 2.8349999999999995, "ease": "power2.in"},0.200);
+tl.fromTo("#s14-beam",{"opacity": 0.25},{"opacity": 0, "duration": 2.8349999999999995},0.200);
 tl.fromTo("#s14m-aL",{"rotation": 0, "svgOrigin": "0 0"},{"rotation": 150, "duration": 1.2, "ease": "power2.out"},0.300);
 tl.fromTo("#s14m-aR",{"rotation": 0, "svgOrigin": "0 0"},{"rotation": -150, "duration": 1.2, "ease": "power2.out"},0.300);
-tl.fromTo("#s14-spirit",{"y": 0},{"y": -40, "duration": 4.235, "ease": "sine.inOut"},0.000);
+tl.fromTo("#s14-spirit",{"y": 0},{"y": -40, "duration": 4.05, "ease": "sine.inOut"},0.000);
 tl.fromTo("#s14m-eyes",{"scaleY": 1, "svgOrigin": "0 -2"},{"scaleY": 0.08, "duration": 0.07, "yoyo": true, "repeat": 1, "ease": "none", "immediateRender": false},2.000);
-tl.fromTo(".s14-fogb",{"x": -80.0},{"x": 80.0, "duration": 4.235, "ease": "none"},0.000);
+tl.fromTo(".s14-fogb",{"x": -80.0},{"x": 80.0, "duration": 4.05, "ease": "none"},0.000);
 
     window.__timelines["s14"] = tl;
   </script>

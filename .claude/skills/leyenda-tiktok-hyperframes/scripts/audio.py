@@ -25,9 +25,15 @@ def make(starts, D, END, ST, DUR, SCENE_DEF):
 
     # ---------- voz
     voice = np.zeros(N)
-    for i, s in enumerate(starts):
-        x, sr = sf.read(f"assets/audio/seg/{i+1:02d}.wav", dtype="float32"); x = x if x.ndim == 1 else x[:, 0]
-        a = int(s * SR); b = min(N, a + len(x)); voice[a:b] += x[:b - a]
+    import json, os
+    if os.path.exists("tools/el.json"):          # narración continua (ElevenLabs): una sola pista con su desfase
+        el = json.load(open("tools/el.json")); x, sr = sf.read(el["master"], dtype="float32"); x = x if x.ndim == 1 else x[:, 0]
+        assert sr == SR, (sr, SR)
+        a = int(el["offset"] * SR); b = min(N, a + len(x)); voice[a:b] += x[:b - a]
+    else:
+        for i, s in enumerate(starts):
+            x, sr = sf.read(f"assets/audio/seg/{i+1:02d}.wav", dtype="float32"); x = x if x.ndim == 1 else x[:, 0]
+            a = int(s * SR); b = min(N, a + len(x)); voice[a:b] += x[:b - a]
     voice = np.clip(voice * 0.95, -1, 1)
     sf.write("assets/audio/voice.wav", voice, SR, subtype="PCM_16")
 

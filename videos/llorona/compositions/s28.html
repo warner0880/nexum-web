@@ -12,22 +12,22 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s28-cam",{"opacity": 0},{"opacity": 1, "duration": 0.45, "ease": "power1.out"},0.000);
-tl.fromTo("#s28-cam",{"scale": 1.0, "x": 20, "y": 0},{"scale": 1.1, "x": -20, "y": -10, "duration": 6.326, "ease": "none"},0.000);
-tl.fromTo(".s28-fogb",{"x": -80.0},{"x": 80.0, "duration": 6.326, "ease": "none"},0.000);
+tl.fromTo("#s28-cam",{"scale": 1.0, "x": 20, "y": 0},{"scale": 1.1, "x": -20, "y": -10, "duration": 5.97, "ease": "none"},0.000);
+tl.fromTo(".s28-fogb",{"x": -80.0},{"x": 80.0, "duration": 5.97, "ease": "none"},0.000);
 tl.fromTo(".s28-ff:nth-child(1)",{"x": 40.0, "y": 0, "opacity": 0.2},{"x": -40.0, "y": -30, "opacity": 1, "duration": 1.6, "ease": "sine.inOut", "repeat": 3, "yoyo": true},0.000);
-tl.fromTo(".s28-ff:nth-child(2)",{"x": 0.0, "y": 0, "opacity": 0.2},{"x": 20.0, "y": -44, "opacity": 1, "duration": 2.1, "ease": "sine.inOut", "repeat": 3, "yoyo": true},0.370);
+tl.fromTo(".s28-ff:nth-child(2)",{"x": 0.0, "y": 0, "opacity": 0.2},{"x": 20.0, "y": -44, "opacity": 1, "duration": 2.1, "ease": "sine.inOut", "repeat": 2, "yoyo": true},0.370);
 tl.fromTo(".s28-ff:nth-child(3)",{"x": -40.0, "y": 0, "opacity": 0.2},{"x": -20.0, "y": -58, "opacity": 1, "duration": 2.6, "ease": "sine.inOut", "repeat": 2, "yoyo": true},0.740);
 tl.fromTo(".s28-ff:nth-child(4)",{"x": 20.0, "y": 0, "opacity": 0.2},{"x": 40.0, "y": -72, "opacity": 1, "duration": 1.6, "ease": "sine.inOut", "repeat": 3, "yoyo": true},1.110);
-tl.fromTo(".s28-ff:nth-child(5)",{"x": -20.0, "y": 0, "opacity": 0.2},{"x": 0.0, "y": -30, "opacity": 1, "duration": 2.1, "ease": "sine.inOut", "repeat": 3, "yoyo": true},1.480);
+tl.fromTo(".s28-ff:nth-child(5)",{"x": -20.0, "y": 0, "opacity": 0.2},{"x": 0.0, "y": -30, "opacity": 1, "duration": 2.1, "ease": "sine.inOut", "repeat": 2, "yoyo": true},1.480);
 tl.fromTo(".s28-ff:nth-child(6)",{"x": 40.0, "y": 0, "opacity": 0.2},{"x": -40.0, "y": -44, "opacity": 1, "duration": 2.6, "ease": "sine.inOut", "repeat": 2, "yoyo": true},0.350);
 tl.fromTo("#s28-shut .s28-sh:nth-child(1)",{"opacity": 0},{"opacity": 1, "duration": 0.4},1.000);
 tl.fromTo("#s28-shut .s28-sh:nth-child(2)",{"opacity": 0},{"opacity": 1, "duration": 0.4},2.500);
 tl.fromTo("#s28-shut .s28-sh:nth-child(3)",{"opacity": 0},{"opacity": 1, "duration": 0.4},4.000);
 tl.fromTo("#s28-dog",{"rotation": 0, "svgOrigin": "760 1700"},{"rotation": -4, "duration": 1.8, "ease": "sine.inOut", "repeat": 3, "yoyo": true},0.000);
-tl.fromTo(".s28-canopy-l",{"rotation": -1.0, "svgOrigin": "-30 -30"},{"rotation": 1.0, "duration": 6.326, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s28-canopy-r",{"rotation": -1.0, "svgOrigin": "1110 -30"},{"rotation": 1.0, "duration": 6.326, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s28-fgrass-l",{"rotation": -2.2, "svgOrigin": "130 1930"},{"rotation": 2.2, "duration": 5.0608, "ease": "sine.inOut"},0.000);
-tl.fromTo(".s28-fgrass-r",{"rotation": -2.2, "svgOrigin": "950 1930"},{"rotation": 2.2, "duration": 5.6934, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s28-canopy-l",{"rotation": -1.0, "svgOrigin": "-30 -30"},{"rotation": 1.0, "duration": 5.97, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s28-canopy-r",{"rotation": -1.0, "svgOrigin": "1110 -30"},{"rotation": 1.0, "duration": 5.97, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s28-fgrass-l",{"rotation": -2.2, "svgOrigin": "130 1930"},{"rotation": 2.2, "duration": 4.776, "ease": "sine.inOut"},0.000);
+tl.fromTo(".s28-fgrass-r",{"rotation": -2.2, "svgOrigin": "950 1930"},{"rotation": 2.2, "duration": 5.373, "ease": "sine.inOut"},0.000);
 
     window.__timelines["s28"] = tl;
   </script>
