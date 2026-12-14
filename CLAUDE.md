@@ -1,8 +1,51 @@
-# Reglas del proyecto
+# Memoria del proyecto — nexum-web
 
-## Videos
+> Se carga sola al abrir una sesión en este repo. Actualízala al cerrar cada jornada (fecha de la última puesta al día: **2026-12-14**).
+> Responder siempre en **español**. Rama de trabajo: `claude/zen-wright-4r157n`. No crear PRs salvo que se pida. Cada commit lleva el pie `Co-Authored-By` + `Claude-Session` que indique el sistema.
 
-- **Cada vez que el usuario pida hacer, crear o generar un video** (leyenda, mito, cuento, historia, TikTok, Reel, Short, "otro video"…), lo PRIMERO es invocar la skill `leyenda-tiktok-hyperframes` con la herramienta Skill y seguir su flujo completo, antes de planear, escribir código o llamar a otras herramientas.
-- Un hook `UserPromptSubmit` (`.claude/hooks/video-skill.py`, registrado en `.claude/settings.json`) recuerda esta regla automáticamente; si el hook no aparece, aplicar la regla igual.
-- Estilo y voz aprobados: versión v6 de `videos/llorona` (2D plano vectorial 9:16, narrador ElevenLabs "Lázaro – Deep Suspense Narrator", subtítulos con palabra resaltada). No cambiarlos salvo que el usuario lo pida.
-- Responder siempre en español.
+## 1. Qué hay en este repositorio (dos frentes independientes)
+
+| Frente | Dónde | Estado |
+|---|---|---|
+| **Web de NEXUM** (`nexum-analytics-web`): Vite + React 18 + Tailwind + framer-motion, Vercel (`vercel.json`), Supabase (`supabase-setup.sql`), formulario de contacto con Resend (`api/contact.js`). Claves en `.env` (modelo en `.env.example`, nunca se versiona). | `src/`, `api/`, `public/`, `index.html` | Sin cambios en estas sesiones. Último trabajo previo: catálogo de servicios a las 6 divisiones de NexumGlobal. |
+| **Canal de TikTok «Susurros del Pueblo»**: leyendas y mitos colombianos en video vertical animado 2D. | `videos/`, `branding/`, `.claude/` | Activo. Ver secciones 2–5. |
+
+## 2. Regla principal: video = skill
+
+- **Cada vez que el usuario pida hacer, crear o generar un video** (leyenda, mito, cuento, historia, TikTok, Reel, Short, «otro video»…), lo PRIMERO es invocar la skill `leyenda-tiktok-hyperframes` (`.claude/skills/leyenda-tiktok-hyperframes/SKILL.md`) y seguir su flujo completo, antes de planear, escribir código o llamar a otras herramientas.
+- Se activa por tres capas: hook `UserPromptSubmit` (`.claude/hooks/video-skill.py`, registrado en `.claude/settings.json`, solo vale en este repo), `description` de la skill y esta regla. Si el hook no aparece, aplicar la regla igual. Apagarlo = quitar el bloque `hooks` de `settings.json`.
+- Estilo y voz **aprobados por el usuario (v6)**: 2D plano vectorial 9:16, 1080×1920, 30 fps, subtítulos con palabra resaltada, narrador ElevenLabs «Lázaro – Deep Suspense Narrator» (`3amlBWhQrrewyPfd6zPh`, modelo v4, una sola toma continua). **No cambiarlos salvo que lo pida.**
+
+## 3. Canal y marca
+
+- Nombre elegido: **Susurros del Pueblo**. @ sugerido: `@susurrosdelpueblo` (**sin verificar** que esté libre; desde el contenedor no se llega a TikTok).
+- Logo hecho: `branding/susurros-del-pueblo/` → `susurros-del-pueblo-perfil-1024.png` (foto de perfil, solo ícono), `susurros-del-pueblo-logo-texto-1080.png` (con nombre), `icono.svg`. Se regenera con `python3 make_logo.py && node render.cjs`. Misma paleta nocturna que los videos; tipografía Oswald (la de los subtítulos).
+- Aún no se publicó nada en TikTok. El usuario sube él mismo los videos.
+
+## 4. Videos hechos
+
+- **La Llorona** (`videos/llorona`, 98,5 s, 29 escenas). Versión aprobada **v6**, commit `46b5885`. Los MP4 v2–v6 y `master.wav` están en `.gitignore` (pesan 60+ MB) y **no viven en el repo**: se regeneran con el flujo de la skill. Lo único versionado es la v1 (`la-llorona-tiktok.mp4`); si el contenedor se reinicia, la v6 hay que volver a renderizarla (~13,5 min).
+- Pipeline (en `videos/llorona/tools/` y copia reutilizable en `.claude/skills/.../scripts/`): `guion.txt` → voz ElevenLabs (`el_import.py`) → `words.json` con tiempos reales → `build.py` (escenas SVG + GSAP + subtítulos; `art.py` es el kit de personajes, fauna, atrezo y cielos) → `audio.py` (banda sintetizada con ducking) → `check` + `snapshot` → render.
+- `scaffold.sh` crea un proyecto nuevo con los scripts; se validó que reproduce el mismo HTML byte a byte.
+
+## 5. Trampas y datos operativos (aprendidos a la mala)
+
+- **Render**: ≈13,5 min para 98 s. Lanzar con Bash `run_in_background: true`. Mientras renderiza NO tocar `index.html`, `compositions/` ni `assets/audio` (git add/commit sí se puede).
+- **CLI de HyperFrames**: `node /home/user/nexum-web/.agents/skills/hyperframes/scripts/plugin-cli.mjs <check|snapshot --at t1,t2 --output DIR|render -o archivo --skill hyperframes>`. `snapshot` **no** acepta `--skill`. Correr `check` tras cada cambio y **mirar los fotogramas** de lo editado antes de renderizar.
+- **Reglas de composición**: `class="clip"` + `data-start`/`data-duration`; `window.__timelines[id]`; usar `fromTo` (no `from`); nada de `repeat:-1` ni `Math.random()`; zona segura vertical para texto y personajes: y entre 288 y 1248. Rigs: `<g transform=translate><g id=…>` y rotar el grupo interno con `svgOrigin:"0 0"`.
+- **Voz / créditos**: plan gratis = 10 000 créditos/mes. Una toma de ~100 s cuesta ≈1 421; el conector genera 2 tomas por defecto (≈2 842), de modo que ya se gastó ≈2 842 en total (dato del 2026-12-14; **consultar `account_get_usage` antes del próximo video**). La transcripción con `eleven_scribe_v1` cuesta 0. Respaldo gratis y local: Piper. Los tiempos por palabra salen de ElevenLabs, no de Whisper-tiny (no daba marcas de tiempo).
+- **No se puede escuchar audio** desde aquí: solo se miden niveles (media −16,3 dB, pico −1,1 dB) y tiempos. Pedir al usuario que valide la voz de cada video nuevo oyéndola.
+- **Red del contenedor**: el host `elevenlabsusercontent.com` se permitió en el entorno personal «Yo» (el usuario lo aprobó); `at.adobe.com` sigue bloqueado.
+- **Node en este repo**: el `package.json` raíz es `"type": "module"`; los scripts sueltos de Node van como `.cjs`.
+- Conectores usados y auditados: ElevenLabs (verificado). Adobe/Figma/Canva etc. están anotados en `.claude/skills/leyenda-tiktok-hyperframes/references/conectores.md`.
+
+## 6. Privacidad
+
+- No poner el correo ni datos personales del usuario en llamadas a servicios externos, URLs ni archivos del repo. Ninguna clave en el repositorio: ElevenLabs va por conector; usar `request_credential` si hiciera falta otra.
+
+## 7. Pendiente / próximos pasos
+
+1. Usuario: comprobar que `@susurrosdelpueblo` está libre, subir la foto de perfil y publicar La Llorona v6.
+2. Preparar bio, descripción tipo y hashtags del canal (se ofreció, falta hacerlo).
+3. Siguiente leyenda (ideas sin elegir): Mohán, Patasola, Sombrerón, Madremonte, Hombre Caimán, El Dorado. Pedir «haz un video de …» activa la skill sola.
+4. Opcional: mejorar la voz con pausas y énfasis por escena si el usuario la siente plana; sumar un sello de marca (logo pequeño) en el cierre de los videos.
