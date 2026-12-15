@@ -158,3 +158,13 @@ videos/el-dorado/renders/snap*/
 videos/el-dorado/renders/final/
 videos/el-dorado/renders/final_chk/
 videos/el-dorado/renders/*.log
+videos/la-sayona/.hyperframes/
+videos/la-sayona/node_modules/
+videos/la-sayona/renders/*.mp4
+videos/la-sayona/renders/work-*/
+videos/la-sayona/renders/.*hf-transaction-*/
+videos/la-sayona/assets/audio/el/master.wav
+videos/la-sayona/renders/snap*/
+videos/la-sayona/renders/final/
+videos/la-sayona/renders/final_chk/
+videos/la-sayona/renders/*.log
