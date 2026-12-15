@@ -2449,3 +2449,197 @@ def portal_dias(p, cx, cy, r=310, id_="pd"):
     g += f'<path d="M{cx - r} {cy + r * .12:.0f} Q{cx - r * .4:.0f} {cy - r * .1:.0f} {cx} {cy + r * .08:.0f} T{cx + r} {cy + r * .1:.0f} L{cx + r} {cy + r} L{cx - r} {cy + r}Z" fill="#14301f"/>'
     g += f'<path d="M{cx - r} {cy + r * .3:.0f} Q{cx} {cy + r * .12:.0f} {cx + r} {cy + r * .3:.0f} L{cx + r} {cy + r} L{cx - r} {cy + r}Z" fill="#0a1d13"/></g>'
     return g
+
+
+# ======================================================================= LA MARQUESITA DE LA SIERPE (episodio 11)
+# Kit: la Marquesita (rubia, vestido crema), el diablo (silueta con cuernos), comején y termitero, bota que patea, hato visto desde arriba,
+# hacienda desde arriba, agua que crece, reloj de arena, cometa, pesadilla, mapa de Colombia, burbujas, fondo submarino, canoa vista desde arriba,
+# rebaño fantasma (ojos y cuernos en la oscuridad).
+MQ_HAIR, MQ_SKIN, MQ_DRESS, MQ_GOLD = "#e8c04e", "#f3d3b1", "#efe1bd", "#d9a92e"
+
+def marquesita(i, p, x, y, s=1.0, flip=1, tint=None, face="front", state="calm", glow=0, **kw):
+    """la Marquesita: mujer rubia de piel clara, vestido largo crema con vuelo dorado, collar y diadema de oro. Rig de person(): {i}-body/-head/-eyes/-aL/-aR/-lL/-lR. glow>0 = aureola dorada detrás"""
+    ext = ('<path d="M-122 -2 Q-62 20 0 12 Q62 20 122 -2 L102 -46 Q0 -24 -102 -46Z" fill="#f4e9cc"/>'
+           '<path d="M-122 -2 Q-62 20 0 12 Q62 20 122 -2" stroke="#d9a92e" stroke-width="8" fill="none"/>'
+           '<path d="M-110 -26 Q0 -2 110 -26" stroke="#d9a92e" stroke-width="4" fill="none" stroke-dasharray="3 10" stroke-linecap="round"/>')
+    if face != "back":
+        ext += ('<path d="M-27 -228 Q0 -200 27 -228" stroke="#d9a92e" stroke-width="5" fill="none"/><circle cx="0" cy="-206" r="7" fill="#c8323a"/><circle cx="-1.8" cy="-208" r="2" fill="#fff" opacity=".6"/>'
+                '<path d="M-39 -322 Q0 -350 39 -322" stroke="#d9a92e" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="0" cy="-337" r="5" fill="#c8323a"/><circle cx="-24" cy="-331" r="3.4" fill="#fff6c0"/><circle cx="24" cy="-331" r="3.4" fill="#fff6c0"/>')
+    a = ""
+    if glow: a = f'<ellipse cx="{x}" cy="{y - 280 * s:.0f}" rx="{330 * s * glow:.0f}" ry="{440 * s * glow:.0f}" fill="url(#{p}-gold)" opacity=".38"/>'
+    return a + person(i, p, x, y, s, "woman", face, state, False, skin=MQ_SKIN, hair=MQ_HAIR, shirt="#f6eedb", skirt=MQ_DRESS, hairstyle="long", flip=flip, tint=tint, ext=ext, **kw)
+
+def diablo(i, p, x, y, s=1.0, flip=1, tint=None, eyes=True, smoke=True, col="#06020a", rim="#5a1424"):
+    """silueta del diablo (≈ 640 px a s=1): capa larga, cuernos, barbilla, brazos con garras, ojos rojos que brillan. ids: {i}-pos > {i} > {i}-cape {i}-eyes"""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s * flip},{s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
+    g += f'<radialGradient id="{i}-eg"><stop offset="0" stop-color="#ff5a3a" stop-opacity="1"/><stop offset=".45" stop-color="#ff2a1a" stop-opacity=".4"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient>'
+    g += f'<g id="{i}-cape"><path d="M-62 -470 Q-196 -250 -178 0 Q-60 18 0 8 Q60 18 178 0 Q196 -250 62 -470Z" fill="{col}"/><path d="M62 -470 Q196 -250 178 0 Q150 6 120 6 Q150 -250 62 -470Z" fill="{rim}" opacity=".55"/>'
+    g += f'<path d="M-30 -380 Q-60 -200 -70 -10 M30 -380 Q60 -200 70 -10" stroke="{rim}" stroke-width="4" fill="none" opacity=".5"/></g>'
+    g += f'<path d="M-52 -466 L-164 -300 L-190 -170 L-150 -178 L-132 -280 L-40 -400Z" fill="{col}"/><path d="M52 -466 L164 -300 L190 -170 L150 -178 L132 -280 L40 -400Z" fill="{col}"/>'
+    for sx in (-1, 1):
+        g += f'<path d="M{sx*190} -170 l{sx*6} 46 M{sx*180} -168 l{sx*18} 40 M{sx*168} -172 l{sx*26} 30" stroke="{col}" stroke-width="7" stroke-linecap="round"/>'
+    g += f'<path d="M-44 -520 Q-52 -600 0 -606 Q52 -600 44 -520 Q40 -462 0 -440 Q-40 -462 -44 -520Z" fill="{col}"/><path d="M-6 -440 L0 -402 L8 -440Z" fill="{col}"/>'
+    for sx in (-1, 1):
+        g += f'<path d="M{sx*34} -586 Q{sx*74} -650 {sx*40} -724 Q{sx*104} -676 {sx*66} -596Z" fill="{col}"/><path d="M{sx*40} -604 Q{sx*86} -656 {sx*46} -716" stroke="{rim}" stroke-width="3.5" fill="none" opacity=".7"/>'
+        g += f'<path d="M{sx*40} -544 L{sx*84} -560 L{sx*50} -530Z" fill="{col}"/>'
+    if eyes:
+        g += f'<g id="{i}-eyes"><circle cx="-20" cy="-536" r="34" fill="url(#{i}-eg)"/><circle cx="20" cy="-536" r="34" fill="url(#{i}-eg)"/>'
+        g += '<path d="M-34 -544 Q-20 -530 -8 -538 Q-20 -552 -34 -544Z" fill="#ff7a5a"/><path d="M34 -544 Q20 -530 8 -538 Q20 -552 34 -544Z" fill="#ff7a5a"/>'
+        g += '<path d="M-22 -498 Q0 -484 22 -498" stroke="#ff7a5a" stroke-width="3" fill="none" opacity=".7"/></g>'
+    if smoke: g += f'<g filter="url(#{p}-blur)" opacity=".5"><ellipse cx="-90" cy="-20" rx="120" ry="38" fill="{rim}"/><ellipse cx="90" cy="-8" rx="130" ry="34" fill="{rim}"/></g>'
+    return g + '</g></g>'
+
+def termitero(i, p, x, y, s=1.0, col="#8a5a34", hl="#b4814e", dk="#5a381f"):
+    """termitero (nido de comején): torre de barro con grietas. ids {i}-pos > {i}"""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s})"><g id="{i}"><ellipse cx="0" cy="4" rx="170" ry="16" fill="#000" opacity=".3"/>'
+    g += f'<path d="M-150 0 Q-134 -90 -92 -150 Q-84 -230 -40 -270 Q-14 -330 12 -318 Q44 -300 56 -250 Q100 -190 110 -130 Q150 -70 156 0Z" fill="{col}"/>'
+    g += f'<path d="M12 -318 Q44 -300 56 -250 Q100 -190 110 -130 Q150 -70 156 0 L84 0 Q92 -90 56 -170 Q40 -240 12 -318Z" fill="{dk}" opacity=".55"/>'
+    g += f'<path d="M-92 -150 Q-60 -170 -40 -200 M-120 -60 Q-80 -90 -50 -110 M-30 -250 Q-20 -226 -8 -214 M40 -170 Q70 -150 96 -150" stroke="{hl}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>'
+    g += f'<path d="M-8 -12 Q-4 -60 8 -90 M60 -40 Q70 -90 56 -126 M-70 -20 Q-66 -50 -52 -64" stroke="{dk}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>'
+    return g + '</g></g>'
+
+def comejenes(p, x, y, n=24, seed=3, cls="cj", spread=140, sc=1.0, col="#3a2418", wing="#f2e6c8"):
+    """enjambre de comején alado: cada insecto va en su <g translate> y su <g class='{p}-{cls}'> interno se anima (x, y, opacity, scale)"""
+    r = R(seed); g = ""
+    for k in range(n):
+        ox, oy, rot = r.randint(-spread, spread), r.randint(-int(spread * .7), int(spread * .7)), r.randint(0, 359); z = sc * r.uniform(.8, 1.3)
+        g += (f'<g transform="translate({x + ox},{y + oy}) rotate({rot}) scale({z:.2f})"><g class="{p}-{cls}">'
+              f'<ellipse cx="-4" cy="-6" rx="17" ry="5.5" fill="{wing}" opacity=".7" transform="rotate(-18 -4 -6)"/><ellipse cx="-4" cy="6" rx="17" ry="5.5" fill="{wing}" opacity=".7" transform="rotate(18 -4 6)"/>'
+              f'<ellipse cx="0" cy="0" rx="11" ry="4.4" fill="{col}"/><circle cx="12" cy="0" r="4.4" fill="{col}"/><path d="M15 -2 l7 -4 M15 2 l7 4" stroke="{col}" stroke-width="1.6"/></g></g>')
+    return g
+
+def bota(i, x, y, s=1.0):
+    """pierna con bota y vuelo del vestido, colgando desde la cadera (pivote en (0,0)): girar #{i} con svgOrigin '0 0' (rotación negativa = patada hacia +x)"""
+    g = f'<g transform="translate({x},{y}) scale({s})"><g id="{i}">'
+    g += '<path d="M-70 0 C-150 80 -210 220 -236 330 C-110 374 30 360 140 296 C132 190 108 80 66 0Z" fill="#efe1bd"/><path d="M-236 330 C-110 374 30 360 140 296" stroke="#d9a92e" stroke-width="9" fill="none"/>'
+    g += '<path d="M-52 30 C-100 130 -128 240 -150 352 M0 40 C-20 150 -22 250 -10 364 M52 36 C70 130 90 220 112 316" stroke="#c9b88e" stroke-width="4" fill="none" opacity=".7"/><path d="M66 0 C108 80 132 190 140 296 C110 220 90 120 40 0Z" fill="#000" opacity=".1"/>'
+    g += '<rect x="-30" y="300" width="64" height="140" rx="26" fill="#f4ede0"/><path d="M-30 440 L34 440 L40 500 Q34 524 -8 528 L-90 528 Q-122 524 -112 498 Q-70 490 -42 470Z" fill="#6a3a22"/>'
+    g += '<path d="M-30 440 L34 440 L34 452 L-30 452Z" fill="#d9a92e"/><circle cx="2" cy="446" r="7" fill="#fff6c0"/><path d="M-112 498 Q-70 490 -42 470" stroke="#3a1c10" stroke-width="5" fill="none"/><rect x="-30" y="520" width="48" height="12" rx="4" fill="#2a140a"/>'
+    return g + '</g></g>'
+
+def hato_cenit(p, cx, cy, r, n=14, seed=2, cls="hz", cols=("#7a4a2e", "#efe6d2", "#2a2018", "#a8703c", "#c9b08a"), sc=1.0):
+    """hato visto desde arriba formando un anillo de radio r; girar con #.{p}-{cls} (rotation, svgOrigin '0 0'). Cada animal mira en el sentido del giro (antihorario en pantalla = +)"""
+    rr = R(seed); g = f'<g transform="translate({cx},{cy})"><g class="{p}-{cls}">'
+    for k in range(n):
+        a = k * 360 / n + rr.uniform(-6, 6); c = cols[k % len(cols)]; rad = r + rr.uniform(-18, 18)
+        x, y = rad * math.cos(math.radians(a)), rad * math.sin(math.radians(a))
+        g += (f'<g transform="translate({x:.0f},{y:.0f}) rotate({a + 90:.0f}) scale({sc})"><ellipse cx="0" cy="3" rx="52" ry="26" fill="#000" opacity=".25"/><path d="M-50 0 Q-72 -8 -88 8" stroke="{c}" stroke-width="6" fill="none" stroke-linecap="round"/>'
+              f'<ellipse cx="0" cy="0" rx="50" ry="24" fill="{c}"/><ellipse cx="-14" cy="-4" rx="22" ry="9" fill="#000" opacity=".12"/><ellipse cx="52" cy="0" rx="21" ry="15" fill="{c}"/>'
+              f'<path d="M58 -12 Q70 -28 82 -22 M58 12 Q70 28 82 22" stroke="#efe6d2" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="-18" rx="8" ry="4" fill="{c}"/><ellipse cx="42" cy="18" rx="8" ry="4" fill="{c}"/></g>')
+    return g + '</g></g>'
+
+def hacienda_cenit(p, cx, cy, s=1.0, roof="#a8452f", roof2="#7a2e20", wall="#e8dcc0"):
+    """hacienda vista desde arriba: tejado a cuatro aguas con patio central, sombra y tejas"""
+    g = f'<g transform="translate({cx},{cy}) scale({s})"><ellipse cx="14" cy="22" rx="250" ry="190" fill="#000" opacity=".3"/>'
+    g += f'<rect x="-230" y="-160" width="460" height="320" rx="10" fill="{wall}"/><rect x="-210" y="-140" width="420" height="280" rx="6" fill="{roof}"/>'
+    g += f'<path d="M-210 -140 L-110 -40 L110 -40 L210 -140Z" fill="#fff" opacity=".1"/><path d="M-210 140 L-110 40 L110 40 L210 140Z" fill="#000" opacity=".18"/>'
+    g += f'<rect x="-100" y="-44" width="200" height="88" fill="#6a8f4a"/><rect x="-100" y="-44" width="200" height="88" fill="#000" opacity=".16"/><circle cx="0" cy="0" r="22" fill="#6aa8b8"/><circle cx="0" cy="0" r="12" fill="#bfe6f0"/>'
+    for k in range(-4, 5):
+        g += f'<path d="M{k * 24} -140 L{k * 24} -48 M{k * 24} 48 L{k * 24} 140" stroke="{roof2}" stroke-width="3" opacity=".65"/>'
+    return g + f'<path d="M-210 -140 L-110 -40 M210 -140 L110 -40 M-210 140 L-110 40 M210 140 L110 40" stroke="{roof2}" stroke-width="5"/></g>'
+
+def agua_crece(p, cx, cy, r, cls="aw", col="#1d6f78", dk="#082a34"):
+    """agua vista desde arriba que crece desde el centro: #.{p}-{cls} (escala, svgOrigin '0 0') y anillos .{p}-{cls}r"""
+    return (f'<radialGradient id="{p}-{cls}g"><stop offset="0" stop-color="{col}"/><stop offset=".75" stop-color="{dk}"/><stop offset="1" stop-color="{dk}"/></radialGradient>'
+            f'<g transform="translate({cx},{cy})"><ellipse class="{p}-{cls}" cx="0" cy="0" rx="{r}" ry="{r}" fill="url(#{p}-{cls}g)" opacity="0"/>'
+            + "".join(f'<circle class="{p}-{cls}r" cx="0" cy="0" r="{r * (.5 + .22 * k):.0f}" fill="none" stroke="#bfe6f0" stroke-opacity=".5" stroke-width="4" vector-effect="non-scaling-stroke" opacity="0"/>' for k in range(3)) + '</g>')
+
+def reloj_arena(i, p, x, y, s=1.0, sand="#f2c84a", glass="#cfeaf2", wood="#6a4426", level=.9, glow=True):
+    """reloj de arena (≈ 360 px a s=1, base en y). ids: {i}-top (arena de arriba: scaleY, svgOrigin '0 -176') {i}-bot (montículo: scaleY, svgOrigin '0 -26') {i}-fall (hilo de arena) {i}-gl (resplandor)"""
+    bulb = "M-100 -306 L100 -306 Q100 -230 14 -176 L14 -150 Q100 -96 100 -26 L-100 -26 Q-100 -96 -14 -150 L-14 -176 Q-100 -230 -100 -306Z"
+    g = f'<g transform="translate({x},{y}) scale({s})">'
+    if glow: g += f'<radialGradient id="{i}-gg"><stop offset="0" stop-color="{sand}" stop-opacity=".85"/><stop offset=".5" stop-color="{sand}" stop-opacity=".25"/><stop offset="1" stop-color="{sand}" stop-opacity="0"/></radialGradient><circle id="{i}-gl" cx="0" cy="-166" r="330" fill="url(#{i}-gg)"/>'
+    g += f'<clipPath id="{i}-cp"><path d="{bulb}"/></clipPath><path d="{bulb}" fill="{glass}" fill-opacity=".16"/>'
+    g += f'<g clip-path="url(#{i}-cp)"><g id="{i}-top"><path d="M-100 {-306 + (1 - level) * 130:.0f} L100 {-306 + (1 - level) * 130:.0f} L100 -176 L-100 -176Z" fill="{sand}"/></g>'
+    g += f'<g id="{i}-bot"><path d="M-100 -26 L-100 -30 Q-30 -34 0 -78 Q30 -34 100 -30 L100 -26Z" fill="{sand}"/></g><rect id="{i}-fall" x="-2.5" y="-176" width="5" height="150" fill="{sand}"/></g>'
+    g += f'<path d="{bulb}" fill="none" stroke="{glass}" stroke-width="5" stroke-opacity=".8"/><path d="M-80 -290 Q-86 -230 -40 -200" stroke="#fff" stroke-width="5" fill="none" stroke-opacity=".5" stroke-linecap="round"/>'
+    g += f'<rect x="-128" y="-330" width="256" height="28" rx="10" fill="{wood}"/><rect x="-128" y="-30" width="256" height="28" rx="10" fill="{wood}"/><rect x="-128" y="-330" width="256" height="9" rx="4" fill="#fff" opacity=".14"/>'
+    g += f'<rect x="-116" y="-302" width="12" height="276" rx="5" fill="{wood}"/><rect x="104" y="-302" width="12" height="276" rx="5" fill="{wood}"/>'
+    return g + '</g>'
+
+def cometa(p, x, y, s=1.0, rot=-28, cls="co", col="#ff7a4a"):
+    """cometa con cola larga hacia -x (rotación rot); mover/escalar #{p}-{cls}"""
+    return (f'<linearGradient id="{p}-{cls}g" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff2dc" stop-opacity=".95"/><stop offset=".35" stop-color="{col}" stop-opacity=".6"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></linearGradient>'
+            f'<g id="{p}-{cls}" transform="translate({x},{y}) rotate({rot}) scale({s})"><path d="M0 -20 L-760 -64 L-760 64 L0 20Z" fill="url(#{p}-{cls}g)"/><path d="M0 -8 L-520 -20 L-520 20 L0 8Z" fill="#fff2dc" opacity=".35"/>'
+            f'<circle cx="0" cy="0" r="62" fill="url(#{p}-aura)" opacity=".9"/><circle cx="0" cy="0" r="22" fill="#fff6e8"/></g>')
+
+def pesadilla(p, x, y, s=1.0, cls="pd", col="#2a0a26", rim="#7a1a3a"):
+    """nube de pesadilla: masa oscura con ojos rojos y boca dentada; el <g class='{p}-{cls}'> se anima"""
+    g = f'<g transform="translate({x},{y}) scale({s})"><g class="{p}-{cls}">'
+    for dx, dy, rx, ry in ((-70, 10, 84, 54), (50, -6, 96, 62), (-6, -40, 78, 50), (96, 26, 62, 42), (-110, -20, 58, 40)):
+        g += f'<ellipse cx="{dx}" cy="{dy}" rx="{rx}" ry="{ry}" fill="{col}"/>'
+    g += f'<path d="M-150 -24 Q-60 -110 40 -86 Q130 -70 150 10" stroke="{rim}" stroke-width="5" fill="none" opacity=".6"/>'
+    g += '<circle cx="-30" cy="-12" r="12" fill="#ff3a2a"/><circle cx="34" cy="-12" r="12" fill="#ff3a2a"/><circle cx="-30" cy="-12" r="26" fill="#ff3a2a" opacity=".25"/><circle cx="34" cy="-12" r="26" fill="#ff3a2a" opacity=".25"/>'
+    g += '<path d="M-40 24 L-30 36 L-20 22 L-10 36 L0 22 L10 36 L20 22 L30 36 L40 24" stroke="#f0e6d2" stroke-width="5" fill="none" stroke-linejoin="round"/>'
+    g += '<path d="M-60 60 Q-70 90 -50 110 M20 64 Q16 100 36 118" stroke="' + col + '" stroke-width="12" fill="none" stroke-linecap="round"/>'
+    return g + '</g></g>'
+
+MAP_COL = [(-71.67, 12.46), (-72.4, 12.0), (-72.9, 11.55), (-73.6, 11.3), (-74.2, 11.25), (-74.85, 11.0), (-75.5, 10.4), (-75.65, 9.5), (-76.4, 8.8), (-76.85, 8.2), (-77.35, 8.65), (-77.6, 7.2),
+           (-77.4, 6.2), (-77.5, 5.2), (-77.2, 4.0), (-78.2, 2.6), (-78.8, 1.8), (-78.8, 1.2), (-77.7, 0.8), (-76.5, 0.35), (-75.3, -0.1), (-73.5, -1.7), (-72.2, -2.4), (-70.0, -4.2),
+           (-69.5, -1.0), (-70.0, 1.0), (-67.1, 1.8), (-67.5, 2.8), (-67.7, 4.0), (-67.4, 6.2), (-69.0, 6.2), (-70.1, 6.9), (-72.0, 7.0), (-72.5, 8.0), (-72.2, 9.0), (-72.2, 10.4), (-72.0, 11.2), (-71.3, 11.9)]
+
+def mapa_col(p, cx, cy, k=40, pin=(-75.2, 9.0), cls="mp", land="#17404a", rim="#6fcfc0"):
+    """silueta estilizada de Colombia centrada en (cx,cy) = (lon -73, lat 4), k px por grado; con alfiler en pin (clase .{p}-pin) y anillos .{p}-pr"""
+    pts = " ".join(f"{cx + (lo + 73) * k:.0f},{cy - (la - 4) * k:.0f}" for lo, la in MAP_COL)
+    px, py = cx + (pin[0] + 73) * k, cy - (pin[1] - 4) * k
+    g = f'<g class="{p}-{cls}"><polygon points="{pts}" fill="{land}" stroke="{rim}" stroke-width="6" stroke-linejoin="round"/><polygon points="{pts}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="16" stroke-linejoin="round"/>'
+    for gx in range(-4, 5): g += f'<path d="M{cx + gx * 70} {cy - 380} L{cx + gx * 70} {cy + 380}" stroke="{rim}" stroke-opacity=".08" stroke-width="2"/>'
+    for gy in range(-5, 6): g += f'<path d="M{cx - 330} {cy + gy * 70} L{cx + 330} {cy + gy * 70}" stroke="{rim}" stroke-opacity=".08" stroke-width="2"/>'
+    g += f'<ellipse cx="{px:.0f}" cy="{py + 8:.0f}" rx="28" ry="16" fill="#2a8f8a" opacity=".9"/></g>'
+    g += "".join(f'<circle class="{p}-pr" cx="{px:.0f}" cy="{py:.0f}" r="26" fill="none" stroke="#ffcf6e" stroke-width="4" vector-effect="non-scaling-stroke" opacity="0"/>' for _ in range(3))
+    g += f'<g class="{p}-pin"><circle cx="{px:.0f}" cy="{py:.0f}" r="22" fill="#ffcf6e" opacity=".35"/><circle cx="{px:.0f}" cy="{py:.0f}" r="11" fill="#ffcf6e" stroke="#fff" stroke-width="3"/></g>'
+    return g, (px, py)
+
+def burbujas(p, n, x0, x1, y0, y1, seed=4, cls="bb", col="#cfeaf2"):
+    """burbujas de agua: cada una en su <g translate>; se anima el círculo interior .{p}-{cls}"""
+    r = R(seed); g = ""
+    for k in range(n):
+        z = r.uniform(.5, 1.3)
+        g += (f'<g transform="translate({r.randint(x0, x1)},{r.randint(y0, y1)}) scale({z:.2f})"><g class="{p}-{cls}"><circle cx="0" cy="0" r="14" fill="{col}" fill-opacity=".12" stroke="{col}" stroke-opacity=".7" stroke-width="3"/>'
+              f'<circle cx="-5" cy="-5" r="4" fill="#fff" opacity=".7"/></g></g>')
+    return g
+
+def agua_fondo(p, amber=False, seed=3, floor=1560):
+    """fondo submarino: degradado desde la superficie, haces de luz (.{p}-sh), partículas (.{p}-pt) y lecho de fango con algas (.{p}-al)"""
+    c = ("#6a4a2a", "#2a1a10", "#0a0504") if amber else ("#1d6a72", "#08323c", "#010a10")
+    r = R(seed)
+    g = (f'<defs><linearGradient id="{p}-uw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c[0]}"/><stop offset=".45" stop-color="{c[1]}"/><stop offset="1" stop-color="{c[2]}"/></linearGradient></defs>'
+         f'<rect width="1080" height="1920" fill="url(#{p}-uw)"/>')
+    for k in range(6):
+        x0 = r.randint(-100, 900); w = r.randint(60, 150)
+        g += f'<path class="{p}-sh" d="M{x0} -40 L{x0 + w} -40 L{x0 + w + r.randint(60, 220) - 80} {floor} L{x0 - 120} {floor}Z" fill="{"#ffe0a0" if amber else "#bfe6f0"}" opacity="{r.uniform(.05, .1):.2f}"/>'
+    for k in range(34): g += f'<circle class="{p}-pt" cx="{r.randint(0, 1080)}" cy="{r.randint(200, floor)}" r="{r.choice([1.6, 2.2, 3])}" fill="#e8f6ff" opacity="{r.uniform(.2, .6):.2f}"/>'
+    g += f'<path d="M-40 {floor} Q200 {floor - 40} 460 {floor - 8} T900 {floor - 30} T1120 {floor - 6} L1120 1960 L-40 1960Z" fill="{"#1a100a" if amber else "#06181c"}"/>'
+    g += f'<path d="M-40 {floor} Q200 {floor - 40} 460 {floor - 8} T900 {floor - 30} T1120 {floor - 6}" stroke="{"#5a3a22" if amber else "#2a6a70"}" stroke-width="5" fill="none"/>'
+    for k in range(12):
+        x = r.randint(0, 1080); h = r.randint(120, 300)
+        g += f'<path class="{p}-al" d="M{x} {floor + 20} Q{x - 40} {floor - h * .5:.0f} {x + 10} {floor - h}" stroke="{"#3a2a14" if amber else "#0f4a40"}" stroke-width="{r.randint(9, 16)}" fill="none" stroke-linecap="round"/>'
+    return g
+
+def canoa_cenit(i, p, x, y, s=1.0, flip=1, lamp=True, tint=None):
+    """canoa con pescador vista desde arriba (≈ 560×170 a s=1). ids {i}-pos (traslada/escala) > {i} (gira con svgOrigin '0 0')"""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s * flip},{s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
+    g += '<ellipse cx="0" cy="8" rx="300" ry="96" fill="#000" opacity=".3"/><path d="M-280 0 Q-220 -88 0 -90 Q220 -88 290 0 Q220 88 0 90 Q-220 88 -280 0Z" fill="#5a3a1e"/>'
+    g += '<path d="M-262 0 Q-206 -70 0 -72 Q206 -70 270 0 Q206 70 0 72 Q-206 70 -262 0Z" fill="#2c1a0c"/><path d="M-280 0 Q-220 -88 0 -90 Q220 -88 290 0" stroke="#8f6038" stroke-width="6" fill="none"/>'
+    g += '<rect x="-30" y="-84" width="22" height="168" rx="6" fill="#6a4426"/><rect x="120" y="-80" width="18" height="160" rx="6" fill="#6a4426"/>'
+    g += '<ellipse cx="-70" cy="0" rx="34" ry="62" fill="#efe6d2"/><ellipse cx="-70" cy="-48" rx="14" ry="22" fill="#e4d6bc"/><ellipse cx="-70" cy="50" rx="14" ry="22" fill="#e4d6bc"/>'
+    g += '<circle cx="-72" cy="0" r="30" fill="#cdb07a"/><circle cx="-72" cy="0" r="58" fill="none" stroke="#a8884e" stroke-width="5"/><circle cx="-72" cy="0" r="12" fill="#a8884e"/>'
+    g += '<path d="M-34 40 L120 120 L130 112 L-24 30Z" fill="#8f6038"/><ellipse cx="136" cy="116" rx="26" ry="10" fill="#8f6038" transform="rotate(32 136 116)"/>'
+    if lamp: g += f'<circle cx="200" cy="0" r="120" fill="url(#{p}-lamp)" opacity=".9"/><circle cx="200" cy="0" r="14" fill="#ffd77a"/>'
+    return g + '</g></g>'
+
+def rebano_fantasma(p, cx, cy, rx, ry, n=11, seed=3, cls="gh", eye="#f2eac0", part=None):
+    """rebaño invisible: cabezas de res (cuernos pálidos y ojos que brillan) en un óvalo de radio rx,ry alrededor de (cx,cy); más grandes las de delante. part="far"/"near" dibuja solo las de atrás/delante (para meter la canoa en medio). Cada una .{p}-{cls}; sus ojos .{p}-{cls}e"""
+    r = R(seed); g = ""
+    order = sorted(range(n), key=lambda k: math.sin(math.radians(k * 360 / n + 20)))
+    for k in order:
+        a = math.radians(k * 360 / n + 20 + r.uniform(-8, 8)); depth = (math.sin(a) + 1) / 2        # 0 = lejos, 1 = cerca
+        z = .55 + depth * .75; x = cx + rx * math.cos(a); y = cy + ry * math.sin(a)
+        if (part == "far" and depth >= .5) or (part == "near" and depth < .5): continue
+        g += (f'<g transform="translate({x:.0f},{y:.0f}) scale({z:.2f})"><g class="{p}-{cls}" opacity="0">'
+              f'<ellipse cx="0" cy="40" rx="80" ry="16" fill="#000" opacity=".3"/><path d="M-62 -34 Q-110 -60 -104 -112 Q-84 -80 -46 -64Z" fill="#cfc6a6" opacity=".85"/><path d="M62 -34 Q110 -60 104 -112 Q84 -80 46 -64Z" fill="#cfc6a6" opacity=".85"/>'
+              f'<path d="M-58 -48 Q-70 -8 -52 36 Q0 62 52 36 Q70 -8 58 -48 Q0 -76 -58 -48Z" fill="#0b1114"/><path d="M-58 -48 Q0 -76 58 -48" stroke="#4a6a66" stroke-width="4" fill="none" opacity=".7"/>'
+              f'<ellipse cx="0" cy="26" rx="34" ry="22" fill="#10181a"/><ellipse cx="-12" cy="30" rx="5" ry="7" fill="#050808"/><ellipse cx="12" cy="30" rx="5" ry="7" fill="#050808"/>'
+              f'<g class="{p}-{cls}e"><circle cx="-30" cy="-10" r="30" fill="{eye}" opacity=".22"/><circle cx="30" cy="-10" r="30" fill="{eye}" opacity=".22"/><ellipse cx="-30" cy="-10" rx="11" ry="8" fill="{eye}"/><ellipse cx="30" cy="-10" rx="11" ry="8" fill="{eye}"/>'
+              f'<circle cx="-30" cy="-10" r="3.6" fill="#10181a"/><circle cx="30" cy="-10" r="3.6" fill="#10181a"/></g></g></g>')
+    return g
