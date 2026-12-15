@@ -148,3 +148,13 @@ videos/marquesita/renders/snap*/
 videos/marquesita/renders/final/
 videos/marquesita/renders/final_chk/
 videos/marquesita/renders/*.log
+videos/el-dorado/.hyperframes/
+videos/el-dorado/node_modules/
+videos/el-dorado/renders/*.mp4
+videos/el-dorado/renders/work-*/
+videos/el-dorado/renders/.*hf-transaction-*/
+videos/el-dorado/assets/audio/el/master.wav
+videos/el-dorado/renders/snap*/
+videos/el-dorado/renders/final/
+videos/el-dorado/renders/final_chk/
+videos/el-dorado/renders/*.log
