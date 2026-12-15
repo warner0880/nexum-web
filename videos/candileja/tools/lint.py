@@ -6,6 +6,9 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
   W3  título de varias líneas con line-height < 1.12 -> `check` puede dar content_overlap (error) si lleva tildes en mayúscula.
   W1  escena casi estática (menos de 4 tweens aparte de cámara/entrada).
   W2  texto fijo (no subtítulo) fuera de la zona segura vertical y 288-1248.
+  W5  (ep. 7) cabeza/rostro de un personaje dentro de la franja de subtítulos (centro de la cabeza en y≈830-1060; los subtítulos `.cg` tapan
+      y≈830-1030). Se calcula con el `translate/scale` de `{i}-pos` (cabeza ≈ y − 270·escala) y, si la figura va en un envoltorio MV(),
+      con los valores y/scale de los tweens `#{i}-mv`/`#{i}-sc`. Solo avisa de figuras con `{i}-head` en la escena.
   W4  (ep. 6) títulos de escenas contiguas que se pisan en el fundido cruzado de 0,45 s: la escena saliente no apaga su título
       (opacity 0) ≥ 0,45 s antes de su final y la entrante muestra el suyo en los primeros 0,5 s. Necesita las duraciones (`run(folder, DUR)`).
 Devuelve la lista de problemas; build.py imprime y, si hay errores E*, termina con código 2 (salvo --force)."""
@@ -89,6 +92,25 @@ def run(folder="compositions", durs=None):
             lh = re.findall(r'#%s\s*\{[^}]*line-height:\s*([0-9.]+)' % re.escape(cid), html)
             if lh and float(lh[-1]) < 1.12:
                 issues.append(("W", sid, "W3", "#%s tiene 2+ líneas con line-height %s: sube a 1.18" % (cid, lh[-1])))
+        # W5: cabezas dentro de la franja de subtítulos
+        BAND = (830, 1060)
+        for m in re.finditer(r'<g id="([\w-]+)-pos" transform="translate\(\s*(-?[0-9.]+)[ ,]+(-?[0-9.]+)\)\s*scale\(\s*(-?[0-9.]+)', html):
+            pid, ty, sc = m.group(1), float(m.group(3)), abs(float(m.group(4)))
+            if ('id="%s-head"' % pid) not in html: continue
+            pairs = [(ty, 1.0)]                                   # (y, escala) que se dan a la vez
+            if ('id="%s-mv"' % pid) in html:
+                mv = [(pos, (a or "") + " " + (b or "")) for k, sel, a, b, pos in TWEEN.findall(html) if sel.strip('"') == "#%s-mv" % pid]
+                sc_t = {pos: (a or "") + " " + (b or "") for k, sel, a, b, pos in TWEEN.findall(html) if sel.strip('"') == "#%s-sc" % pid}
+                pairs = []
+                for pos, txt in mv:
+                    yv = [float(v) for v in re.findall(r'"y":\s*(-?[0-9.]+)', txt)]
+                    sv = [float(v) for v in re.findall(r'"scale":\s*(-?[0-9.]+)', sc_t.get(pos, ""))] or [1.0] * len(yv)
+                    if len(sv) < len(yv): sv = (sv * 2)[:len(yv)]
+                    pairs += list(zip(yv, sv))
+            hit = [(y, k) for y, k in pairs if BAND[0] <= y - 270 * sc * k <= BAND[1]]
+            if hit and (ty != 0 or ('id="%s-mv"' % pid) in html):
+                y, k = hit[0]
+                issues.append(("W", sid, "W5", "la cabeza de %s queda en y≈%d (franja de subtítulos 830-1060): bájala o súbela" % (pid, y - 270 * sc * k)))
         # zona segura de texto fijo
         for m in re.finditer(r'(#[\w-]+)\s*\{[^}]*position:\s*absolute[^}]*top:\s*(-?\d+)px[^}]*font-size:\s*(\d+)px', html):
             sel, top, fs = m.group(1), int(m.group(2)), int(m.group(3))

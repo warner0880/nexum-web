@@ -85,3 +85,12 @@ videos/silbon/assets/audio/el/takeB_tight.wav
 videos/silbon/renders/snap*/
 videos/silbon/renders/final/
 videos/silbon/renders/*.log
+videos/candileja/.hyperframes/
+videos/candileja/node_modules/
+videos/candileja/renders/*.mp4
+videos/candileja/renders/work-*/
+videos/candileja/renders/.*hf-transaction-*/
+videos/candileja/assets/audio/el/master.wav
+videos/candileja/renders/snap*/
+videos/candileja/renders/final/
+videos/candileja/renders/*.log
