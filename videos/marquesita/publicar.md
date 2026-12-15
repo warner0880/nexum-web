@@ -29,3 +29,4 @@ Sígueme para la próxima leyenda.
 - Es una leyenda popular de La Mojana (Sucre), recogida también por la literatura colombiana: la descripción no la presenta como un hecho ni cita fechas ni personas reales; el pescador y su historia son del relato de la minihistoria.
 - Frases útiles para el sonido/portada si TikTok pide texto: «UNA CIÉNAGA NACIÓ DE UN PACTO» (gancho) · «¿QUÉ DARÍAS POR NO MORIR?» (cierre).
 - Orden sugerido de publicación (serie): La Llorona → El Mohán → La Patasola → El Sombrerón → La Madremonte → El Silbón → La Candileja → El Cura sin Cabeza → El Hombre Caimán → El Duende → **La Marquesita de La Sierpe**.
+- Al publicar, en «Más opciones» activa **«Permitir cargas de alta calidad»** (el usuario confirmó que la opción existe en su app, 2026-12-15). Este video es 1080×1920; desde el ep. 12 los videos son 4K y conviene tenerla siempre activada.
