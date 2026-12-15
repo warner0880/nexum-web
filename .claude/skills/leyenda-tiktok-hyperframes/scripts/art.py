@@ -2067,3 +2067,203 @@ def corazon_roto(i, x, y, s=1.0, col="#ff6a86"):
     g += f'<g id="{i}-hr"><g clip-path="url(#{i}-cr2)"><path d="{h}" fill="{col}"/><path d="M60 -50 Q84 -56 90 -30" stroke="#000" stroke-width="9" fill="none" opacity=".14" stroke-linecap="round"/></g></g>'
     g += f'<path id="{i}-cr" d="{zz}" stroke="#fff6e6" stroke-width="7" fill="none" stroke-linejoin="round" opacity="0"/></g>'
     return g
+
+
+# =========================================================== KIT · EL HOMBRE CAIMÁN (ep. 9)
+CA_BODY = "#17361f"; CA_DK = "#0b1d12"; CA_BELLY = "#a3b070"; CA_RIM = "#5a9a62"; CA_SCUTE = "#2c6a3c"
+
+def cabeza_h(i, p, face="front", state="calm", skin="#c98f6a", hair="#1a1410", mustache=True, look=0, wet=True, eyes=True):
+    """cabeza de hombre (origen = centro de la cabeza, ~92x98 px). face: front | side (mira a +x). ids: {i}-head > {i}-eyes {i}-mouth"""
+    g = f'<g id="{i}-head"><ellipse cx="-46" cy="4" rx="8" ry="12" fill="{skin}"/>' + (f'<ellipse cx="46" cy="4" rx="8" ry="12" fill="{skin}"/>' if face == "front" else "")
+    g += f'<ellipse cx="0" cy="0" rx="46" ry="49" fill="{skin}"/><ellipse cx="0" cy="0" rx="46" ry="49" fill="url(#{p}-skin)"/>'
+    if face == "front":
+        g += '<circle cx="-29" cy="14" r="8" fill="#e0786a" opacity=".3"/><circle cx="29" cy="14" r="8" fill="#e0786a" opacity=".3"/>'
+        g += '<ellipse cx="0" cy="10" rx="5.5" ry="4.5" fill="#000" opacity=".14"/><path d="M-3.5 4 Q0 13 3.5 4" stroke="#000" stroke-opacity=".28" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+        if eyes: g += f'<g id="{i}-eyes">{eyes_svg(state, look)}</g>'
+        g += brows_svg(state) + f'<g id="{i}-mouth">{mouth_svg(state)}</g>'
+        if mustache: g += f'<path d="M-17 20 Q-8 11 0 17 Q8 11 17 20 Q8 27 0 22 Q-8 27 -17 20Z" fill="{hair}"/>'
+    else:
+        mo = '<path d="M24 30 Q34 24 42 30" stroke="#6a2a22" stroke-width="3.4" fill="none" stroke-linecap="round"/>' if state == "sad" else '<path d="M26 28 Q34 32 40 28" stroke="#6a2a22" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+        g += (f'<g id="{i}-eyes"><ellipse cx="26" cy="-2" rx="11" ry="14" fill="#fbf8f2"/><circle cx="{30 + look}" cy="-2" r="6" fill="#1a1410"/><circle cx="{32 + look}" cy="-5" r="2" fill="#fff"/></g>'
+              f'<path d="M18 {-24 if state != "sad" else -20} Q30 {-31 if state != "sad" else -30} 40 {-25 if state != "sad" else -32}" stroke="#2a1c14" stroke-width="4" fill="none" stroke-linecap="round"/>'
+              f'<ellipse cx="46" cy="10" rx="6" ry="5" fill="{skin}"/><circle cx="14" cy="14" r="8" fill="#e0786a" opacity=".28"/>{mo}')
+        if mustache: g += f'<path d="M30 20 Q40 14 51 20 Q42 26 30 22Z" fill="{hair}"/>'
+    g += f'<path d="M-49 -6 Q-52 -62 0 -64 Q52 -62 49 -6 Q42 -34 0 -36 Q-42 -34 -49 -6Z" fill="{hair}"/>'
+    if wet: g += '<path d="M-30 -50 Q-4 -62 26 -52" stroke="#fff" stroke-opacity=".22" stroke-width="5" fill="none"/>'
+    return g + '</g>'
+
+def _pata_ca(x, y, col, claw="#d8d0b0"):
+    return (f'<g transform="translate({x},{y})"><path d="M-22 0 Q-34 24 -26 48 Q-38 54 -32 66 L-16 62 L-9 71 L1 62 L17 67 L19 52 Q32 24 22 0Z" fill="{col}"/>'
+            f'<path d="M-30 62 l-5 8 M-9 70 l-3 8 M1 62 l1 9 M17 66 l6 7" stroke="{claw}" stroke-width="3.2" stroke-linecap="round"/></g>')
+
+def caiman(i, p, x, y, s=1.0, flip=1, tint=None, head="caiman", state="calm", eyes=True, shadow=True, sub=None, skin="#c98f6a", hair="#1a1410", scutes=True, kid=False):
+    """caimán de perfil mirando a +x (≈ 790 px de largo, pies/barriga en y=0). head: caiman | human.
+    ids: {i}-pos > {i} > {i}-tail {i}-head {i}-jaw {i}-eyes (caimán) | {i}-hh-head (humana) {i}-lf {i}-lb. sub = línea de agua local (solo se ve lo de arriba)."""
+    B, DK, BE, RIM = CA_BODY, CA_DK, CA_BELLY, CA_RIM
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"{_tn(p, tint)}><g id="{i}">'
+    if sub is not None: g += f'<clipPath id="{i}-wl"><rect x="-900" y="-700" width="1900" height="{700 + sub}"/></clipPath><g clip-path="url(#{i}-wl)">'
+    elif shadow: g += '<ellipse cx="-30" cy="3" rx="340" ry="16" fill="#000" opacity=".38"/>'
+    g += f'<g id="{i}-lb">' + _pata_ca(-130, -52, DK) + '</g>' + f'<g id="{i}-lf">' + _pata_ca(128, -52, DK) + '</g>'
+    # cola
+    tp = [(0, -24), (-90, -46), (-230, -34), (-360, 28)]
+    g += f'<g transform="translate(-205,-82)"><g id="{i}-tail"><path d="M0 -24 C-90 -46 -230 -34 -360 28 C-230 4 -90 22 0 24Z" fill="{B}"/>'
+    g += f'<path d="M0 8 C-90 12 -230 6 -350 26 C-230 14 -90 18 0 18Z" fill="{BE}" opacity=".45"/>'
+    for k in range(1, 12):
+        t = k / 12; px, py = bez(tp[0], tp[1], tp[2], tp[3], t); h = 17 * (1 - t) + 4
+        g += f'<path d="M{px - 8:.0f} {py + 2:.0f} L{px:.0f} {py - h:.0f} L{px + 8:.0f} {py + 2:.0f}Z" fill="{CA_SCUTE}"/>'
+    for k in range(2, 10): g += f'<path d="M{-k * 33} {-12 - (9 - k) * 2} l-6 34" stroke="#000" stroke-opacity=".2" stroke-width="7"/>'
+    g += '</g></g>'
+    # torso
+    g += f'<path d="M-205 -102 C-120 -134 60 -130 190 -104 C208 -90 208 -70 190 -56 C130 -30 -40 -26 -205 -58Z" fill="{B}"/>'
+    g += f'<path d="M190 -56 C130 -30 -40 -26 -205 -58 C-120 -46 40 -50 190 -66Z" fill="{BE}" opacity=".8"/>'
+    g += "".join(f'<path d="M{k * 34 - 30} -122 l-12 52" stroke="#000" stroke-opacity=".22" stroke-width="9" stroke-linecap="round"/>' for k in range(-4, 5))
+    g += f'<path d="M-200 -100 C-120 -132 60 -128 186 -103" stroke="{RIM}" stroke-width="3.4" fill="none" opacity=".7"/>'
+    if scutes:
+        for k in range(0, 17):
+            px = -190 + k * 23; t = (px + 205) / 395; py = bez((-205, -102), (-120, -134), (60, -130), (190, -104), t)[1]
+            g += f'<path d="M{px - 9} {py + 4:.0f} L{px} {py - 17:.0f} L{px + 9} {py + 4:.0f}Z" fill="{CA_SCUTE}"/><path d="M{px - 9} {py + 4:.0f} L{px} {py - 17:.0f}" stroke="{RIM}" stroke-width="1.6" opacity=".7"/>'
+    g += f'<g id="{i}-lb2">' + _pata_ca(-112, -50, B) + '</g>' + f'<g id="{i}-lf2">' + _pata_ca(146, -50, B) + '</g>'
+    if head == "caiman":
+        g += f'<g transform="translate(184,-82)"><g id="{i}-head"><g transform="translate(-6,16)"><g id="{i}-jaw"><path d="M0 0 L226 -2 C200 14 120 26 30 24 L-10 18Z" fill="{DK}"/><path d="M40 20 C120 24 200 12 224 0 C190 8 110 16 40 14Z" fill="{BE}" opacity=".6"/>'
+        g += "".join(f'<path d="M{x0} 0 l5 -13 l5 13Z" fill="#f4efe0"/>' for x0 in range(96, 214, 22)) + '</g></g>'
+        g += f'<path d="M-16 -22 C30 -44 90 -40 140 -27 C190 -22 214 -16 224 -6 L226 10 C200 16 120 18 30 18 L-16 18Z" fill="{B}"/>'
+        g += f'<path d="M-10 -22 C30 -42 90 -38 138 -26" stroke="{RIM}" stroke-width="3" fill="none" opacity=".7"/>'
+        g += "".join(f'<path d="M{x0} 14 l5 14 l5 -14Z" fill="#f4efe0"/>' for x0 in range(110, 214, 22))
+        g += f'<ellipse cx="214" cy="-14" rx="13" ry="9" fill="{DK}"/><circle cx="218" cy="-15" r="3" fill="#000"/><ellipse cx="68" cy="-36" rx="26" ry="16" fill="{B}"/><path d="M44 -38 Q68 -54 92 -38" stroke="{RIM}" stroke-width="3" fill="none" opacity=".7"/>'
+        g += "".join(f'<circle cx="{90 + k * 22}" cy="{-33 - k}" r="3.4" fill="{CA_SCUTE}"/>' for k in range(5))
+        if eyes: g += (f'<g id="{i}-eyes"><circle cx="72" cy="-32" r="38" fill="#ffd44a" opacity=".3" filter="url(#{p}-glow)"/><ellipse cx="72" cy="-32" rx="13" ry="8.5" fill="#ffe27a"/>'
+                       '<ellipse cx="72" cy="-32" rx="2.8" ry="8" fill="#1a1006"/><path d="M58 -36 Q72 -45 87 -36" stroke="#000" stroke-opacity=".5" stroke-width="3" fill="none"/></g>')
+        g += '</g></g>'
+    else:
+        g += f'<path d="M92 -116 C150 -124 192 -132 212 -156 L292 -148 C292 -108 238 -72 168 -46 L100 -50Z" fill="{skin}"/><path d="M212 -156 L292 -148 C292 -108 238 -72 200 -58Z" fill="#000" opacity=".14"/>'
+        g += "".join(f'<ellipse cx="{118 + k * 19}" cy="{-96 - k * 8 + (k % 2) * 14}" rx="{11 - k}" ry="{7 - k * .5:.1f}" fill="{CA_SCUTE}" opacity="{.95 - k * .12:.2f}"/>' for k in range(6))
+        g += f'<g transform="translate(252,-186) rotate(-4) scale({1.12 if kid else 1.3})"><g id="{i}-hh">' + cabeza_h(f"{i}-hh", p, "side", state, skin, hair, not kid, 0, True, eyes) + '</g></g>'
+    if sub is not None: g += '</g>'
+    return g + '</g></g>'
+
+def hc_busto(i, p, x, y, s=1.0, flip=1, tint=None, state="calm", skin="#c98f6a", hair="#1a1410", eyes=True, arms=True):
+    """el Hombre Caimán de frente, asomando del agua (origen = línea de agua). ids: {i}-pos > {i} > {i}-hh-head {i}-hh-eyes"""
+    B, RIM = CA_BODY, CA_RIM
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"{_tn(p, tint)}><g id="{i}">'
+    g += f'<path d="M-250 0 Q-230 -120 -120 -160 L0 -176 L120 -160 Q230 -120 250 0Z" fill="{B}"/><path d="M-250 0 Q-230 -120 -120 -160" stroke="{RIM}" stroke-width="4" fill="none" opacity=".6"/>'
+    g += "".join(f'<path d="M{-210 + k * 60} {-60 - (1 - abs(k - 3.5) / 3.5) * 70:.0f} l8 -26 l8 26Z" fill="{CA_SCUTE}"/>' for k in range(8))
+    if arms:
+        for sx in (-1, 1): g += f'<g transform="translate({sx * 200},-18)"><path d="M{-30 * sx} 0 Q{-6 * sx} 28 {10 * sx} 20 L{54 * sx} 30 L{58 * sx} 14 L{30 * sx} -14Z" fill="{CA_DK}"/><path d="M{40 * sx} 30 l{10 * sx} 8 M{50 * sx} 22 l{12 * sx} 4 M{26 * sx} 28 l{6 * sx} 10" stroke="#d8d0b0" stroke-width="3.4" stroke-linecap="round"/></g>'
+    g += f'<path d="M-36 -176 L-44 -128 Q0 -100 44 -128 L36 -176Z" fill="{skin}"/><path d="M-44 -128 Q0 -100 44 -128" stroke="#000" stroke-opacity=".25" stroke-width="3" fill="none"/>'
+    g += "".join(f'<ellipse cx="{k * 14}" cy="{-120 + abs(k) * 3}" rx="8" ry="5" fill="{CA_SCUTE}"/>' for k in range(-2, 3))
+    g += f'<g transform="translate(0,-232) scale(1.22)">' + cabeza_h(f"{i}-hh", p, "front", state, skin, hair, True, 0, True, eyes) + '</g>'
+    return g + '</g></g>'
+
+def frasco(i, p, x, y, s=1.0, rot=0, liq="#7fe05a", glow=True, sym=None, level=.62, cork=True):
+    """frasco de cristal con corcho y líquido que brilla (≈ 190 px de alto, base en y=0). sym: caiman | hombre | None. ids: {i} (grupo) {i}-liq {i}-gl"""
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><g id="{i}">'
+    if glow: g += f'<radialGradient id="{i}-gg"><stop offset="0" stop-color="{liq}" stop-opacity=".85"/><stop offset=".55" stop-color="{liq}" stop-opacity=".28"/><stop offset="1" stop-color="{liq}" stop-opacity="0"/></radialGradient><circle id="{i}-gl" cx="0" cy="-70" r="190" fill="url(#{i}-gg)" opacity=".6"/>'
+    body = 'M-14 -150 L-14 -122 C-66 -104 -58 -22 -46 -6 Q0 10 46 -6 C58 -22 66 -104 14 -122 L14 -150Z'
+    top = -122 + (1 - level) * 118
+    g += f'<clipPath id="{i}-cp"><path d="{body}"/></clipPath><path d="{body}" fill="#cfe6ee" opacity=".16"/>'
+    g += f'<g clip-path="url(#{i}-cp)"><path id="{i}-liq" d="M-80 {top:.0f} Q-40 {top - 8:.0f} 0 {top:.0f} T80 {top:.0f} L80 20 L-80 20Z" fill="{liq}" opacity=".92"/><ellipse cx="-22" cy="-36" rx="9" ry="30" fill="#fff" opacity=".28"/></g>'
+    g += f'<path d="{body}" fill="none" stroke="#e9f6ff" stroke-width="3.4" opacity=".6"/><path d="M-30 -96 Q-42 -60 -36 -24" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/>'
+    if sym:
+        g += '<rect x="-34" y="-84" width="68" height="40" rx="5" fill="#e8d6a0" opacity=".95"/>'
+        if sym == "caiman": g += '<path d="M-26 -62 Q-6 -72 14 -64 L28 -60 L16 -56 Q-4 -52 -22 -54 L-30 -48 L-28 -58Z" fill="#2c5a38"/><circle cx="6" cy="-66" r="2" fill="#ffd44a"/>'
+        else: g += '<circle cx="0" cy="-71" r="8" fill="#8a5a38"/><path d="M-14 -46 Q-12 -62 0 -62 Q12 -62 14 -46Z" fill="#8a5a38"/>'
+    if cork: g += '<rect x="-17" y="-182" width="34" height="34" rx="6" fill="#a8743a"/><path d="M-12 -176 l24 0 M-13 -166 l26 0 M-12 -156 l24 0" stroke="#5a3a1a" stroke-width="2.4" opacity=".6"/><rect x="-17" y="-182" width="12" height="34" rx="5" fill="#fff" opacity=".12"/>'
+    return g + '</g></g>'
+
+def brujo(i, p, x, y, s=1.0, flip=1, tint=None, face="front", state="calm", staff=True):
+    """brujo anciano: sombrero ancho con pluma, barba larga, poncho, collares de huesos y bastón con calavera. Mismo rig que person()."""
+    hx = -270
+    ext = (f'<g transform="translate(0,{hx})"><path d="M-32 22 Q-38 70 -10 108 Q0 118 10 108 Q38 70 32 22 Q0 40 -32 22Z" fill="#e8e8e8"/><path d="M-14 56 Q0 76 14 56 M-8 80 Q0 96 8 80" stroke="#aaa" stroke-width="3" fill="none"/>'
+           f'<ellipse cx="0" cy="-36" rx="98" ry="19" fill="#1a1218"/><path d="M-52 -38 Q-56 -96 0 -98 Q56 -96 52 -38Z" fill="#241a22"/><rect x="-52" y="-58" width="104" height="13" fill="#7a2e44"/>'
+           f'<path d="M30 -70 Q70 -118 96 -92 Q64 -96 40 -62Z" fill="#c43a3a"/><path d="M34 -68 Q68 -108 90 -92" stroke="#ffd44a" stroke-width="3" fill="none"/>'
+           f'<ellipse cx="0" cy="-36" rx="98" ry="19" fill="none" stroke="#3a2a36" stroke-width="3"/></g>')
+    ext += ('<g><path d="M-40 -226 Q0 -170 40 -226" stroke="#e8d8b0" stroke-width="5" fill="none" stroke-dasharray="2 12" stroke-linecap="round"/>'
+            + "".join(f'<path d="M{k*15} {-190 + abs(k) * -4 + 24 - abs(k)*0} l-3 16 l6 0Z" fill="#f4efe0"/>' for k in range(-2, 3)) + '</g>')
+    if staff:
+        ext += ('<g transform="translate(112,-120)"><rect x="-5" y="-250" width="10" height="260" rx="4" fill="#4a3320"/><path d="M-5 -150 l10 0" stroke="#2a1a0e" stroke-width="3"/>'
+                '<ellipse cx="0" cy="-268" rx="22" ry="20" fill="#e8dfc4"/><rect x="-11" y="-252" width="22" height="12" rx="3" fill="#e8dfc4"/><circle cx="-8" cy="-270" r="5" fill="#1a1410"/><circle cx="8" cy="-270" r="5" fill="#1a1410"/>'
+                '<path d="M-3 -255 l3 -6 l3 6Z" fill="#1a1410"/><path d="M-14 -226 q-12 20 -4 40 M14 -226 q12 20 4 40" stroke="#c43a3a" stroke-width="4" fill="none"/></g>')
+    return person(i, p, x, y, s, "man", face, state, hat=False, skin="#a97555", shirt="#6a3a2a", pants="#2a2018", poncho=("#7a3a22", "#e0b24a"), flip=flip, tint=tint, old=True, ext=ext)
+
+def banista(i, p, x, y, s=1.0, flip=1, tint=None, hair="#1a1410", hairstyle="long", face="front", state="calm", lift=0):
+    """mujer en el agua, solo cabeza y hombros sobre la línea de agua (y=0); se baña de lejos. ids: {i}-pos > {i}-b-head/-aL/-aR…"""
+    sc = .62
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"{_tn(p, tint)}><clipPath id="{i}-c"><rect x="-200" y="-640" width="400" height="640"/></clipPath><g clip-path="url(#{i}-c)">'
+    g += person(f"{i}b", p, 0, 146 * sc, sc, "woman", face, state, hat=False, hair=hair, shirt="#e8d8b8", skirt="#7a3a4a", hairstyle=hairstyle, shadow=False, flower=None) + '</g>'
+    g += '<path d="M-82 0 Q0 12 82 0" stroke="#dff0ff" stroke-opacity=".55" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    return g + '</g>'
+
+def batea(x, y, s=1.0, rot=0, col="#6a4426"):
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><ellipse cx="0" cy="0" rx="74" ry="22" fill="{col}"/><ellipse cx="0" cy="-4" rx="62" ry="15" fill="#2a190d"/>'
+            f'<ellipse cx="0" cy="-3" rx="56" ry="11" fill="#e8dcc0" opacity=".85"/><path d="M-74 0 Q0 30 74 0" stroke="#000" stroke-opacity=".3" stroke-width="4" fill="none"/></g>')
+
+def buchon(p, x, y, s=1.0, cls="bu", col="#1f5a34", hl="#4f9a5a", flor="#b48ae0"):
+    """lirio/buchón de agua (hojas redondas lustrosas y una espiga lila). Origen = línea de agua."""
+    g = f'<g class="{p}-{cls}" transform="translate({x},{y}) scale({s})">'
+    for k, (dx, dy, rx, ry) in enumerate(((-52, 0, 46, 15), (50, 2, 44, 14), (0, -8, 40, 14), (-20, 8, 34, 11), (28, 10, 32, 10))):
+        g += f'<ellipse cx="{dx}" cy="{dy}" rx="{rx}" ry="{ry}" fill="{col}"/><path d="M{dx - rx * .6:.0f} {dy - 3} Q{dx} {dy - ry:.0f} {dx + rx * .6:.0f} {dy - 3}" stroke="{hl}" stroke-width="2.6" fill="none" opacity=".7"/>'
+    g += f'<path d="M4 -8 L4 -44" stroke="{col}" stroke-width="4"/>' + "".join(f'<ellipse cx="{4 + (k % 2) * 5 - 2}" cy="{-50 - k * 9}" rx="9" ry="6" fill="{flor}"/>' for k in range(4))
+    return g + '</g>'
+
+def manglar(p, x, y, s=1.0, col="#07180f", rim="#2f6a46", cls="mg", roots=7):
+    """mangle: tronco con raíces zancudas en arco hasta el agua (y) y copa arriba"""
+    g = f'<g class="{p}-{cls}" transform="translate({x},{y}) scale({s})">'
+    for k in range(roots):
+        a = -330 + k * (660 / (roots - 1)); top = -260 - (k % 3) * 36
+        g += f'<path d="M{a * .22:.0f} {top} Q{a * .8:.0f} {top * .55:.0f} {a:.0f} 0" stroke="{col}" stroke-width="{11 + (k % 2) * 4}" fill="none" stroke-linecap="round"/><path d="M{a * .22 + 3:.0f} {top} Q{a * .8 + 3:.0f} {top * .55:.0f} {a + 3:.0f} 0" stroke="{rim}" stroke-width="2" fill="none" opacity=".55"/>'
+    g += f'<path d="M-30 -230 Q-24 -380 -14 -520 L26 -520 Q30 -380 36 -230Z" fill="{col}"/><circle cx="4" cy="-560" r="150" fill="{col}"/><circle cx="-130" cy="-520" r="96" fill="{col}"/><circle cx="140" cy="-520" r="104" fill="{col}"/>'
+    g += f'<path d="M-100 -590 Q4 -690 120 -600" stroke="{rim}" stroke-width="5" fill="none" opacity=".5"/>'
+    return g + '</g>'
+
+def ceiba(p, x, y, s=1.0, col="#07130d", rim="#2a5a40", cls="ce"):
+    """ceiba monumental: contrafuertes en la base, tronco alto y copa en sombrilla"""
+    g = f'<g class="{p}-{cls}" transform="translate({x},{y}) scale({s})">'
+    g += f'<path d="M-150 0 Q-90 -40 -50 -220 L-40 -560 L40 -560 L52 -220 Q96 -40 160 0Z" fill="{col}"/><path d="M-50 -220 Q-70 -80 -150 0 M52 -220 Q80 -80 160 0" stroke="{rim}" stroke-width="3" fill="none" opacity=".4"/>'
+    g += f'<path d="M-30 -560 Q-200 -640 -330 -600 M30 -560 Q200 -650 340 -610 M0 -560 Q4 -700 -40 -760" stroke="{col}" stroke-width="30" fill="none" stroke-linecap="round"/>'
+    for cx, cy, rx, ry in ((-300, -640, 190, 82), (-110, -740, 230, 92), (150, -730, 220, 90), (320, -640, 180, 80), (10, -650, 260, 72)):
+        g += f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{col}"/>'
+    g += f'<path d="M-380 -680 Q-250 -760 -90 -800 M60 -800 Q240 -770 380 -690" stroke="{rim}" stroke-width="4" fill="none" opacity=".4"/>'
+    return g + '</g>'
+
+def ojos_h(p, i, x, y, s=1.0, state="calm", look=0, skin="#b07a55", hat=True):
+    """cabeza de hombre con sombrero que espía (centro de la cabeza en x,y; la escena tapa la mitad de abajo con juncos). ids: {i}-pos > {i} > {i}-eyes"""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s})"><g id="{i}">'
+    g += cabeza_h(i, p, "front", state, skin, "#1a1410", True, look, False)
+    g += f'<ellipse cx="0" cy="8" rx="52" ry="56" fill="#02100f" opacity=".28"/>'
+    if hat: g += '<path d="M-48 -34 Q-52 -92 0 -94 Q52 -92 48 -34Z" fill="#e6cc9c"/><rect x="-48" y="-52" width="96" height="12" fill="#3a2a1c"/><ellipse cx="0" cy="-34" rx="92" ry="17" fill="#cdb07a"/><ellipse cx="0" cy="-34" rx="92" ry="17" fill="none" stroke="#a8884e" stroke-width="3"/>'
+    return g + '</g></g>'
+
+def sandalias(x, y, s=1.0, rot=0, col="#8a5a30"):
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})">'
+    for dx, r in ((-34, -8), (34, 6)):
+        g += (f'<g transform="translate({dx},0) rotate({r})"><ellipse cx="0" cy="0" rx="22" ry="58" fill="#2a190d" opacity=".35" transform="translate(4,6)"/><path d="M-20 -50 Q0 -64 20 -50 L24 40 Q0 62 -24 40Z" fill="{col}"/>'
+              f'<path d="M-16 -30 Q0 -10 16 -30 M-18 4 Q0 24 18 4" stroke="#3a2412" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-20 -50 Q0 -64 20 -50" stroke="#c89a62" stroke-width="3" fill="none" opacity=".6"/></g>')
+    return g + '</g>'
+
+def gota(x, y, s=1.0, col="#7fe05a", cls=None, rot=0, op=1):
+    c = f' class="{cls}"' if cls else ""
+    return (f'<g{c} transform="translate({x},{y}) rotate({rot}) scale({s})" opacity="{op}"><path d="M0 -26 C14 -6 18 4 18 12 A18 18 0 0 1 -18 12 C-18 4 -14 -6 0 -26Z" fill="{col}"/>'
+            '<ellipse cx="-6" cy="8" rx="4" ry="7" fill="#fff" opacity=".5"/></g>')
+
+def nube_p(p, cx, cy, n=9, seed=3, col="#8fe86a", cls="np", rmin=40, rmax=110, spread=150):
+    """bruma de poción: círculos suaves (se animan con escala/opacidad). Cada uno en su <g translate> para que GSAP no pise la posición."""
+    r = R(seed); g = f'<g filter="url(#{p}-blur)">'
+    for k in range(n):
+        g += f'<g transform="translate({cx + r.randint(-spread, spread)},{cy + r.randint(-spread // 2, spread // 2)})"><circle class="{p}-{cls}" cx="0" cy="0" r="{r.randint(rmin, rmax)}" fill="{col}" opacity="0"/></g>'
+    return g + '</g>'
+
+def estela(p, x, y, s=1.0, cls="wk", col="#dff0ff", flip=1):
+    """estela en V que deja algo que nada hacia +x (origen = punta de la nariz)"""
+    g = f'<g class="{p}-{cls}" transform="translate({x},{y}) scale({s * flip},{s})" opacity=".7">'
+    for k in range(3): g += f'<path d="M{-30 - k * 70} {-4 - k * 8} L{-200 - k * 120} {-36 - k * 26} M{-30 - k * 70} {4 + k * 8} L{-200 - k * 120} {36 + k * 26}" stroke="{col}" stroke-opacity="{.5 - k * .12:.2f}" stroke-width="4" stroke-linecap="round" fill="none"/>'
+    return g + '</g>'
+
+def rastro_gotas(p, n, x0, x1, y0, y1, seed=4, col="#7fe05a", cls="gt"):
+    r = R(seed); return "".join(gota(r.randint(x0, x1), r.randint(y0, y1), r.uniform(.5, 1.0), col, f"{p}-{cls}", r.randint(-20, 20)) for _ in range(n))
+
+
+def glowc(p, cx, cy, r, col="#7fe05a", op=.5, k=0, cls="gc"):
+    """resplandor suave (gradiente radial, sin bordes duros). cls para animarlo: .{p}-{cls}"""
+    gid = f"{p}-gc{k}"
+    return (f'<radialGradient id="{gid}"><stop offset="0" stop-color="{col}" stop-opacity="1"/><stop offset=".5" stop-color="{col}" stop-opacity=".35"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>'
+            f'<circle class="{p}-{cls}" cx="{cx}" cy="{cy}" r="{r}" fill="url(#{gid})" opacity="{op}"/>')

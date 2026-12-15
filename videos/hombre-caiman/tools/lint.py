@@ -9,6 +9,9 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
   W5  (ep. 7) cabeza/rostro de un personaje dentro de la franja de subtítulos (centro de la cabeza en y≈830-1060; los subtítulos `.cg` tapan
       y≈830-1030). Se calcula con el `translate/scale` de `{i}-pos` (cabeza ≈ y − 270·escala) y, si la figura va en un envoltorio MV(),
       con los valores y/scale de los tweens `#{i}-mv`/`#{i}-sc`. Solo avisa de figuras con `{i}-head` en la escena.
+  W6  (ep. 9) la luna (disco de moon()) choca con el título/etiqueta de la escena: el título ocupa ≈ y 290-450 y su ancho depende del texto;
+      pon la luna por debajo de y≈520 o a un lado (el aviso calcula la caja del texto: nº de letras × tamaño × .52).
+  E3  (ep. 9) la escena usa BADGE (insignia) pero falta `assets/brand/icono.svg` -> la insignia sale como un círculo vacío.
   W4  (ep. 6) títulos de escenas contiguas que se pisan en el fundido cruzado de 0,45 s: la escena saliente no apaga su título
       (opacity 0) ≥ 0,45 s antes de su final y la entrante muestra el suyo en los primeros 0,5 s. Necesita las duraciones (`run(folder, DUR)`).
 Devuelve la lista de problemas; build.py imprime y, si hay errores E*, termina con código 2 (salvo --force)."""
@@ -111,11 +114,31 @@ def run(folder="compositions", durs=None):
             if hit and (ty != 0 or ('id="%s-mv"' % pid) in html):
                 y, k = hit[0]
                 issues.append(("W", sid, "W5", "la cabeza de %s queda en y≈%d (franja de subtítulos 830-1060): bájala o súbela" % (pid, y - 270 * sc * k)))
+        # W6: la luna contra el título de la escena
+        mm = re.search(r'<g id="%s-moon"><circle cx="(-?[0-9.]+)" cy="(-?[0-9.]+)" r="([0-9.]+)"' % re.escape(sid), html)
+        tm = re.search(r'<div id="(%s-(?:t|title|lab))">(.*?)</div>' % re.escape(sid), html, re.S)
+        if mm and tm:
+            mx, my, mr = float(mm.group(1)), float(mm.group(2)), float(mm.group(3)) / 2.8
+            css = re.search(r'#%s\s*\{[^}]*?top:\s*(-?\d+)px[^}]*?font-size:\s*(\d+)px' % re.escape(tm.group(1)), html)
+            if css:
+                top, fs = int(css.group(1)), int(css.group(2))
+                lines = [re.sub(r'<[^>]+>', '', t) for t in re.findall(r'<span[^>]*>(.*?)</span>', tm.group(2), re.S)] or [re.sub(r'<[^>]+>', '', tm.group(2))]
+                lh = re.findall(r'#%s\s*\{[^}]*line-height:\s*([0-9.]+)' % re.escape(tm.group(1)), html)
+                lh = float(lh[-1]) if lh else 1.02
+                w = max(len(t) for t in lines) * fs * .52; x0, x1 = 540 - w / 2, 540 + w / 2
+                y0, y1 = top, top + len(lines) * fs * lh
+                dx = max(x0 - mx, 0, mx - x1); dy = max(y0 - my, 0, my - y1)
+                if (dx * dx + dy * dy) ** .5 < mr * 1.25:
+                    issues.append(("W", sid, "W6", "la luna (%d,%d) choca con el título (caja x %d-%d, y %d-%d): bájala por debajo de y≈%d o muévela a un lado" % (mx, my, x0, x1, y0, y1, y1 + mr * 1.3)))
         # zona segura de texto fijo
         for m in re.finditer(r'(#[\w-]+)\s*\{[^}]*position:\s*absolute[^}]*top:\s*(-?\d+)px[^}]*font-size:\s*(\d+)px', html):
             sel, top, fs = m.group(1), int(m.group(2)), int(m.group(3))
             if (top < 288 and top > -999) or top + fs > 1250:
                 issues.append(("W", sid, "W2", "%s en top=%dpx (zona segura y 288-1248)" % (sel, top)))
+    if any('-badge"' in open(p_, encoding="utf-8").read() for p_ in glob.glob(os.path.join(folder, "s*.html"))):
+        ic = os.path.join(os.path.dirname(os.path.abspath(folder)), "assets", "brand", "icono.svg")
+        if not os.path.exists(ic) or os.path.getsize(ic) < 200:
+            issues.append(("E", "s42", "E3", "falta assets/brand/icono.svg (o está vacío): la insignia saldría como un círculo vacío; scaffold.sh lo copia"))
     if durs:
         ids_sorted = sorted(titles)
         for a, b in zip(ids_sorted, ids_sorted[1:]):
