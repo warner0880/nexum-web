@@ -138,3 +138,13 @@ videos/duende/renders/snap*/
 videos/duende/renders/final/
 videos/duende/renders/final_chk/
 videos/duende/renders/*.log
+videos/marquesita/.hyperframes/
+videos/marquesita/node_modules/
+videos/marquesita/renders/*.mp4
+videos/marquesita/renders/work-*/
+videos/marquesita/renders/.*hf-transaction-*/
+videos/marquesita/assets/audio/el/master.wav
+videos/marquesita/renders/snap*/
+videos/marquesita/renders/final/
+videos/marquesita/renders/final_chk/
+videos/marquesita/renders/*.log
