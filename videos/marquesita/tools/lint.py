@@ -14,8 +14,13 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
   E3  (ep. 9) la escena usa BADGE (insignia) pero falta `assets/brand/icono.svg` -> la insignia sale como un círculo vacío.
   W4  (ep. 6) títulos de escenas contiguas que se pisan en el fundido cruzado de 0,45 s: la escena saliente no apaga su título
       (opacity 0) ≥ 0,45 s antes de su final y la entrante muestra el suyo en los primeros 0,5 s. Necesita las duraciones (`run(folder, DUR)`).
+  W7  (ep. 10) tween con svgOrigin sobre un elemento que vive DENTRO de un <g transform="translate(..)">: svgOrigin va en coordenadas del
+      PADRE (locales), no de la escena. Si el origen coincide con la traslación acumulada de los ancestros (≈ el ancla del grupo en la escena)
+      casi seguro debía ser "0 0" (en el ep. 10 un «puff» con svgOrigin "770 1470" dentro de un grupo trasladado a (770,1470) dibujó una mancha
+      amarilla gigante).
 Devuelve la lista de problemas; build.py imprime y, si hay errores E*, termina con código 2 (salvo --force)."""
 import glob, os, re
+from html.parser import HTMLParser
 
 TWEEN = re.compile(r'tl\.(fromTo|to|set)\((\"(?:[^\"\\]|\\.)*\"|\[[^\]]*\]),(\{.*?\})(?:,(\{.*?\}))?,([0-9.]+)\);', re.S)
 
@@ -36,6 +41,45 @@ def _transform_scale(html, el_id):
     if not s: return None
     sx = float(s.group(1)); sy = float(s.group(2)) if s.group(2) else sx
     return sx, sy
+
+
+class _Anc(HTMLParser):
+    """Traslación acumulada de los ANCESTROS de cada elemento (por id y por clase), para W7."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True); self.stack = []; self.by_id = {}; self.by_cls = {}
+    def _own(self, a):
+        m = re.search(r'translate\(\s*(-?[0-9.]+)[ ,]+(-?[0-9.]+)', a.get("transform", "") or "")
+        return (float(m.group(1)), float(m.group(2))) if m else (0.0, 0.0)
+    def _reg(self, a):
+        tx = sum(t[0] for _, t in self.stack); ty = sum(t[1] for _, t in self.stack)
+        if a.get("id"): self.by_id[a["id"]] = [(tx, ty)]
+        for c in (a.get("class") or "").split(): self.by_cls.setdefault(c, []).append((tx, ty))
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs); self._reg(a); self.stack.append((tag, self._own(a)))
+    def handle_startendtag(self, tag, attrs): self._reg(dict(attrs))
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag: del self.stack[i:]; break
+
+
+def _w7(html, tweens, sid, issues):
+    if "svgOrigin" not in html: return
+    P = _Anc()
+    try: P.feed(html)
+    except Exception: return
+    seen = set()
+    for kind, sel, a, b, pos in tweens:
+        txt = (a or "") + (b or "")
+        mo = re.search(r'"svgOrigin":\s*"(-?[0-9.]+)\s+(-?[0-9.]+)"', txt)
+        if not mo or not sel.startswith('"'): continue
+        ox, oy = float(mo.group(1)), float(mo.group(2))
+        for t in [t.strip() for t in re.split(r',(?![^(]*\))', sel.strip('"'))]:
+            t = re.sub(r':[\w-]+(\([^)]*\))?', '', t).strip()
+            anc = P.by_id.get(t[1:].split(" ")[0]) if t.startswith("#") else P.by_cls.get(t[1:].split(" ")[0]) if t.startswith(".") else None
+            for tx, ty in anc or []:
+                if (abs(tx) > 100 or abs(ty) > 100) and abs(ox - tx) < 60 and abs(oy - ty) < 60 and (t, ox, oy) not in seen:
+                    seen.add((t, ox, oy))
+                    issues.append(("W", sid, "W7", "%s: svgOrigin \"%d %d\" parece estar en coordenadas de escena, pero el elemento vive dentro de un grupo trasladado a (%d,%d): svgOrigin va en coordenadas del padre (¿\"0 0\"?)" % (t, ox, oy, tx, ty)))
 
 
 def _title_times(html, sid):
@@ -88,6 +132,7 @@ def run(folder="compositions", durs=None):
                         issues.append(("E", sid, "E2", "%s: tween x/y/scale con svgOrigin sobre un grupo con scale(%s,%s): usa MV()/MOVE()" % (t, sc[0], sc[1])))
             if not any(("-cam" in t) for t in targets) and kind != "set": motion += 1
         if motion < 4: issues.append(("W", sid, "W1", "escena casi estática (%d tweens)" % motion))
+        _w7(html, tweens, sid, issues)
         # títulos de dos líneas: line-height efectivo (último declarado) y nº de <span> del contenedor
         for cid in set(re.findall(r'<div id="([\w-]+)">\s*<span', html)):
             body = re.search(r'<div id="%s">(.*?)</div>' % re.escape(cid), html, re.S)
