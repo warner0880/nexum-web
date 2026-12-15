@@ -114,3 +114,15 @@ videos/hombre-caiman/assets/audio/el/master.wav
 videos/hombre-caiman/renders/snap*/
 videos/hombre-caiman/renders/final/
 videos/hombre-caiman/renders/*.log
+
+# Ep. 9 El Hombre Caimán
+videos/hombre-caiman/.hyperframes/
+videos/hombre-caiman/node_modules/
+videos/hombre-caiman/renders/*.mp4
+videos/hombre-caiman/renders/work-*/
+videos/hombre-caiman/renders/.*hf-transaction-*/
+videos/hombre-caiman/assets/audio/el/master.wav
+videos/hombre-caiman/renders/snap*/
+videos/hombre-caiman/renders/final/
+videos/hombre-caiman/renders/final_chk/
+videos/hombre-caiman/renders/*.log
