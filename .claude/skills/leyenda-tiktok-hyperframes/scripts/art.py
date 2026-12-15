@@ -28,6 +28,7 @@ def defs(p, pal="night"):
         f'<radialGradient id="{p}-mglow"><stop offset="0" stop-color="#f6f1de" stop-opacity=".6"/><stop offset="1" stop-color="#f6f1de" stop-opacity="0"/></radialGradient>',
         f'<radialGradient id="{p}-sun"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>',
         f'<radialGradient id="{p}-aura"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".42"/><stop offset=".6" stop-color="#cfe0ff" stop-opacity=".14"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>',
+        f'<radialGradient id="{p}-fire"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset=".3" stop-color="#ff9a30" stop-opacity=".5"/><stop offset=".65" stop-color="#ff5a14" stop-opacity=".17"/><stop offset="1" stop-color="#ff4a10" stop-opacity="0"/></radialGradient>',
         f'<radialGradient id="{p}-lamp"><stop offset="0" stop-color="#ffd27a" stop-opacity=".7"/><stop offset=".45" stop-color="#ffb347" stop-opacity=".25"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>',
         f'<linearGradient id="{p}-dress" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9bbd6"/></linearGradient>',
         f'<radialGradient id="{p}-skin" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient>',
@@ -1655,3 +1656,177 @@ def latigo(x, y, s=1.0, rot=0, cls=None, col="#3a2616"):
 
 def cuerda_vueltas(x, y, w=70, n=4, gap=22, col="#8a6a3a"):
     return "".join(f'<path d="M{x - w} {y + k * gap} Q{x} {y + k * gap + 14} {x + w} {y + k * gap}" stroke="{col}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M{x - w} {y + k * gap + 3} Q{x} {y + k * gap + 17} {x + w} {y + k * gap + 3}" stroke="#2a1c0e" stroke-width="2" fill="none" opacity=".5"/>' for k in range(n))
+
+
+# ====================================================================== LA CANDILEJA (episodio 7)
+# Bola de fuego con el rostro de una anciana, la abuela, la finca con puerta que se abre y se cierra, el cuarto con cama, llave y cerradura.
+# El fuego es la fuente de luz de la imagen: llama() lleva su propio resplandor ({i}-glow) y luz_suelo() pinta el charco de luz en el suelo.
+CD = dict(o="#ff4a10", m="#ff8a1e", i="#ffc83a", c="#fff0b8")
+TINT["fuego"] = "1.0 0 0 0 0.04  0 0.78 0 0 0.0  0 0 0.5 0 0.0  0 0 0 1 0"
+PAL["interior"] = dict(sky=("#1a0e0a", "#2c1a12", "#4a2a1a"), ground="#2a1a10", tint="amber")
+
+_FL_OUT = "M0 -215 C14 -170 30 -148 56 -124 C100 -84 118 -30 106 28 C94 86 50 124 0 124 C-50 124 -94 86 -106 28 C-118 -30 -100 -84 -56 -124 C-30 -148 -14 -170 0 -215Z"
+
+def _rostro_abuela(i, eyes="closed", mouth="calm"):
+    """el rostro de la anciana dentro de la llama (centrado en (0,20), ~100 px de alto). {i}-ec ojos cerrados, {i}-eo abiertos, {i}-mo boca, {i}-mo2 boca abierta"""
+    g = f'<g id="{i}-face"><path d="M-46 14 Q-54 -44 0 -48 Q54 -44 46 14 Q38 -22 0 -26 Q-38 -22 -46 14Z" fill="#fff6e6"/><circle cx="0" cy="-62" r="19" fill="#fff6e6"/>'
+    g += '<ellipse cx="0" cy="22" rx="40" ry="50" fill="#ffd8a0" stroke="#e8801e" stroke-width="3"/><ellipse cx="-14" cy="6" rx="22" ry="26" fill="#fff0cc" opacity=".45"/>'
+    g += '<path d="M-26 -8 Q-14 -14 -4 -9 M4 -9 Q14 -14 26 -8" stroke="#b5521a" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+    g += f'<g id="{i}-ec" opacity="{1 if eyes == "closed" else 0}"><path d="M-25 12 Q-15 21 -5 12" stroke="#6a2410" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M5 12 Q15 21 25 12" stroke="#6a2410" stroke-width="3.8" fill="none" stroke-linecap="round"/></g>'
+    g += (f'<g id="{i}-eo" opacity="{1 if eyes == "open" else 0}"><ellipse cx="-15" cy="13" rx="10" ry="7.5" fill="#fffbe8"/><ellipse cx="15" cy="13" rx="10" ry="7.5" fill="#fffbe8"/>'
+          '<circle cx="-15" cy="13" r="4.2" fill="#3a1204"/><circle cx="15" cy="13" r="4.2" fill="#3a1204"/><circle cx="-13.6" cy="11.6" r="1.4" fill="#fff"/><circle cx="16.4" cy="11.6" r="1.4" fill="#fff"/></g>')
+    g += '<path d="M0 16 Q-7 34 2 40" stroke="#c8601a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-33 26 q5 9 0 17 M33 26 q-5 9 0 17 M-18 -22 q18 -6 36 0" stroke="#c8601a" stroke-width="2.4" fill="none" opacity=".7"/>'
+    g += f'<path id="{i}-mo" d="M-13 54 Q0 59 13 54" stroke="#8a2a10" stroke-width="3.8" fill="none" stroke-linecap="round" opacity="{0 if mouth == "open" else 1}"/>'
+    g += f'<ellipse id="{i}-mo2" cx="0" cy="57" rx="11" ry="15" fill="#4a1004" opacity="{1 if mouth == "open" else 0}"/></g>'
+    return g
+
+def llama(i, p, x, y, s=1.0, flip=1, face=None, eyes="closed", mouth="calm", glow=True, r_glow=340, tongues=True):
+    """la Candileja: bola de fuego con la punta hacia arriba. Núcleo en (0,0); punta en y≈-215, base en y≈124. face=None|'abuela'.
+    ids: {i}-glow {i}-fa {i}-fb {i}-fc (capas, parpadean) {i}-tl {i}-tr (lenguas) {i}-face {i}-ec {i}-eo {i}-mo {i}-mo2. Úsala dentro de MV() (envoltorio sin transform) si la vas a mover."""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s * flip},{s})"><g id="{i}">'
+    if glow: g += f'<g id="{i}-glow"><circle cx="0" cy="-20" r="{r_glow}" fill="url(#{p}-fire)"/></g>'
+    if tongues:
+        g += f'<g id="{i}-tl"><path d="M-92 -40 C-134 -98 -112 -152 -76 -200 C-74 -152 -50 -128 -44 -96Z" fill="{CD["o"]}"/></g>'
+        g += f'<g id="{i}-tr"><path d="M92 -40 C134 -98 112 -152 76 -200 C74 -152 50 -128 44 -96Z" fill="{CD["o"]}"/></g>'
+    g += f'<g id="{i}-fa"><path d="{_FL_OUT}" fill="{CD["o"]}"/></g>'
+    g += f'<g id="{i}-fb"><g transform="translate(0,26) scale(.8)"><path d="{_FL_OUT}" fill="{CD["m"]}"/></g></g>'
+    g += f'<g id="{i}-fc"><g transform="translate(0,48) scale(.58)"><path d="{_FL_OUT}" fill="{CD["i"]}"/></g></g>'
+    if face == "abuela":
+        g += f'<ellipse cx="0" cy="26" rx="58" ry="74" fill="{CD["c"]}" opacity=".9"/>' + _rostro_abuela(i, eyes, mouth)
+    else:
+        g += f'<ellipse cx="0" cy="40" rx="42" ry="58" fill="{CD["c"]}"/>'
+    return g + '</g></g>'
+
+def llama_chica(x, y, s=1.0, cls=None, col=None):
+    """llamita (vela, fuego a los pies): base en (x,y), punta en y-110·s"""
+    return (f'<g transform="translate({x},{y}) scale({s})"' + (f' class="{cls}"' if cls else "") +
+            f'><path d="M0 -112 C10 -80 26 -62 26 -32 C26 -10 14 0 0 0 C-14 0 -26 -10 -26 -32 C-26 -62 -10 -80 0 -112Z" fill="{col or CD["m"]}"/>'
+            f'<path d="M0 -76 C6 -56 15 -46 15 -26 C15 -10 8 0 0 0 C-8 0 -15 -10 -15 -26 C-15 -46 -6 -56 0 -76Z" fill="{CD["i"]}"/><ellipse cx="0" cy="-12" rx="7" ry="11" fill="{CD["c"]}"/></g>')
+
+def luz_suelo(p, cx, cy, rx, ry, cls="lz", op=.8):
+    """charco de luz del fuego sobre el suelo (elipse con degradado)"""
+    return f'<g transform="translate({cx},{cy}) scale(1,{ry / rx:.4f})"><circle class="{p}-{cls}" cx="0" cy="0" r="{rx}" fill="url(#{p}-fire)" opacity="{op}"/></g>'
+
+def brasas(p, n, seed, x0=0, x1=1080, y0=900, y1=1500, cls="emb", col="#ffb347"):
+    """brasas que suben (clase .{p}-emb: anímalas con EMBERS())"""
+    r = R(seed); out = []
+    for k in range(n):
+        x = r.uniform(x0, x1); y = r.uniform(y0, y1); rr = r.uniform(2.6, 6.4)
+        out.append(f'<g class="{p}-{cls}"><circle cx="{x:.0f}" cy="{y:.0f}" r="{rr * 3:.1f}" fill="{col}" opacity=".28"/><circle cx="{x:.0f}" cy="{y:.0f}" r="{rr:.1f}" fill="#ffe7a0"/></g>')
+    return "".join(out)
+
+def corazon(x, y, s=1.0, col="#ff6a86", cls=None, rot=0):
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"' + (f' class="{cls}"' if cls else "") +
+            f'><path d="M0 34 C-60 -6 -34 -50 0 -20 C34 -50 60 -6 0 34Z" fill="{col}"/><path d="M-22 -20 Q-34 -26 -36 -8" stroke="#fff" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/></g>')
+
+def jarra(x, y, s=1.0, rot=0, broken=False, col="#b5653a", dk="#7a3a1e"):
+    """jarra de barro; broken=True la deja hecha pedazos en el suelo"""
+    if not broken:
+        return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><ellipse cx="0" cy="4" rx="46" ry="9" fill="#000" opacity=".28"/>'
+                f'<path d="M-20 -118 Q-24 -100 -44 -80 C-60 -50 -52 -6 -34 0 L34 0 C52 -6 60 -50 44 -80 Q24 -100 20 -118Z" fill="{col}"/><ellipse cx="0" cy="-118" rx="22" ry="7" fill="{dk}"/>'
+                f'<path d="M-30 -60 Q0 -48 30 -60" stroke="{dk}" stroke-width="5" fill="none"/><path d="M-36 -78 Q-44 -40 -30 -10" stroke="#fff" stroke-width="5" opacity=".25" fill="none" stroke-linecap="round"/></g>')
+    sh = [(-46, -4, -20, 24), (-12, -2, 14, -30), (24, -6, -8, 40), (52, -2, 28, 14), (-28, -20, 12, -62), (6, -22, -34, 50)]
+    return (f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="4" rx="80" ry="10" fill="#000" opacity=".25"/>' +
+            "".join(f'<path d="M0 0 L{22 - k * 2} -6 L{8 + k} -26Z" transform="translate({a},{b}) rotate({c})" fill="{col if k % 2 else dk}"/>' for k, (a, b, c, _) in enumerate(sh)) + '</g>')
+
+def moneda(x, y, s=1.0, rot=0, cls=None):
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"' + (f' class="{cls}"' if cls else "") +
+            '><circle r="22" fill="#d8a82a"/><circle r="22" fill="none" stroke="#fff0a8" stroke-width="3" opacity=".7"/><circle r="14" fill="none" stroke="#a87a14" stroke-width="2.4"/><path d="M-6 -8 L6 8 M6 -8 L-6 8" stroke="#a87a14" stroke-width="2.6"/></g>')
+
+def bolsa_monedas(x, y, s=1.0, rot=0):
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><ellipse cx="0" cy="4" rx="54" ry="9" fill="#000" opacity=".28"/>'
+            '<path d="M-14 -88 Q-60 -40 -52 -4 Q0 12 52 -4 Q60 -40 14 -88Z" fill="#7a5a34"/><path d="M-16 -88 Q0 -76 16 -88" stroke="#3a2614" stroke-width="7" fill="none"/>'
+            '<path d="M-14 -92 L-24 -112 M14 -92 L24 -112" stroke="#3a2614" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-36" r="18" fill="#d8a82a"/><path d="M-6 -42 L6 -30 M6 -42 L-6 -30" stroke="#8a6414" stroke-width="3"/></g>')
+
+def zzz(x, y, s=1.0, cls="zz", col="#dfe9ff"):
+    return "".join(f'<text class="{cls}" x="{x + k * 34 * s:.0f}" y="{y - k * 44 * s:.0f}" font-family="Oswald,sans-serif" font-weight="700" font-size="{(48 + k * 16) * s:.0f}" fill="{col}" text-anchor="middle">Z</text>' for k in range(3))
+
+def globo(x, y, w, h, text, tail=(0, 1), size=84, col="#fff7e6", ink="#2a1c14", i=None, rx=36, stroke="#2a1c14"):
+    """globo de diálogo centrado en (x,y); tail=(dx_dir, dy_dir) hacia donde apunta la colita (-1/0/1). El texto lleva id {i}-tx"""
+    tx = tail[0] * (w * .28); ty = tail[1] * (h / 2)
+    ty2 = ty + tail[1] * 54; tx2 = tx + tail[0] * 40
+    idg = f' id="{i}"' if i else ""
+    return (f'<g{idg}><path d="M{tx - 22:.0f} {ty:.0f} L{tx2:.0f} {ty2:.0f} L{tx + 22:.0f} {ty:.0f}Z" transform="translate({x},{y})" fill="{col}" stroke="{stroke}" stroke-width="5" stroke-linejoin="round"/>'
+            f'<rect x="{x - w / 2:.0f}" y="{y - h / 2:.0f}" width="{w}" height="{h}" rx="{rx}" fill="{col}" stroke="{stroke}" stroke-width="5"/>'
+            f'<path d="M{tx - 16:.0f} {ty:.0f} L{tx + 16:.0f} {ty:.0f}" transform="translate({x},{y})" stroke="{col}" stroke-width="9"/>'
+            f'<text id="{i or "gb"}-tx" x="{x}" y="{y + size * .34:.0f}" font-family="Oswald,sans-serif" font-weight="700" font-size="{size}" fill="{ink}" text-anchor="middle">{text}</text></g>')
+
+def llave(x, y, s=1.0, rot=0, cls=None, col="#c9a24a", dk="#7a5a1a"):
+    """llave antigua: aro a la izquierda, paletón a la derecha, centrada en (x,y)"""
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"' + (f' class="{cls}"' if cls else "") +
+            f'><circle cx="-110" cy="0" r="44" fill="none" stroke="{col}" stroke-width="20"/><circle cx="-110" cy="0" r="44" fill="none" stroke="{dk}" stroke-width="4" opacity=".5"/>'
+            f'<rect x="-70" y="-9" width="190" height="18" rx="6" fill="{col}"/><rect x="-70" y="-9" width="190" height="7" rx="3" fill="#fff" opacity=".25"/>'
+            f'<path d="M84 9 L84 44 L104 44 L104 9Z M108 9 L108 32 L124 32 L124 9Z" fill="{col}"/><path d="M-110 -44 L-110 -30" stroke="#fff" stroke-width="5" opacity=".4"/></g>')
+
+def cerradura(x, y, s=1.0, col="#2a2018", plate="#8a6a34"):
+    """placa de cerradura con ojo de llave en (x,y)"""
+    return (f'<g transform="translate({x},{y}) scale({s})"><rect x="-58" y="-96" width="116" height="192" rx="26" fill="{plate}"/><rect x="-58" y="-96" width="116" height="192" rx="26" fill="none" stroke="#e8c878" stroke-width="5" opacity=".5"/>'
+            f'<circle cx="-30" cy="-68" r="6" fill="#3a2a10"/><circle cx="30" cy="-68" r="6" fill="#3a2a10"/><circle cx="-30" cy="68" r="6" fill="#3a2a10"/><circle cx="30" cy="68" r="6" fill="#3a2a10"/>'
+            f'<circle cx="0" cy="-12" r="19" fill="{col}"/><path d="M-9 -4 L-14 44 L14 44 L9 -4Z" fill="{col}"/></g>')
+
+def finca(i, p, x, y, s=1.0, lit=True, wall="#efe4cf", roof="#a8452f", zocalo="#5f7fa0", door_col="#5a3a22", seed=3, interior="#ffb347"):
+    """casa de finca campesina (muros blancos, zócalo azul, techo de teja, corredor). Puerta central que se abre/cierra: grupo {i}-door (escala X con transformOrigin '0% 50%'),
+    interior {i}-in (luz cálida detrás), derrame de luz {i}-spill (opacity 0 de salida), ventanas {i}-win. Pies en (x,y), ancho ≈ 520, alto ≈ 350."""
+    r = R(seed); o = f'<g class="{p}-house" transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="8" rx="300" ry="16" fill="#000" opacity=".3"/>'
+    o += f'<rect x="-230" y="-230" width="460" height="230" fill="{wall}"/><rect x="-230" y="-46" width="460" height="46" fill="{zocalo}"/><rect x="-230" y="-232" width="460" height="10" fill="#000" opacity=".1"/>'
+    o += f'<path d="M-282 -222 L-180 -332 L180 -332 L282 -222Z" fill="{roof}"/><path d="M-282 -222 L-180 -332 L-180 -318 L-266 -224Z" fill="#fff" opacity=".13"/>'
+    for k in range(-6, 7): o += f'<path d="M{k * 42} -224 L{k * 28} -330" stroke="#000" stroke-opacity=".16" stroke-width="3"/>'
+    o += f'<rect x="-282" y="-226" width="564" height="10" fill="#6a2a1e"/>'
+    wc = "#ffd27a" if lit else "#27324a"
+    for wx in (-168, 108):
+        o += f'<rect x="{wx - 6}" y="-188" width="78" height="96" fill="#4a3320"/><rect id="{i}-win{(wx > 0) + 0}" x="{wx}" y="-182" width="66" height="84" fill="{wc}"/><path d="M{wx + 33} -182 L{wx + 33} -98 M{wx} -140 L{wx + 66} -140" stroke="#4a3320" stroke-width="5"/>'
+        if lit: o += f'<circle cx="{wx + 33}" cy="-140" r="96" fill="url(#{p}-lamp)" opacity=".55"/>'
+    o += f'<rect x="-50" y="-186" width="100" height="186" fill="#2a1a10"/><rect id="{i}-in" x="-44" y="-180" width="88" height="180" fill="{interior}" opacity=".0"/>'
+    o += (f'<g id="{i}-door"><rect x="-44" y="-180" width="88" height="180" fill="{door_col}"/><path d="M-14 -180 L-14 0 M16 -180 L16 0" stroke="#000" stroke-opacity=".22" stroke-width="3"/>'
+          f'<rect x="-44" y="-180" width="88" height="180" fill="none" stroke="#3a2412" stroke-width="5"/><circle cx="28" cy="-86" r="6" fill="#d8b36a"/><rect x="-40" y="-160" width="80" height="6" fill="#000" opacity=".12"/></g>')
+    o += f'<path id="{i}-spill" d="M-44 0 L44 0 L190 150 L-190 150Z" fill="url(#{p}-fire)" opacity="0"/>'
+    for k in (-196, 196): o += f'<path d="M{k - 16} -214 L{k + 16} -214 L{k + 11} -194 L{k - 11} -194Z" fill="#b5532f"/><circle cx="{k}" cy="-224" r="14" fill="{r.choice(["#e0457b", "#f2c14e", "#e86f3c"])}"/>'
+    return o + '</g>'
+
+def cuarto(p, wall="#4a2e1c", floor="#2a1a10", win="#0a1430", win_xy=(780, 480, 220, 300), planks=True, lamp=False):
+    """interior de un cuarto de finca (pared de tablas, piso, ventana id {p}-win). El fondo ocupa los 1080×1920"""
+    wx, wy, ww, wh = win_xy
+    o = f'<rect width="1080" height="1920" fill="{wall}"/><rect y="1380" width="1080" height="540" fill="{floor}"/><rect y="1372" width="1080" height="14" fill="#000" opacity=".3"/>'
+    if planks:
+        for k in range(0, 1080, 90): o += f'<path d="M{k} 0 L{k} 1380" stroke="#000" stroke-opacity=".2" stroke-width="4"/>'
+        for k in range(1380, 1920, 70): o += f'<path d="M0 {k} L1080 {k + 26}" stroke="#000" stroke-opacity=".16" stroke-width="3"/>'
+    o += f'<rect x="{wx - 16}" y="{wy - 16}" width="{ww + 32}" height="{wh + 32}" fill="#2a1a10"/><rect id="{p}-win" x="{wx}" y="{wy}" width="{ww}" height="{wh}" fill="{win}"/>'
+    o += f'<path d="M{wx + ww / 2} {wy} L{wx + ww / 2} {wy + wh} M{wx} {wy + wh / 2} L{wx + ww} {wy + wh / 2}" stroke="#2a1a10" stroke-width="8"/>'
+    return o
+
+def cama(i, p, x, y, s=1.0, who="abuela", cover="#7a3a4a", sheet="#e8dcc0", wood="#3a2412", asleep=True, flip=1):
+    """cama de lado con una persona durmiendo: cabecera a la izquierda, almohada, cabeza (con moño blanco si who='abuela') y cobija. Pies de la cama en (x,y). Ancho ≈ 520."""
+    g = f'<g transform="translate({x},{y}) scale({s * flip},{s})"><ellipse cx="0" cy="8" rx="290" ry="16" fill="#000" opacity=".35"/>'
+    g += f'<rect x="-270" y="-250" width="30" height="250" rx="10" fill="{wood}"/><rect x="-278" y="-262" width="46" height="26" rx="10" fill="{wood}"/><rect x="250" y="-110" width="24" height="110" rx="8" fill="{wood}"/>'
+    g += f'<rect x="-250" y="-120" width="506" height="48" rx="10" fill="{wood}"/><rect x="-250" y="-72" width="22" height="72" fill="{wood}"/><rect x="232" y="-72" width="22" height="72" fill="{wood}"/>'
+    g += f'<rect x="-240" y="-168" width="486" height="56" rx="16" fill="{sheet}"/><ellipse cx="-170" cy="-186" rx="70" ry="30" fill="#f6efe0"/><path d="M-224 -192 Q-170 -214 -116 -192" stroke="#000" stroke-opacity=".1" stroke-width="4" fill="none"/>'
+    skin = "#c98f6a" if who == "abuela" else "#cf9672"
+    hair = "#f1f1f1" if who == "abuela" else "#1a1410"
+    g += f'<g id="{i}-head"><circle cx="-168" cy="-222" r="44" fill="{skin}"/><path d="M-212 -226 Q-208 -274 -166 -268 Q-130 -262 -124 -232 Q-142 -250 -166 -246 Q-196 -250 -212 -226Z" fill="{hair}"/>'
+    if who == "abuela": g += f'<circle cx="-198" cy="-272" r="19" fill="{hair}"/>'
+    g += ('<path d="M-186 -218 Q-176 -210 -166 -218" stroke="#3a1a10" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M-148 -216 Q-139 -209 -130 -216" stroke="#3a1a10" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+          '<path d="M-168 -206 Q-163 -198 -156 -203" stroke="#a8603a" stroke-width="3" fill="none"/><path d="M-174 -190 Q-160 -184 -146 -190" stroke="#8a3a2a" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>')
+    g += f'<g id="{i}-cov"><path d="M-130 -216 Q-60 -250 40 -236 Q150 -222 250 -186 L250 -112 L-130 -112Z" fill="{cover}"/><path d="M-100 -208 Q-40 -232 30 -222" stroke="#fff" stroke-opacity=".22" stroke-width="6" fill="none"/>'
+    g += f'<path d="M-130 -190 Q-60 -196 40 -196 Q150 -190 250 -170" stroke="#000" stroke-opacity=".16" stroke-width="5" fill="none"/><path d="M60 -230 Q70 -170 64 -112 M150 -218 Q160 -160 156 -112" stroke="#000" stroke-opacity=".14" stroke-width="5" fill="none"/></g></g>'
+    return g
+
+def mesita_vela(i, p, x, y, s=1.0, lit=True):
+    """mesita de noche con una vela; la llama es {i}-fl (apágala con opacity 0)"""
+    g = f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="8" rx="70" ry="10" fill="#000" opacity=".3"/><rect x="-54" y="-150" width="108" height="150" rx="8" fill="#4a2e1c"/><rect x="-54" y="-150" width="108" height="14" fill="#6a4426"/><rect x="-40" y="-110" width="80" height="56" rx="5" fill="#3a2412"/><circle cx="0" cy="-82" r="5" fill="#c9a24a"/>'
+    g += '<rect x="-14" y="-206" width="28" height="56" rx="4" fill="#efe3c0"/><path d="M-14 -200 Q-4 -190 -14 -176" stroke="#cdbd96" stroke-width="3" fill="none"/>'
+    if lit: g += f'<circle id="{i}-lg" cx="0" cy="-236" r="150" fill="url(#{p}-fire)" opacity=".8"/><g id="{i}-fl">{llama_chica(0, -206, .46)}</g>'
+    return g + '</g>'
+
+def tumba_cruz(x, y, s=1.0, col="#6a4a2a", cls=None):
+    return (f'<g transform="translate({x},{y}) scale({s})"' + (f' class="{cls}"' if cls else "") + f'><ellipse cx="0" cy="6" rx="110" ry="14" fill="#000" opacity=".35"/><path d="M-90 4 Q0 -28 90 4 L80 18 L-80 18Z" fill="#241a14"/>'
+            f'<rect x="-10" y="-210" width="20" height="214" fill="{col}"/><rect x="-62" y="-166" width="124" height="18" fill="{col}"/><path d="M-10 -210 L-10 0" stroke="#fff" stroke-opacity=".15" stroke-width="4"/></g>')
+
+def hamaca(i, p, x, y, s=1.0, kid=True, col="#c9732a", seed=2):
+    """hamaca colgada entre dos postes (x,y = centro del suelo). Con kid=True lleva un niño tumbado con el sombrero sobre la cara. Grupo balanceable {i}-sw (rotación con transformOrigin '50% 0%')"""
+    g = f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="8" rx="300" ry="14" fill="#000" opacity=".28"/><rect x="-292" y="-300" width="22" height="304" rx="8" fill="#4a3320"/><rect x="270" y="-300" width="22" height="304" rx="8" fill="#4a3320"/>'
+    g += f'<g id="{i}-sw"><path d="M-270 -280 Q0 -90 270 -280 L270 -262 Q0 -60 -270 -262Z" fill="{col}"/><path d="M-250 -266 Q0 -86 250 -266" stroke="#fff" stroke-width="4" stroke-dasharray="14 12" fill="none" opacity=".4"/>'
+    g += '<path d="M-270 -290 L-292 -312 M270 -290 L292 -312" stroke="#2a1c10" stroke-width="5"/>'
+    if kid:
+        g += '<g transform="translate(0,-148)"><path d="M-110 -2 Q-6 22 104 -2 L100 -34 Q-6 -10 -106 -34Z" fill="#e8dcc0"/><ellipse cx="-70" cy="-34" rx="44" ry="26" fill="#cf9672"/>'
+        g += '<path d="M-26 -40 Q34 -60 94 -40 L96 -8 Q34 -18 -26 -8Z" fill="#4a3a30"/><ellipse cx="-92" cy="-44" rx="40" ry="14" fill="#e6cc9c" transform="rotate(-8 -92 -44)"/><path d="M-126 -50 Q-92 -78 -56 -52" fill="#e6cc9c"/></g>'
+    return g + '</g></g>'

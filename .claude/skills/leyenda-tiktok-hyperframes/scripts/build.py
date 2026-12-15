@@ -37,14 +37,18 @@ def TO(sel, b, pos): return f"tl.to({J(sel)},{J(b)},{pos:.3f});\n"
 def SET(sel, b, pos): return f"tl.set({J(sel)},{J(b)},{pos:.3f});\n"
 
 # --- (ep. 4-5) mover/escalar un rig SIN el salto de origen de GSAP: el rig va en un <g id="{i}-mv"> sin transform
+# --- MV/MOVE v2 (ep. 7): traslación en {i}-mv (sin origen) y escala en {i}-sc (svgOrigin 0 0): sin acoplamiento de origen entre x/y y scale
+# (con un solo envoltorio, las cadenas de tweens x/y/scale con svgOrigin dejaban la figura en sitios equivocados)
 def MV(i, rig):
-    """envoltorio sin transform; dibuja el rig en (0,0) con su escala y anima el envoltorio con MOVE()"""
-    return f'<g id="{i}-mv">{rig}</g>'
+    """envoltorio doble sin transform: {i}-mv (x,y) > {i}-sc (scale). Dibuja el rig en (0,0) a escala 1 y muévelo con MOVE/PLACE"""
+    return f'<g id="{i}-mv"><g id="{i}-sc">{rig}</g></g>'
 
-def MOVE(i, x0, x1, t0, t1, y0=0, y1=None, s0=None, s1=None, ease="none"):
-    a = {"smoothOrigin": False, "svgOrigin": "0 0", "x": x0, "y": y0}; b = {"smoothOrigin": False, "x": x1, "y": y0 if y1 is None else y1, "duration": t1 - t0, "ease": ease}
-    if s0 is not None: a["scale"] = s0; b["scale"] = s0 if s1 is None else s1
-    return FT(f"#{i}-mv", a, b, t0)
+def MOVE(i, x0, x1, t0, t1, y0=0, y1=None, s0=None, s1=None, ease="none", imm=True):
+    y1v = y0 if y1 is None else y1; du = round(max(.01, t1 - t0), 3)
+    js = FT(f"#{i}-mv", {"x": x0, "y": y0}, {"x": x1, "y": y1v, "duration": du, "ease": ease, "immediateRender": imm}, round(t0, 3))
+    if s0 is not None:
+        js += FT(f"#{i}-sc", {"scale": s0, "svgOrigin": "0 0"}, {"scale": s0 if s1 is None else s1, "duration": du, "ease": ease, "immediateRender": imm}, round(t0, 3))
+    return js
 def CAM(sid, z0=1.0, z1=1.1, x0=0, x1=0, y0=0, y1=0, ease="none", t0=0, t1=None):
     t1 = DUR[sid] if t1 is None else t1
     return FT(f"#{sid}-cam", {"scale": z0, "x": x0, "y": y0}, {"scale": z1, "x": x1, "y": y1, "duration": t1 - t0, "ease": ease}, t0)
