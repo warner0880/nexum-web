@@ -105,3 +105,12 @@ videos/cura-sin-cabeza/assets/audio/el/master.wav
 videos/cura-sin-cabeza/renders/snap*/
 videos/cura-sin-cabeza/renders/final/
 videos/cura-sin-cabeza/renders/*.log
+videos/hombre-caiman/.hyperframes/
+videos/hombre-caiman/node_modules/
+videos/hombre-caiman/renders/*.mp4
+videos/hombre-caiman/renders/work-*/
+videos/hombre-caiman/renders/.*hf-transaction-*/
+videos/hombre-caiman/assets/audio/el/master.wav
+videos/hombre-caiman/renders/snap*/
+videos/hombre-caiman/renders/final/
+videos/hombre-caiman/renders/*.log
