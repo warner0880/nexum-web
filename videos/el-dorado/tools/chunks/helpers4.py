@@ -159,3 +159,8 @@ def ANDES_JS(p, d, amp=60):
     js = FT(f".{p}-wisp", {"x": -60}, {"x": 60, "duration": d, "ease": "none"}, 0) + FOG(p, 120)
     for k in range(5): js += PAR(p, f"mt{k}", -amp * (.2 + k * .25) * .5, amp * (.2 + k * .25) * .5, d)
     return js
+
+def scrim(p, y0=740, y1=1120, op=.34, col="#0c1024"):
+    """Velo oscuro suave tras la franja de subtítulos (y≈830-1030) para fondos claros (contraste de las palabras aún no dichas)."""
+    return (f'<defs><linearGradient id="{p}-scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset=".5" stop-color="{col}" stop-opacity="{op}"/>'
+            f'<stop offset="1" stop-color="{col}" stop-opacity="0"/></linearGradient></defs><rect x="0" y="{y0}" width="1080" height="{y1 - y0}" fill="url(#{p}-scr)"/>')

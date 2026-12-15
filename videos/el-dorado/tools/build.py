@@ -482,6 +482,11 @@ def ANDES_JS(p, d, amp=60):
     for k in range(5): js += PAR(p, f"mt{k}", -amp * (.2 + k * .25) * .5, amp * (.2 + k * .25) * .5, d)
     return js
 
+def scrim(p, y0=740, y1=1120, op=.34, col="#0c1024"):
+    """Velo oscuro suave tras la franja de subtítulos (y≈830-1030) para fondos claros (contraste de las palabras aún no dichas)."""
+    return (f'<defs><linearGradient id="{p}-scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset=".5" stop-color="{col}" stop-opacity="{op}"/>'
+            f'<stop offset="1" stop-color="{col}" stop-opacity="0"/></linearGradient></defs><rect x="0" y="{y0}" width="1080" height="{y1 - y0}" fill="url(#{p}-scr)"/>')
+
 # =========================================================== ESCENAS 1-11 · gancho, Guatavita, la ceremonia (cacique, pueblo, resina, polvo de oro)
 def LG(p, pal="dawn", hz=1010, seed=3, **kw):
     return BG_LAGO(p, pal, hz, seed=seed, **kw)
@@ -513,7 +518,7 @@ def s02():
 # ---------------------------------------------------------------- 3 · «en las montañas de Colombia»
 def s03():
     p = "s03"; d = DUR[p]
-    s = BG_ANDES(p, "dawn", 3, (540, 760, 70))
+    s = BG_ANDES(p, "dawn", 3, (540, 760, 70)) + scrim(p)
     html, css = TITLE2(p, "EN LAS MONTAÑAS", "DE COLOMBIA", 292, 104, "#f6f1de", "#ffcf6e")
     js = CAM(p, 1.0, 1.14, 0, 0, 0, -20, "power1.inOut") + ANDES_JS(p, d) + TIN(f"#{p}-t", .2, d - .6) + FLOCK(p, .2, d + .4, 9, "flock", -300, 1500, 24, .3)
     return wrap(p, s, js, html, css)
@@ -802,10 +807,10 @@ def s23():
 # ---------------------------------------------------------------- 24 · «se perdieron buscando»: la niebla se los traga
 def s24():
     p = "s24"; d = DUR[p]
-    s = BG_ANDES(p, "dawn", 24, (540, 800, 60), flock=False) + '<rect y="1620" width="1080" height="300" fill="#0f1a24"/>'
+    s = BG_ANDES(p, "dawn", 24, (540, 800, 60), flock=False) + scrim(p, 700, 1120, .42) + '<rect y="1620" width="1080" height="300" fill="#0f1a24"/>'
     s += MV("a1", conquistador("a1", p, 0, 0, 1.0, 1, "dusk", "front", "scared")) + MV("a2", conquistador("a2", p, 0, 0, 1.0, -1, "dusk", "side", "calm")) + MV("a3", conquistador("a3", p, 0, 0, 1.0, 1, "dusk", "back", "calm"))
-    s += fog(p, [1100, 1300, 1500, 1700], .5, "#e8dcd0", "fogc", 24)
-    s += "".join(f'<text class="{p}-q" x="{x}" y="{y}" font-family="Oswald,sans-serif" font-weight="700" font-size="{sz}" fill="#ffcf6e" text-anchor="middle" opacity="0">?</text>' for x, y, sz in ((300, 1190, 120), (560, 1130, 150), (800, 1210, 110)))
+    s += fog(p, [1250, 1400, 1550, 1700], .45, "#e8dcd0", "fogc", 24)
+    s += "".join(f'<text class="{p}-q" x="{x}" y="{y}" font-family="Oswald,sans-serif" font-weight="700" font-size="{sz}" fill="#ffe08a" stroke="#3a2a10" stroke-width="5" paint-order="stroke" text-anchor="middle" opacity="0">?</text>' for x, y, sz in ((300, 1235, 110), (560, 1215, 130), (800, 1245, 100)))
     html, css, tj = NOMBRE(p, "SE PERDIERON", 300, 124, "#ffcf6e", .1, d - .45)
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + ANDES_JS(p, d) + tj + FT(f".{p}-fogc", {"x": -90, "opacity": .2}, {"x": 90, "opacity": .75, "duration": d, "ease": "none"}, 0)
     js += MOVE("a1", 300, 300, 0, d, 1680, 1680, 1.2, 1.2, "none") + MOVE("a2", 800, 800, 0, d, 1660, 1660, 1.15, 1.15, "none") + MOVE("a3", 560, 560, 0, d, 1560, 1560, .9, .9, "none")

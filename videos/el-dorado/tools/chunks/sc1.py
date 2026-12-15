@@ -30,7 +30,7 @@ def s02():
 # ---------------------------------------------------------------- 3 · «en las montañas de Colombia»
 def s03():
     p = "s03"; d = DUR[p]
-    s = BG_ANDES(p, "dawn", 3, (540, 760, 70))
+    s = BG_ANDES(p, "dawn", 3, (540, 760, 70)) + scrim(p)
     html, css = TITLE2(p, "EN LAS MONTAÑAS", "DE COLOMBIA", 292, 104, "#f6f1de", "#ffcf6e")
     js = CAM(p, 1.0, 1.14, 0, 0, 0, -20, "power1.inOut") + ANDES_JS(p, d) + TIN(f"#{p}-t", .2, d - .6) + FLOCK(p, .2, d + .4, 9, "flock", -300, 1500, 24, .3)
     return wrap(p, s, js, html, css)
