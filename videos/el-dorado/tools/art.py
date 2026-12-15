@@ -249,7 +249,7 @@ def mouth_svg(state="calm"):
 
 def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, skin="#c98f6a", hair="#1a1410",
            shirt="#efe6d2", pants="#3b3029", poncho=None, skirt="#a8452f", flip=1, tint=None, old=False,
-           look=0, hold=None, shadow=True, kidk=False, ext="", hairstyle="long", vest=None, apron=None, mustache=False, scarf=None, flower=None):
+           look=0, hold=None, shadow=True, kidk=False, ext="", hairstyle="long", vest=None, apron=None, mustache=False, scarf=None, flower=None, bext="", hext=""):
     """persona completa con rig: {i}-body {i}-head {i}-eyes {i}-aL {i}-aR {i}-lL {i}-lR.  kind: man|woman|kid"""
     hs = 1.0 if not kidk else 1.18      # cabeza más grande en niños
     body_w = 42 if kind == "man" else 34
@@ -303,7 +303,7 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
               f'<path d="M-24 -172 Q0 -150 24 -172" stroke="{apron}" stroke-width="6" fill="none"/><path d="M-36 -34 Q0 -22 36 -34" stroke="#000" stroke-opacity=".12" stroke-width="4" fill="none"/>')
     if scarf:      # pañuelo al cuello
         g += f'<path d="M-30 -228 Q0 -214 30 -228 L10 -190 L0 -178 L-10 -190Z" fill="{scarf}"/><path d="M-30 -228 Q0 -214 30 -228" stroke="#000" stroke-opacity=".18" stroke-width="3" fill="none"/>'
-    g += '</g>'
+    g += bext + '</g>'      # bext (ep. 12): ropa/adornos del torso que siguen el balanceo del cuerpo
     # brazos
     sleeve = shirt if not poncho else poncho[0]
     arm = (f'<rect x="-12" y="-4" width="24" height="74" rx="12" fill="{sleeve}"/><rect x="3" y="-4" width="9" height="70" rx="4.5" fill="#000" opacity=".1"/><rect x="-9.5" y="58" width="19" height="48" rx="9.5" fill="{skin}"/><rect x="-12.5" y="52" width="25" height="9" rx="3" fill="#000" opacity=".16"/><circle cx="0" cy="106" r="12.5" fill="{skin}"/>'
@@ -347,7 +347,7 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
               f'<path d="M-60 -30 Q0 -14 60 -30 Q0 -22 -60 -30Z" fill="#000" opacity=".25"/>')
     if flower and face == "front" and not hat:      # flor en el pelo
         g += "".join(f'<circle cx="{-36 + dx}" cy="{-40 + dy}" r="7" fill="{flower}"/>' for dx, dy in ((0, -9), (9, 0), (0, 9), (-9, 0))) + f'<circle cx="-36" cy="-40" r="5" fill="#f2c14e"/>'
-    g += '</g></g>' + ext + '</g></g>'
+    g += hext + '</g></g>' + ext + '</g></g>'      # hext (ep. 12): tocados/cascos/barbas dentro de {i}-head (giran con la cabeza)
     return g
 
 def child(i, p, x, y, s=1.0, boy=True, tint=None, state="calm", flip=1, color="#d9a441"):
@@ -2643,3 +2643,255 @@ def rebano_fantasma(p, cx, cy, rx, ry, n=11, seed=3, cls="gh", eye="#f2eac0", pa
               f'<g class="{p}-{cls}e"><circle cx="-30" cy="-10" r="30" fill="{eye}" opacity=".22"/><circle cx="30" cy="-10" r="30" fill="{eye}" opacity=".22"/><ellipse cx="-30" cy="-10" rx="11" ry="8" fill="{eye}"/><ellipse cx="30" cy="-10" rx="11" ry="8" fill="{eye}"/>'
               f'<circle cx="-30" cy="-10" r="3.6" fill="#10181a"/><circle cx="30" cy="-10" r="3.6" fill="#10181a"/></g></g></g>')
     return g
+
+
+# ======================================================================= EL DORADO (episodio 12)
+# Kit de El Dorado: cacique dorado, muiscas, conquistadores, balsa muisca, ofrendas de oro y esmeraldas, fogatas, multitudes, frailejones,
+# ciudad de oro, tambores, manos con oro. Colores: oro #f2c14e / reflejo #fff0a8 / sombra #b07414; esmeralda #1fae7a.
+GOLD_HI, GOLD_MID, GOLD_DK = "#fff0a8", "#e0a830", "#b07414"
+EMER, EMER_HI, EMER_DK = "#1fae7a", "#9af2cc", "#0a5a40"
+STEEL, STEEL_HI, STEEL_DK = "#8d98a8", "#d6dde8", "#4a5462"
+
+def _gg(gid, vertical=True):
+    """degradado de oro (brillante arriba, bronce abajo)"""
+    x2, y2 = ("0", "1") if vertical else ("1", "0")
+    return (f'<linearGradient id="{gid}" x1="0" y1="0" x2="{x2}" y2="{y2}"><stop offset="0" stop-color="#fff3b0"/><stop offset=".3" stop-color="#f6c94e"/>'
+            f'<stop offset=".7" stop-color="#d49424"/><stop offset="1" stop-color="#8f5a10"/></linearGradient>')
+
+def _it(x, y, s, rot, cls):
+    c = f' class="{cls}"' if cls else ""
+    return f'<g{c} transform="translate({x},{y}) rotate({rot}) scale({s})">'
+
+def tunjo(x, y, s=1.0, rot=0, cls=None, col=GOLD, dk=GOLD_DK):
+    """figurilla de oro muisca (tunjo): cuerpo plano con brazos abiertos y tocado de media luna. ≈ 120 px de alto a s=1"""
+    return (_it(x, y, s, rot, cls) + f'<path d="M-6 -4 L-32 -34 L-24 -40 L-8 -24 L-8 -50 L8 -50 L8 -24 L24 -40 L32 -34 L6 -4 L16 40 L4 40 L0 14 L-4 40 L-16 40Z" fill="{col}" stroke="{dk}" stroke-width="2.6" stroke-linejoin="round"/>'
+            f'<circle cx="0" cy="-62" r="12" fill="{col}" stroke="{dk}" stroke-width="2.6"/><path d="M-26 -68 Q0 -100 26 -68 Q0 -80 -26 -68Z" fill="{col}" stroke="{dk}" stroke-width="2.2"/>'
+            f'<circle cx="-4.5" cy="-63" r="1.9" fill="{dk}"/><circle cx="4.5" cy="-63" r="1.9" fill="{dk}"/><path d="M-3 -34 L3 -34 M-4 -24 L4 -24 M-5 -14 L5 -14" stroke="{dk}" stroke-width="2.2"/>'
+            f'<path d="M-30 -36 L-10 -24" stroke="{GOLD_HI}" stroke-width="2.4" opacity=".7"/></g>')
+
+def copa_oro(x, y, s=1.0, rot=0, cls=None, col=GOLD, dk=GOLD_DK):
+    return (_it(x, y, s, rot, cls) + f'<path d="M-30 -38 Q-28 8 0 12 Q28 8 30 -38Z" fill="{col}" stroke="{dk}" stroke-width="2.6"/><ellipse cx="0" cy="-38" rx="30" ry="8" fill="{GOLD_HI}" stroke="{dk}" stroke-width="2.2"/>'
+            f'<rect x="-5" y="12" width="10" height="22" fill="{col}" stroke="{dk}" stroke-width="2"/><ellipse cx="0" cy="36" rx="24" ry="7" fill="{col}" stroke="{dk}" stroke-width="2.2"/>'
+            f'<path d="M-20 -22 Q0 -8 20 -22" stroke="{dk}" stroke-width="2.4" fill="none"/><path d="M-22 -34 Q-20 -6 -8 4" stroke="{GOLD_HI}" stroke-width="3" fill="none" opacity=".7"/></g>')
+
+def disco_oro(x, y, s=1.0, rot=0, cls=None, col=GOLD, dk=GOLD_DK):
+    return (_it(x, y, s, rot, cls) + f'<circle r="38" fill="{col}" stroke="{dk}" stroke-width="3"/><circle r="28" fill="none" stroke="{dk}" stroke-width="2.4"/><circle r="16" fill="{GOLD_HI}" stroke="{dk}" stroke-width="2.2"/>'
+            f'<path d="M0 0 m-5 0 a5 5 0 1 1 10 0 a10 10 0 1 1 -20 0 a16 16 0 1 1 32 0" stroke="{dk}" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+            + "".join(f'<circle cx="{33*math.cos(a):.1f}" cy="{33*math.sin(a):.1f}" r="2.6" fill="{dk}"/>' for a in [k * math.pi / 4 for k in range(8)]) + '</g>')
+
+def esmeralda(x, y, s=1.0, rot=0, cls=None):
+    return (_it(x, y, s, rot, cls) + f'<path d="M0 -26 L22 -9 L15 24 L-15 24 L-22 -9Z" fill="{EMER}" stroke="{EMER_DK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M0 -26 L-22 -9 L22 -9Z" fill="{EMER_HI}" opacity=".65"/>'
+            f'<path d="M-22 -9 L0 9 L22 -9 M0 9 L0 24" stroke="{EMER_DK}" stroke-width="2" fill="none"/><path d="M-9 -6 L-2 -16" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>')
+
+def oro_item(kind, x, y, s=1.0, rot=0, cls=None):
+    return {"tunjo": tunjo, "copa": copa_oro, "disco": disco_oro, "esmeralda": esmeralda}[kind](x, y, s, rot, cls)
+
+def pila_oro(p, x, y, s=1.0, seed=4, cls="gd", n=15, glow=True):
+    """montón de ofrendas (tunjos, copas, discos, esmeraldas) con resplandor; cada pieza lleva la clase .{p}-{cls} (para destellos)"""
+    r = R(seed); kinds = ["tunjo", "copa", "disco", "esmeralda", "disco", "tunjo", "esmeralda", "copa"]
+    g = f'<g transform="translate({x},{y}) scale({s})">'
+    if glow: g += f'<ellipse cx="0" cy="-50" rx="330" ry="150" fill="url(#{p}-gold)" opacity=".55"/>'
+    items = []
+    for k in range(n):
+        row = k % 3; xx = r.randint(-210 + row * 50, 210 - row * 50); yy = -row * 46 + r.randint(-14, 14)
+        items.append((yy, kinds[(k + seed) % len(kinds)], xx, yy, r.uniform(.62, 1.0) * (1.06 - row * .08), r.randint(-40, 40)))
+    for _, kd, xx, yy, sc_, ro in sorted(items):
+        g += oro_item(kd, xx, yy, sc_, ro, f"{p}-{cls}")
+    return g + '</g>'
+
+def polvo_oro(p, cx, cy, n=24, seed=3, cls="po", spread=120, rmin=2.0, rmax=5.0, col="#ffd45a"):
+    """partículas de polvo de oro alrededor de (cx,cy); todas arrancan en (cx,cy) con opacidad 0 (anímalas con x/y relativos)"""
+    r = R(seed); g = ""
+    for k in range(n):
+        rr = r.uniform(rmin, rmax)
+        g += f'<circle class="{p}-{cls}" cx="{cx + r.randint(-6, 6)}" cy="{cy + r.randint(-6, 6)}" r="{rr:.1f}" fill="{col if k % 3 else "#fff3b0"}" opacity="0"/>'
+    return g
+
+def estrellitas(p, pts, cls="sh", s=1.0, col="#fff6c0"):
+    """destellos de 4 puntas en las posiciones dadas (opacidad 0; anímalos con stagger)"""
+    return "".join(sparkle(p, x, y, s * sc_, cls, col) for (x, y, sc_) in pts)
+
+# ---------- fuego
+def llamas_svg(i, x=0, y=0, s=1.0):
+    """tres lenguas de fuego con ids {i}-f1 (central, base en x=0), {i}-f2 (izq., base x=-34), {i}-f3 (der., base x=36)"""
+    def fl(idn, bx, sc_, out, mid, inn):
+        return (f'<g id="{i}-{idn}"><path d="M{bx-26*sc_:.0f} 0 C{bx-40*sc_:.0f} {-34*sc_:.0f} {bx-22*sc_:.0f} {-80*sc_:.0f} {bx-4*sc_:.0f} {-132*sc_:.0f} C{bx+2*sc_:.0f} {-96*sc_:.0f} {bx+22*sc_:.0f} {-84*sc_:.0f} {bx+24*sc_:.0f} {-48*sc_:.0f} C{bx+44*sc_:.0f} {-70*sc_:.0f} {bx+36*sc_:.0f} {-20*sc_:.0f} {bx+26*sc_:.0f} 0Z" fill="{out}"/>'
+                f'<path d="M{bx-14*sc_:.0f} 0 C{bx-22*sc_:.0f} {-28*sc_:.0f} {bx-8*sc_:.0f} {-60*sc_:.0f} {bx:.0f} {-92*sc_:.0f} C{bx+6*sc_:.0f} {-64*sc_:.0f} {bx+20*sc_:.0f} {-40*sc_:.0f} {bx+14*sc_:.0f} 0Z" fill="{mid}"/>'
+                f'<path d="M{bx-6*sc_:.0f} 0 C{bx-9*sc_:.0f} {-18*sc_:.0f} {bx-2*sc_:.0f} {-34*sc_:.0f} {bx:.0f} {-52*sc_:.0f} C{bx+4*sc_:.0f} {-34*sc_:.0f} {bx+9*sc_:.0f} {-16*sc_:.0f} {bx+6*sc_:.0f} 0Z" fill="{inn}"/></g>')
+    return (f'<g transform="translate({x},{y}) scale({s})">' + fl("f2", -34, .62, "#ff5a14", "#ff9a2e", "#ffe9a0") + fl("f3", 36, .7, "#ff5a14", "#ff9a2e", "#ffe9a0") + fl("f1", 0, 1.0, "#ff6a18", "#ffb040", "#fff0b0") + '</g>')
+
+def fogata(i, p, x, y, s=1.0, glow=True, r_glow=250):
+    """fogata con leños y llamas (ids {i}-f1/f2/f3 + resplandor .{p}-fg)"""
+    g = f'<g transform="translate({x},{y}) scale({s})"><g id="{i}">'
+    if glow: g += f'<circle class="{p}-fg" cx="0" cy="-70" r="{r_glow}" fill="url(#{p}-fire)" opacity=".6"/>'
+    g += '<ellipse cx="0" cy="6" rx="86" ry="12" fill="#000" opacity=".35"/>'
+    g += llamas_svg(i, 0, -6, 1.0)
+    g += '<g transform="translate(-6,0) rotate(-14)"><rect x="-76" y="-14" width="152" height="26" rx="12" fill="#3a2418"/><rect x="-76" y="-14" width="152" height="8" rx="4" fill="#6a4430"/><circle cx="-76" cy="-1" r="12" fill="#5a3a24"/></g>'
+    g += '<g transform="translate(6,2) rotate(14)"><rect x="-76" y="-14" width="152" height="26" rx="12" fill="#2e1c10"/><rect x="-76" y="-14" width="152" height="8" rx="4" fill="#5a3a24"/><circle cx="76" cy="-1" r="12" fill="#4a2e1c"/></g>'
+    return g + '</g></g>'
+
+def antorcha(i, p, x, y, s=1.0, glow=True):
+    """antorcha de mano: palo + llama (ids {i}-f1/f2/f3)"""
+    g = f'<g transform="translate({x},{y}) scale({s})"><g id="{i}">'
+    if glow: g += f'<circle class="{p}-fg" cx="0" cy="-196" r="170" fill="url(#{p}-fire)" opacity=".6"/>'
+    g += '<rect x="-7" y="-160" width="14" height="170" rx="6" fill="#4a2e1c"/><path d="M-12 -152 Q0 -140 12 -152 L9 -166 L-9 -166Z" fill="#2a1a10"/>'
+    return g + llamas_svg(i, 0, -160, .78) + '</g></g>'
+
+# ---------- gente
+def multitud(p, y, n, seed=3, s=1.0, col="#0b101c", rim=None, cls="cr", x0=-30, x1=1110, torches=3, var=.22, plumas="#e8b84a"):
+    """fila de siluetas de muiscas (manto, cabeza, un brazo en alto, plumas en la frente). Cada persona = <g class="{p}-{cls}">; las antorchas llevan .{p}-tf (llama) y .{p}-tg (resplandor)"""
+    r = R(seed); g = ""
+    for k in range(n):
+        x = x0 + (x1 - x0) * (k + r.uniform(.15, .85)) / n; sc_ = s * r.uniform(1 - var, 1 + var * .6); yy = y + r.randint(-24, 24)
+        up = r.choice((-1, 1)); lit = bool(torches) and (k % torches == 0)
+        g += f'<g class="{p}-{cls}" transform="translate({x:.0f},{yy}) scale({sc_:.2f})">'
+        g += f'<path d="M-22 -122 Q0 -138 22 -122 L34 0 L-34 0Z" fill="{col}"/><circle cx="0" cy="-150" r="17" fill="{col}"/>'
+        if rim: g += f'<path d="M-22 -122 Q0 -138 22 -122" stroke="{rim}" stroke-width="3" fill="none" opacity=".7"/><path d="M-12 -164 Q0 -172 12 -164" stroke="{rim}" stroke-width="2.4" fill="none" opacity=".6"/>'
+        g += f'<path d="M{up*20} -118 Q{up*46} -150 {up*52} -196" stroke="{col}" stroke-width="12" fill="none" stroke-linecap="round"/>'
+        g += f'<path d="M{-up*20} -112 Q{-up*34} -76 {-up*28} -48" stroke="{col}" stroke-width="12" fill="none" stroke-linecap="round"/>'
+        if k % 2 == 0: g += f'<path d="M-4 -166 Q0 -196 6 -166Z" fill="{col}"/><path d="M-12 -164 Q-14 -186 -7 -166Z" fill="{col}"/>'
+        if lit:
+            g += (f'<rect x="{up*52-3}" y="-216" width="6" height="26" rx="2" fill="{col}"/><circle class="{p}-tg" cx="{up*52}" cy="-232" r="46" fill="url(#{p}-fire)" opacity=".7"/>'
+                  f'<path class="{p}-tf" d="M{up*52-9} -214 C{up*52-14} -234 {up*52-2} -250 {up*52} -266 C{up*52+4} -250 {up*52+15} -236 {up*52+9} -214Z" fill="#ffae3a"/><path class="{p}-tf" d="M{up*52-4} -216 C{up*52-6} -230 {up*52} -240 {up*52} -250 C{up*52+3} -238 {up*52+7} -228 {up*52+4} -216Z" fill="#fff0b0"/>')
+        g += '</g>'
+    return g
+
+def _muisca_hext(band="#c9a24a", feather="#e8c85a", gold_on=True):
+    return (f'<path d="M-48 -34 Q0 -50 48 -34 L48 -24 Q0 -40 -48 -24Z" fill="{band}"/><path d="M-48 -34 Q0 -50 48 -34" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none"/>'
+            + (f'<circle cx="0" cy="-37" r="7" fill="{GOLD}" stroke="{GOLD_DK}" stroke-width="2"/>' if gold_on else "")
+            + f'<path d="M-14 -44 Q-18 -86 -4 -112 Q0 -80 4 -46Z" fill="{feather}"/><path d="M6 -44 Q16 -80 12 -104 Q20 -78 18 -44Z" fill="{feather}" opacity=".85"/>')
+
+def muisca(i, p, x, y, s=1.0, flip=1, tint=None, kind="man", face="front", state="calm", manta=("#a8452f", "#e8c06a"), skin="#b9825a", hold=None, band="#c9a24a", feather="#e8c85a"):
+    """muisca con manto de lana y cinta con plumas en la frente (rig de person: -body -head -eyes -aL -aR -lL -lR)"""
+    return person(i, p, x, y, s, kind, face, state, hat=False, skin=skin, hair="#14100c", shirt="#efe6d2", pants="#e8d8b0", poncho=manta if kind == "man" else None,
+                  skirt=manta[0], flip=flip, tint=tint, hold=hold, hairstyle="braid" if kind == "woman" else "long", hext=_muisca_hext(band, feather) if face != "back" else "")
+
+def cacique(i, p, x, y, s=1.0, flip=1, tint=None, face="front", state="calm", gold=True, crown=True):
+    """el cacique. gold=True: cubierto de oro de pies a cabeza (torso dorado, tocado de oro, pectoral, orejeras, nariguera, taparrabo rojo) con destellos {i}-sh;
+    gold=False: joven cacique con manto blanco, cinta y tocado. Rig de person."""
+    if not gold:
+        return muisca(i, p, x, y, s, flip, tint, "man", face, state, ("#efe6d2", "#a8452f"), "#b9825a", None, "#c9a24a", "#e8c85a")
+    skin, shirt, pants = "#e9b83e", "#e2ae36", "#d09a2c"
+    gid = f"{i}-gg"
+    bext = (f'<defs>{_gg(gid)}</defs>'
+            f'<path d="M-42 -222 Q0 -240 42 -222 L38 -104 Q0 -92 -38 -104Z" fill="url(#{gid})"/><path d="M12 -226 Q40 -222 42 -222 L38 -104 Q18 -100 12 -102Z" fill="#8f5a10" opacity=".28"/>'
+            f'<path d="M-30 -196 Q-12 -178 0 -196 Q12 -178 30 -196" stroke="{GOLD_DK}" stroke-width="3" fill="none" opacity=".55"/><path d="M-26 -150 Q0 -138 26 -150" stroke="{GOLD_DK}" stroke-width="3" fill="none" opacity=".45"/>'
+            f'<path d="M-34 -228 Q0 -196 34 -228" stroke="{GOLD_HI}" stroke-width="6" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>'
+            f'<circle cx="0" cy="-176" r="21" fill="{GOLD_HI}" stroke="{GOLD_DK}" stroke-width="3.4"/><circle cx="0" cy="-176" r="13" fill="none" stroke="{GOLD_DK}" stroke-width="2.6"/><circle cx="0" cy="-176" r="5" fill="{GOLD_DK}"/>'
+            f'<path d="M-44 -110 L44 -110 L38 -44 L0 -22 L-38 -44Z" fill="#a8452f"/><path d="M-44 -110 L44 -110 L42 -96 L-42 -96Z" fill="#e8c06a"/><path d="M-30 -80 L30 -80 M-24 -60 L24 -60" stroke="#e8c06a" stroke-width="4"/>'
+            f'<g class="{i}-sh">' + "".join(f'<path transform="translate({sx},{sy}) scale({ss})" d="M0 -16 Q1.5 -2 16 0 Q1.5 2 0 16 Q-1.5 2 -16 0 Q-1.5 -2 0 -16Z" fill="#fffbe0" opacity="0"/>' for sx, sy, ss in ((-20, -208, .9), (22, -150, 1.0), (-8, -128, .8), (28, -190, .7), (-24, -160, .8))) + '</g>')
+    hext = ""
+    if crown:
+        hext = (f'<defs>{_gg(gid + "h")}</defs><path d="M-52 -30 Q0 -52 52 -30 L52 -16 Q0 -38 -52 -16Z" fill="url(#{gid}h)" stroke="{GOLD_DK}" stroke-width="2.4"/>'
+                + "".join(f'<path d="M{k*15} -42 L{k*20} {-104 + abs(k)*8} L{k*15+8} -42Z" fill="url(#{gid}h)" stroke="{GOLD_DK}" stroke-width="2" stroke-linejoin="round"/>' for k in (-3, -2, -1, 0, 1, 2, 3))
+                + f'<circle cx="0" cy="-30" r="9" fill="{EMER}" stroke="{GOLD_DK}" stroke-width="2.4"/><circle cx="-3" cy="-33" r="2.6" fill="{EMER_HI}"/>'
+                + (f'<circle cx="-47" cy="8" r="13" fill="url(#{gid}h)" stroke="{GOLD_DK}" stroke-width="2.4"/><circle cx="47" cy="8" r="13" fill="url(#{gid}h)" stroke="{GOLD_DK}" stroke-width="2.4"/>' if face == "front" else "")
+                + (f'<path d="M-14 11 Q0 31 14 11" stroke="{GOLD}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-12 12 Q0 26 12 12" stroke="{GOLD_HI}" stroke-width="2" fill="none" opacity=".8"/>' if face == "front" else ""))
+    return person(i, p, x, y, s, "man", face, state, hat=False, skin=skin, hair="#14100c", shirt=shirt, pants=pants, flip=flip, tint=tint, bext=bext, hext=hext)
+
+def conquistador(i, p, x, y, s=1.0, flip=1, tint=None, face="front", state="calm", beard=True, cape="#7a1f1a"):
+    """soldado español: morrión con cresta, coraza, gorguera, barba y espada (rig de person)"""
+    gid = f"{i}-st"
+    bext = (f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{STEEL_HI}"/><stop offset=".45" stop-color="{STEEL}"/><stop offset="1" stop-color="{STEEL_DK}"/></linearGradient></defs>'
+            f'<path d="M-44 -224 Q0 -242 44 -224 L38 -112 Q0 -98 -38 -112Z" fill="url(#{gid})" stroke="{STEEL_DK}" stroke-width="2.6"/><path d="M0 -232 L0 -104" stroke="{STEEL_DK}" stroke-width="3" opacity=".6"/>'
+            f'<path d="M-36 -176 Q0 -162 36 -176 M-34 -140 Q0 -126 34 -140" stroke="{STEEL_DK}" stroke-width="2.6" fill="none" opacity=".55"/><path d="M-40 -214 Q-30 -170 -34 -130" stroke="#fff" stroke-width="5" fill="none" opacity=".35" stroke-linecap="round"/>'
+            f'<path d="M-40 -116 L40 -116 L44 -92 L-44 -92Z" fill="{cape}"/><rect x="-40" y="-116" width="80" height="10" fill="#2a1a10"/><circle cx="0" cy="-111" r="7" fill="{GOLD}"/>'
+            f'<path d="M-40 -226 Q0 -216 40 -226 L36 -216 Q0 -208 -36 -216Z" fill="#f2efe6" opacity=".95"/><path d="M-36 -222 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0 q4 8 8 0" stroke="#d8d4c4" stroke-width="2" fill="none"/>')
+    hext = ""
+    if face != "back":
+        hext = (f'<defs><linearGradient id="{gid}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{STEEL_HI}"/><stop offset=".5" stop-color="{STEEL}"/><stop offset="1" stop-color="{STEEL_DK}"/></linearGradient></defs>'
+                f'<path d="M-54 -26 Q-56 -86 0 -92 Q56 -86 54 -26 Q40 -42 0 -42 Q-40 -42 -54 -26Z" fill="url(#{gid}h)" stroke="{STEEL_DK}" stroke-width="2.6"/>'
+                f'<path d="M-92 -52 Q-62 -22 0 -26 Q62 -22 92 -52 Q60 -36 0 -38 Q-60 -36 -92 -52Z" fill="url(#{gid}h)" stroke="{STEEL_DK}" stroke-width="2.6" stroke-linejoin="round"/>'
+                f'<path d="M-46 -78 Q0 -122 46 -78 L36 -80 Q0 -108 -36 -80Z" fill="{STEEL_DK}"/><path d="M-30 -74 Q-10 -88 12 -82" stroke="#fff" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>'
+                + (f'<path d="M-32 22 Q-36 58 0 68 Q36 58 32 22 Q12 40 0 38 Q-12 40 -32 22Z" fill="#3a2418"/><path d="M-16 24 Q0 16 16 24 Q0 32 -16 24Z" fill="#3a2418"/>' if beard and face == "front" else ""))
+    else:
+        hext = (f'<path d="M-54 -26 Q-56 -86 0 -92 Q56 -86 54 -26 Q40 -42 0 -42 Q-40 -42 -54 -26Z" fill="{STEEL}" stroke="{STEEL_DK}" stroke-width="2.6"/>'
+                f'<path d="M-92 -52 Q-62 -22 0 -26 Q62 -22 92 -52 Q60 -36 0 -38 Q-60 -36 -92 -52Z" fill="{STEEL}" stroke="{STEEL_DK}" stroke-width="2.6"/>')
+    hold = f'<g transform="translate(-50,-104) rotate(-72)"><rect x="-4" y="-6" width="8" height="120" rx="3" fill="{STEEL}"/><rect x="-20" y="-12" width="40" height="8" rx="3" fill="{GOLD_DK}"/><circle cx="0" cy="-16" r="6" fill="{GOLD}"/></g>'
+    return person(i, p, x, y, s, "man", face, state, hat=False, skin="#d9a581", hair="#2a1a10", shirt="#7a2e24", pants="#2a2a38", flip=flip, tint=tint, hold=hold, bext=bext, hext=hext, mustache=(beard and face == "front"))
+
+# ---------- balsa muisca
+def balsa(i, p, x, y, s=1.0, flip=1, tint=None, cargo=True, remeros=True, seed=5):
+    """balsa muisca vista de lado (eslora ≈ 640 px a s=1; popa a la izquierda): troncos atados, barandas de junco, montón de ofrendas y dos remeros.
+    ids: {i} > {i}-hull, {i}-oarA/{i}-oarB (remos), {i}-cargo. Pon al cacique encima con cacique(..., x≈0, y≈-30, s≈.62)."""
+    g = f'<g transform="translate({x},{y}) scale({s*flip},{s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
+    g += '<ellipse cx="0" cy="22" rx="360" ry="20" fill="#000" opacity=".3"/>'
+    g += f'<g id="{i}-hull">'
+    for k in range(4):
+        yy = -6 + k * 11 - 4; col = ("#8a6a3a", "#7a5a2e", "#6a4c26", "#5a3e1e")[k]
+        g += f'<rect x="-320" y="{yy - 13}" width="640" height="26" rx="13" fill="{col}"/><rect x="-312" y="{yy - 11}" width="624" height="6" rx="3" fill="#fff" opacity=".1"/>'
+    for k in range(4): g += f'<circle cx="320" cy="{-10 + k * 11}" r="13" fill="#a8844a" stroke="#4a3418" stroke-width="2"/>'
+    g += '<path d="M-250 -22 L-250 26 M-120 -22 L-120 26 M20 -22 L20 26 M170 -22 L170 26 M290 -22 L290 26" stroke="#c9a24a" stroke-width="5"/>'
+    g += '<rect x="-300" y="-34" width="600" height="14" rx="6" fill="#a8844a"/><rect x="-300" y="-34" width="600" height="4" rx="2" fill="#fff" opacity=".15"/>'
+    for k in range(-5, 6): g += f'<path d="M{k*52} -34 L{k*52+6} -110" stroke="#c9b27a" stroke-width="5" stroke-linecap="round"/>'
+    g += '<path d="M-286 -92 Q0 -78 292 -92" stroke="#c9b27a" stroke-width="6" fill="none"/><path d="M-290 -64 Q0 -50 296 -64" stroke="#c9b27a" stroke-width="5" fill="none"/>'
+    g += '</g>'
+    if cargo: g += f'<g id="{i}-cargo">' + pila_oro(p, 150, -30, .72, seed, f"{i}c", 11, False) + '</g>'
+    if remeros:
+        for nm, rx_, rot in (("oarA", -220, -28), ("oarB", -90, -18)):
+            g += (f'<g transform="translate({rx_},-34)"><path d="M-16 0 Q-22 -60 -2 -84 Q18 -60 14 0Z" fill="#14100c"/><circle cx="-2" cy="-98" r="16" fill="#14100c"/>'
+                  f'<path d="M-12 -92 Q-4 -118 6 -94Z" fill="#14100c"/>'
+                  f'<g id="{i}-{nm}"><path d="M0 -50 L-26 -26" stroke="#14100c" stroke-width="11" stroke-linecap="round"/><g transform="translate(-26,-26) rotate({rot})"><rect x="-4" y="-30" width="8" height="190" rx="4" fill="#7a5a2e"/><path d="M-12 120 Q0 100 12 120 L10 170 Q0 182 -10 170Z" fill="#8a6a3a"/></g></g></g>')
+    return g + '</g></g>'
+
+def balsa_cenit(i, p, x, y, s=1.0, rot=0, glow=True):
+    """balsa vista desde arriba (punto de oro en el centro de la laguna): rectángulo de troncos, figura dorada y destello. id {i}"""
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><g id="{i}">'
+    if glow: g += f'<circle cx="0" cy="0" r="140" fill="url(#{p}-gold)" opacity=".85"/>'
+    g += '<rect x="-52" y="-24" width="104" height="48" rx="12" fill="#7a5a2e" stroke="#3a2812" stroke-width="3"/>' + "".join(f'<path d="M{-44 + k*17} -22 L{-44 + k*17} 22" stroke="#3a2812" stroke-width="2.4" opacity=".6"/>' for k in range(6))
+    g += f'<circle cx="0" cy="0" r="15" fill="{GOLD}" stroke="{GOLD_DK}" stroke-width="3"/><circle cx="-3" cy="-3" r="5" fill="{GOLD_HI}"/>'
+    g += f'<circle cx="30" cy="8" r="7" fill="{GOLD_MID}"/><circle cx="-32" cy="-6" r="6" fill="{EMER}"/><circle cx="34" cy="-8" r="5" fill="{EMER_HI}"/>'
+    return g + '</g></g>'
+
+# ---------- naturaleza andina
+def frailejon(x, y, s=1.0, col="#17230f", rim="#9ab27a", cls=None, h=70):
+    """frailejón (planta del páramo): tronco grueso cubierto de hojas secas colgantes y roseta densa de hojas aterciopeladas"""
+    c = f' class="{cls}"' if cls else ""
+    g = f'<g{c} transform="translate({x},{y}) scale({s})"><path d="M-13 0 Q-15 {-h*.5:.0f} -11 {-h} L11 {-h} Q15 {-h*.5:.0f} 13 0Z" fill="{col}"/>'
+    for k in range(7):      # hojas secas que cuelgan del tronco
+        yy = -h + 8 + k * (h / 7.5); g += f'<path d="M-12 {yy:.0f} q-16 6 -20 {20:.0f} M12 {yy+4:.0f} q16 6 20 {20:.0f}" stroke="{col}" stroke-width="7" fill="none" stroke-linecap="round"/>'
+    for a in range(-96, 97, 16):
+        rad = math.radians(a); L = 50 - abs(a) * .1
+        x1, y1 = math.sin(rad) * L, -h - math.cos(rad) * L * .8
+        g += f'<path d="M0 {-h} Q{x1*.5:.0f} {(-h+y1)/2 - 6:.0f} {x1:.0f} {y1:.0f}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>'
+    for a in range(-80, 81, 32):
+        rad = math.radians(a); L = 40
+        x1, y1 = math.sin(rad) * L, -h - 8 - math.cos(rad) * L * .8
+        g += f'<path d="M0 {-h} Q{x1*.5:.0f} {(-h+y1)/2 - 6:.0f} {x1:.0f} {y1:.0f}" stroke="{rim}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>'
+    return g + '</g>'
+
+def ciudad_oro(p, x, y, s=1.0, cls="cd", op=1.0):
+    """espejismo de la ciudad de oro (torres, cúpulas y un templo escalonado). Clase .{p}-{cls}; base en y=0, ≈ 420 px de alto"""
+    gid = f"{p}-cdg"
+    g = f'<g class="{p}-{cls}" transform="translate({x},{y}) scale({s})" opacity="{op}"><defs>{_gg(gid)}</defs>'
+    g += f'<ellipse cx="0" cy="-170" rx="520" ry="300" fill="url(#{p}-gold)" opacity=".75"/>'
+    towers = [(-300, 70, 190, "dome"), (-205, 60, 250, "spire"), (-110, 80, 170, "dome"), (110, 80, 170, "dome"), (205, 60, 260, "spire"), (300, 70, 200, "dome")]
+    for cx, w, h, kd in towers:
+        g += f'<rect x="{cx - w/2}" y="{-h}" width="{w}" height="{h}" fill="url(#{gid})" stroke="{GOLD_DK}" stroke-width="2.4"/>'
+        g += (f'<path d="M{cx - w/2 - 6} {-h} Q{cx} {-h - 78} {cx + w/2 + 6} {-h}Z" fill="url(#{gid})" stroke="{GOLD_DK}" stroke-width="2.4"/>' if kd == "dome"
+              else f'<path d="M{cx - w/2 - 4} {-h} L{cx} {-h - 120} L{cx + w/2 + 4} {-h}Z" fill="url(#{gid})" stroke="{GOLD_DK}" stroke-width="2.4"/>')
+        g += "".join(f'<rect x="{cx - 7}" y="{-h + 30 + k*44}" width="14" height="22" rx="7" fill="#fff6c0" opacity=".85"/>' for k in range(int(h / 60)))
+    for k, (w, h) in enumerate(((300, 54), (236, 54), (172, 54), (110, 54))):
+        yy = -k * 54; g += f'<rect x="{-w/2}" y="{yy - h}" width="{w}" height="{h}" fill="url(#{gid})" stroke="{GOLD_DK}" stroke-width="2.4"/><rect x="{-w/2 + 14}" y="{yy - h + 6}" width="{w - 28}" height="8" fill="#fff6c0" opacity=".35"/>'
+    g += f'<path d="M-36 -216 L0 -274 L36 -216Z" fill="url(#{gid})" stroke="{GOLD_DK}" stroke-width="2.4"/><rect x="-14" y="-196" width="28" height="40" rx="14" fill="#7a4a0c"/>'
+    return g + '</g>'
+
+def tambor(x, y, s=1.0, cls=None, skin="#e8d2a0", body="#5a3a22", rot=0):
+    """tambor muisca de tronco hueco con parche de cuero"""
+    c = f' class="{cls}"' if cls else ""
+    return (f'<g{c} transform="translate({x},{y}) rotate({rot}) scale({s})"><ellipse cx="0" cy="8" rx="52" ry="9" fill="#000" opacity=".3"/><path d="M-38 0 L-44 -112 Q0 -132 44 -112 L38 0 Q0 12 -38 0Z" fill="{body}"/>'
+            f'<path d="M-44 -112 Q0 -132 44 -112 L40 -92 Q0 -108 -40 -92Z" fill="#fff" opacity=".07"/><ellipse cx="0" cy="-114" rx="45" ry="15" fill="{skin}" stroke="#2a1a10" stroke-width="3"/>'
+            f'<path d="M-41 -62 Q0 -48 41 -62 M-39 -24 Q0 -10 39 -24" stroke="#a8452f" stroke-width="7" fill="none"/><path d="M-28 -8 L-34 -100 M0 5 L0 -102 M28 -8 L34 -100" stroke="#000" stroke-opacity=".2" stroke-width="3"/></g>')
+
+def manos_copa(i, p, x, y, s=1.0, skin="#b9825a", dk="#7a4e32", gold=0.0, flip=1):
+    """dos manos juntas con las palmas hacia arriba (vista cenital, dedos hacia el frente). gold = opacidad del oro sobre la piel (id {i}-gl).
+    Centro de las manos en (x,y); ≈ 330 px de ancho a s=1"""
+    def hand(sx):
+        h = f'<g transform="translate({sx*72},0) scale({sx},1)">'
+        h += f'<path d="M-70 120 Q-86 40 -62 -12 Q0 -34 66 -12 Q88 40 70 120Z" fill="{skin}"/><path d="M26 -16 Q70 -4 82 44 Q86 90 70 120 L40 118 Q60 60 26 -16Z" fill="#000" opacity=".1"/>'
+        for fx, fl, ang in ((-52, 98, -12), (-20, 122, -4), (14, 114, 4), (46, 86, 14)):
+            h += f'<g transform="translate({fx},-14) rotate({ang})"><rect x="-15" y="{-fl}" width="30" height="{fl+12}" rx="15" fill="{skin}"/><rect x="3" y="{-fl}" width="11" height="{fl}" rx="5" fill="#000" opacity=".08"/><path d="M-10 {-fl*.62:.0f} l20 0 M-10 {-fl*.3:.0f} l20 0" stroke="{dk}" stroke-width="3" opacity=".45"/></g>'
+        h += f'<g transform="translate(-62,70) rotate(-62)"><rect x="-16" y="-90" width="32" height="100" rx="16" fill="{skin}"/><path d="M-10 -52 l20 0" stroke="{dk}" stroke-width="3" opacity=".45"/></g>'
+        if gold: h += f'<path class="{i}-gl" d="M-70 120 Q-86 40 -62 -12 Q0 -34 66 -12 Q88 40 70 120Z" fill="url(#{i}-gg)" opacity="{gold}"/>'
+        return h + '</g>'
+    return (f'<g transform="translate({x},{y}) scale({s*flip},{s})"><defs>{_gg(f"{i}-gg")}</defs><g id="{i}">' + hand(-1) + hand(1) + '</g></g>')

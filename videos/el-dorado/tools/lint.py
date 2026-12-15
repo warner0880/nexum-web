@@ -12,6 +12,9 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
   W6  (ep. 9) la luna (disco de moon()) choca con el título/etiqueta de la escena: el título ocupa ≈ y 290-450 y su ancho depende del texto;
       pon la luna por debajo de y≈520 o a un lado (el aviso calcula la caja del texto: nº de letras × tamaño × .52).
   E3  (ep. 9) la escena usa BADGE (insignia) pero falta `assets/brand/icono.svg` -> la insignia sale como un círculo vacío.
+  W8  (ep. 12) pieza CLARA y pequeña (círculo/elipse (r 6-45; el sol y la luna quedan fuera) con relleno de luminancia > .78, opacidad ≥ .6) con el centro en la franja de subtítulos
+      (y≈830-1030), fuera de cualquier grupo trasladado: el subtítulo blanco la tapa o se confunde con ella (en el ep. 11 la hebilla amarilla de un
+      cinturón quedó justo detrás de la palabra «y»). Solo ve coordenadas de escena; las piezas dentro de personajes (grupos con translate) se revisan a ojo.
   W4  (ep. 6) títulos de escenas contiguas que se pisan en el fundido cruzado de 0,45 s: la escena saliente no apaga su título
       (opacity 0) ≥ 0,45 s antes de su final y la entrante muestra el suyo en los primeros 0,5 s. Necesita las duraciones (`run(folder, DUR)`).
   W7  (ep. 10) tween con svgOrigin sobre un elemento que vive DENTRO de un <g transform="translate(..)">: svgOrigin va en coordenadas del
@@ -175,6 +178,20 @@ def run(folder="compositions", durs=None):
                 dx = max(x0 - mx, 0, mx - x1); dy = max(y0 - my, 0, my - y1)
                 if (dx * dx + dy * dy) ** .5 < mr * 1.25:
                     issues.append(("W", sid, "W6", "la luna (%d,%d) choca con el título (caja x %d-%d, y %d-%d): bájala por debajo de y≈%d o muévela a un lado" % (mx, my, x0, x1, y0, y1, y1 + mr * 1.3)))
+        # W8: piezas claras y pequeñas bajo los subtítulos (solo elementos fuera de <g transform=translate>)
+        flat = re.sub(r'<defs>.*?</defs>', '', html, flags=re.S)
+        depth_free = re.sub(r'<g[^>]*transform="[^"]*"[^>]*>.*?</g>', '', flat, flags=re.S)
+        for m in re.finditer(r'<(circle|ellipse)\b[^>]*>', depth_free):
+            tag = m.group(0)
+            g = lambda k: (re.search(r'\b%s="(-?[0-9.]+)"' % k, tag) or [None, None])[1]
+            cy, r_ = g("cy"), (g("r") or g("rx"))
+            fill = re.search(r'fill="#([0-9a-fA-F]{6})"', tag)
+            op = g("opacity")
+            if cy is None or r_ is None or not fill: continue
+            cy, r_ = float(cy), float(r_); op = float(op) if op else 1.0
+            lum = (int(fill.group(1)[0:2], 16) * .299 + int(fill.group(1)[2:4], 16) * .587 + int(fill.group(1)[4:6], 16) * .114) / 255
+            if 6 <= r_ <= 45 and 830 <= cy <= 1030 and lum > .78 and op >= .6:
+                issues.append(("W", sid, "W8", "pieza clara (r=%g, y=%d, relleno #%s) bajo los subtítulos: muévela o atenúala" % (r_, cy, fill.group(1)))); break
         # zona segura de texto fijo
         for m in re.finditer(r'(#[\w-]+)\s*\{[^}]*position:\s*absolute[^}]*top:\s*(-?\d+)px[^}]*font-size:\s*(\d+)px', html):
             sel, top, fs = m.group(1), int(m.group(2)), int(m.group(3))
