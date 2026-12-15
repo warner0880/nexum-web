@@ -2895,3 +2895,144 @@ def manos_copa(i, p, x, y, s=1.0, skin="#b9825a", dk="#7a4e32", gold=0.0, flip=1
         if gold: h += f'<path class="{i}-gl" d="M-70 120 Q-86 40 -62 -12 Q0 -34 66 -12 Q88 40 70 120Z" fill="url(#{i}-gg)" opacity="{gold}"/>'
         return h + '</g>'
     return (f'<g transform="translate({x},{y}) scale({s*flip},{s})"><defs>{_gg(f"{i}-gg")}</defs><g id="{i}">' + hand(-1) + hand(1) + '</g></g>')
+
+
+# ======================================================================= LA SAYONA (episodio 13)
+# Mujer altísima de saya blanca y cabello negro hasta la cintura; su rostro hermoso se funde con el de un espectro.
+# Más: samán (árbol en parasol), risco/acantilado, argollas de matrimonio, manos arañadas, sendero del llano en fuga.
+# Todo con los pies en (0,0). Rigs como person(): <g id=-pos transform><g id=…>…  (envuélvelo en MV() si se mueve).
+SY_SKIN, SY_HAIR = "#e9dad0", "#04050a"
+
+def _sy_bella(p, i):
+    g = f'<g id="{i}-fb"><ellipse cx="0" cy="0" rx="43" ry="53" fill="{SY_SKIN}"/><ellipse cx="0" cy="0" rx="43" ry="53" fill="url(#{p}-skin)"/>'
+    g += '<circle cx="-27" cy="14" r="8" fill="#c98a90" opacity=".25"/><circle cx="27" cy="14" r="8" fill="#c98a90" opacity=".25"/>'
+    g += f'<g id="{i}-eyes">'
+    for sx in (-1, 1):
+        cx = sx * 17
+        g += (f'<path d="M{cx-14} -3 Q{cx} -17 {cx+14} -3 Q{cx} 9 {cx-14} -3Z" fill="#fbf8f2"/><circle cx="{cx}" cy="-3" r="7.4" fill="#12090f"/><circle cx="{cx+2.6}" cy="-5.6" r="2.1" fill="#fff"/>'
+              f'<path d="M{cx-14} -3 Q{cx} -16 {cx+14} -3" stroke="#0a0508" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M{cx + 13*sx} -5 l{3.4*sx} -4" stroke="#0a0508" stroke-width="2.2" stroke-linecap="round"/>')
+    g += '</g><path d="M-31 -27 Q-19 -35 -6 -29 M31 -27 Q19 -35 6 -29" stroke="#0a0508" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+    g += '<path d="M-3 4 Q0 14 4 5" stroke="#000" stroke-opacity=".25" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    g += '<path d="M-12 27 Q0 21 12 27 Q0 38 -12 27Z" fill="#8f2a3c"/><path d="M-12 27 Q0 30 12 27" stroke="#5a1624" stroke-width="2" fill="none"/></g>'
+    return g
+
+def _sy_mon(p, i, op=0):
+    g = f'<g id="{i}-fm" opacity="{op}"><ellipse cx="0" cy="8" rx="45" ry="64" fill="#cdd3cc"/><ellipse cx="0" cy="8" rx="45" ry="64" fill="url(#{p}-skin)"/>'
+    g += '<path d="M-42 -2 Q-47 40 -26 72 M42 -2 Q47 40 26 72" stroke="#000" stroke-opacity=".3" stroke-width="10" fill="none"/>'
+    for sx in (-1, 1):
+        cx = sx * 18
+        g += (f'<ellipse cx="{cx}" cy="-4" rx="15" ry="23" fill="#06040a"/><circle id="{i}-pu{"l" if sx < 0 else "r"}" cx="{cx}" cy="-2" r="3.8" fill="#f2f6ff"/>'
+              f'<path d="M{cx} 19 Q{cx + sx*4} 44 {cx - sx*2} 68" stroke="#0a0810" stroke-width="5" fill="none" opacity=".6" stroke-linecap="round"/>')
+    g += '<path d="M-5 24 l-3 10 M5 24 l3 10" stroke="#2a2a30" stroke-width="3.4" stroke-linecap="round"/>'
+    g += f'<g id="{i}-mouth"><path d="M-30 40 Q0 50 30 40 Q38 78 0 98 Q-38 78 -30 40Z" fill="#08030a"/>'
+    g += "".join(f'<path d="M{k*6.6 - 3.3:.1f} 43 l3.3 13 l3.3 -13Z" fill="#e9e6da"/>' for k in range(-4, 5))
+    g += '<ellipse cx="0" cy="84" rx="14" ry="8" fill="#7a2a36"/></g>'
+    g += f'<g id="{i}-hs"><path d="M-40 -58 C-54 -4 -48 56 -58 112" stroke="{SY_HAIR}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-26 -62 C-34 -10 -22 34 -30 80" stroke="{SY_HAIR}" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    g += f'<path d="M40 -58 C54 -2 46 50 56 108" stroke="{SY_HAIR}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M24 -62 C34 -8 20 36 28 76" stroke="{SY_HAIR}" stroke-width="6" fill="none" stroke-linecap="round"/></g>'
+    return g + '</g>'
+
+def sayona(i, p, x, y, s=1.0, flip=1, tint=None, face="front", mode="bella", aura=True, acol="#cfe0ff", shadow=True):
+    """La Sayona. ≈ 440 px de alto a s=1 (cabeza centrada en y=-372). face: front | back. mode: bella | monstruo (el rostro del otro modo existe con opacity 0
+    para fundirlo: #{i}-fb hermoso, #{i}-fm espectral, #{i}-mouth boca, #{i}-eyes ojos de la cara hermosa). Rig: -pos > {i} > -hairb -skirt -body -aL -aR -head."""
+    hair = SY_HAIR; skin = SY_SKIN
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s*flip},{s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
+    if aura:
+        g += (f'<defs><radialGradient id="{i}-ag"><stop offset="0" stop-color="{acol}" stop-opacity=".42"/><stop offset=".6" stop-color="{acol}" stop-opacity=".14"/><stop offset="1" stop-color="{acol}" stop-opacity="0"/></radialGradient></defs>'
+              f'<ellipse id="{i}-aura" cx="0" cy="-250" rx="270" ry="450" fill="url(#{i}-ag)"/>')
+    if shadow: g += '<ellipse cx="0" cy="3" rx="104" ry="13" fill="#000" opacity=".3"/>'
+    g += (f'<g id="{i}-hairb"><path d="M0 -442 C-62 -442 -68 -402 -72 -362 C-104 -300 -122 -180 -98 -62 Q0 -30 98 -62 C122 -180 104 -300 72 -362 C68 -402 62 -442 0 -442Z" fill="{hair}"/>'
+          '<path d="M0 -442 C-62 -442 -68 -402 -72 -362 C-104 -300 -122 -180 -98 -62 M0 -442 C62 -442 68 -402 72 -362 C104 -300 122 -180 98 -62" stroke="#4a5c94" stroke-width="3.4" fill="none" opacity=".7"/>'
+          '<path d="M-52 -380 Q-76 -220 -56 -86 M38 -390 Q70 -230 54 -78" stroke="#2a3250" stroke-width="5" fill="none" opacity=".55"/></g>')
+    g += (f'<g id="{i}-skirt"><path d="M-30 -262 L30 -262 C50 -180 96 -92 138 -8 q-23 14 -46 0 q-23 14 -46 0 q-23 14 -46 0 q-23 14 -46 0 q-23 14 -46 0 q-23 14 -46 0 C-96 -92 -50 -180 -30 -262Z" fill="url(#{p}-dress)"/>'
+          '<path d="M-8 -252 Q-30 -130 -66 -14 M12 -252 Q14 -130 26 -4 M26 -248 Q56 -130 100 -12 M-24 -246 Q-66 -140 -116 -18" stroke="#8ea3c6" stroke-width="3.4" fill="none" opacity=".55"/>'
+          '<path d="M-136 -10 q23 14 46 0 q23 14 46 0 q23 14 46 0 q23 14 46 0 q23 14 46 0 q23 14 46 0" stroke="#7d8fb2" stroke-width="3" fill="none" opacity=".5"/></g>')
+    g += f'<g id="{i}-body"><path d="M-36 -336 Q0 -348 36 -336 L30 -258 Q0 -248 -30 -258Z" fill="#f6f3ec"/><path d="M12 -336 L36 -336 L30 -258 Q18 -254 12 -254Z" fill="#000" opacity=".1"/>'
+    g += f'<path d="M-20 -340 L0 -302 L20 -340" fill="{skin}"/><path d="M-22 -338 L0 -298 L22 -338" stroke="#d8d4c8" stroke-width="3" fill="none" stroke-dasharray="3 4"/><path d="M-30 -262 Q0 -250 30 -262" stroke="#9fb0cc" stroke-width="4" fill="none"/></g>'
+    if face == "back":
+        g += (f'<g id="{i}-hairf"><path d="M-54 -352 C-92 -262 -96 -172 -74 -88 Q0 -58 74 -88 C96 -172 92 -262 54 -352Z" fill="{hair}"/>'
+              '<path d="M-54 -352 C-92 -262 -96 -172 -74 -88 M54 -352 C92 -262 96 -172 74 -88" stroke="#4a5c94" stroke-width="3.4" fill="none" opacity=".6"/>'
+              '<path d="M-28 -330 Q-48 -200 -32 -98 M20 -334 Q42 -210 30 -94" stroke="#2a3250" stroke-width="5" fill="none" opacity=".5"/></g>')
+    arm = (f'<rect x="-11" y="-6" width="22" height="86" rx="11" fill="#f6f3ec"/><rect x="3" y="-6" width="8" height="82" rx="4" fill="#000" opacity=".1"/><path d="M-12 70 q12 10 24 0" stroke="#d2d6e2" stroke-width="3" fill="none"/>'
+           f'<rect x="-8" y="72" width="16" height="42" rx="8" fill="{skin}"/><ellipse cx="0" cy="124" rx="12" ry="16" fill="{skin}"/>'
+           f'<ellipse cx="-8" cy="148" rx="3.4" ry="15" fill="{skin}"/><ellipse cx="-2.6" cy="151" rx="3.4" ry="17" fill="{skin}"/><ellipse cx="3" cy="150" rx="3.4" ry="16" fill="{skin}"/><ellipse cx="8.4" cy="144" rx="3.2" ry="13" fill="{skin}"/>'
+           f'<ellipse cx="13" cy="122" rx="3.6" ry="11" fill="{skin}" transform="rotate(-22 13 122)"/>')
+    g += limb(f"{i}-aL", -40, -322, arm) + limb(f"{i}-aR", 40, -322, arm)
+    g += f'<g transform="translate(0,-372)"><g id="{i}-head"><rect x="-12" y="30" width="24" height="46" rx="8" fill="{skin}"/><rect x="-12" y="30" width="24" height="12" fill="#000" opacity=".16"/>'
+    if face == "back":
+        g += f'<ellipse cx="0" cy="-2" rx="48" ry="57" fill="{hair}"/><path d="M-26 -40 Q-4 -54 22 -42" stroke="#2a3250" stroke-width="4" fill="none" opacity=".6"/>'
+    else:
+        bo = 0 if mode == "monstruo" else 1; mo = 1 - bo
+        g += _sy_bella(p, i).replace(f'<g id="{i}-fb">', f'<g id="{i}-fb" opacity="{bo}">', 1) + _sy_mon(p, i, mo)
+        g += (f'<path d="M-48 -6 Q-53 -64 0 -68 Q53 -64 48 -6 Q40 -38 20 -45 Q2 -34 -20 -45 Q-40 -38 -48 -6Z" fill="{hair}"/><path d="M-26 -56 Q-4 -68 24 -58" stroke="#fff" stroke-opacity=".14" stroke-width="5" fill="none"/>'
+              f'<path d="M-46 -4 C-64 50 -68 126 -56 188 M46 -4 C64 50 68 126 56 188" stroke="{hair}" stroke-width="20" fill="none" stroke-linecap="round"/>')
+    return g + '</g></g></g></g>'
+
+def saman(p, x, y, s=1.0, col="#050a0f", rim="#2d4a5c", cls="sm", seed=4, moss=True):
+    """samán: tronco grueso con contrafuertes y una copa enorme en parasol (≈ 1 100 px de ancho a s=1, ≈ 760 px de alto). La copa es .{p}-{cls} (SWAY suave, origen en su base)."""
+    r = R(seed)
+    g = f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="6" rx="270" ry="16" fill="#000" opacity=".3"/>'
+    g += f'<path d="M-72 0 C-54 -40 -46 -120 -42 -260 L-34 -440 L34 -440 L42 -260 C46 -120 58 -40 78 0Z" fill="{col}"/>'
+    g += f'<path d="M-124 4 C-86 -22 -62 -84 -48 -196 L-40 -196 C-54 -84 -82 -12 -72 4Z" fill="{col}"/><path d="M126 4 C88 -22 64 -84 50 -196 L42 -196 C56 -84 84 -12 76 4Z" fill="{col}"/>'
+    g += f'<path d="M-36 -430 C-34 -250 -46 -110 -64 -10" stroke="{rim}" stroke-width="3.4" fill="none" opacity=".5"/>'
+    g += f'<path d="M-30 -410 Q-190 -480 -340 -484 M30 -410 Q190 -490 350 -494 M0 -430 Q-24 -530 -100 -574" stroke="{col}" stroke-width="30" fill="none" stroke-linecap="round"/>'
+    cl = []
+    for k in range(15):
+        cx = -520 + k * 74 + r.uniform(-24, 24); cy = -470 - 130 * (1 - (cx / 540) ** 2) + r.uniform(-26, 26)
+        rx = r.uniform(112, 172); cl.append((cx, cy, rx, rx * r.uniform(.42, .58)))
+    g += f'<g class="{p}-{cls}">'
+    g += "".join(f'<ellipse cx="{cx - 4:.0f}" cy="{cy - 10:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="{rim}" opacity=".8"/>' for cx, cy, rx, ry in cl)
+    g += "".join(f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="{col}"/>' for cx, cy, rx, ry in cl)
+    if moss:
+        for k in range(12):
+            mx = -470 + k * 86 + r.uniform(-20, 20); my = -430 + r.uniform(-30, 40) + 30 * (1 - (mx / 520) ** 2); ln = r.uniform(70, 150)
+            g += f'<path d="M{mx:.0f} {my:.0f} q{r.uniform(-14, 14):.0f} {ln * .5:.0f} {r.uniform(-6, 6):.0f} {ln:.0f} q{r.uniform(8, 16):.0f} {-ln * .5:.0f} {r.uniform(4, 9):.0f} {-ln:.0f}z" fill="{col}"/>'
+    return g + '</g></g>'
+
+def risco(p, x_edge, y_top, col="#070b13", rim="#4a5c80", side=-1, seed=5, cls="rk"):
+    """acantilado: masa de roca a un lado (side=-1 roca a la izquierda de x_edge, +1 a la derecha) con el borde en voladizo; baja hasta el pie del cuadro. Clase .{p}-{cls}"""
+    r = R(seed); sg = side
+    X = lambda dx: x_edge + sg * dx
+    far = -140 if sg < 0 else 1220
+    pts = [(far, y_top), (X(0), y_top), (X(26), y_top + 46), (X(-16), y_top + 120), (X(30), y_top + 220), (X(-30), y_top + 340), (X(10), y_top + 470), (X(-40), y_top + 620), (X(0), y_top + 760), (X(-60), y_top + 900), (X(-20), 1960), (far, 1960)]
+    d = "M" + " L".join(f"{a:.0f} {b:.0f}" for a, b in pts) + "Z"
+    g = f'<g class="{p}-{cls}"><path d="{d}" fill="{col}"/>'
+    g += f'<path d="M{far} {y_top} L{X(0)} {y_top} L{X(26)} {y_top + 46} L{X(-16)} {y_top + 120} L{X(30)} {y_top + 220}" fill="none" stroke="{rim}" stroke-width="5" opacity=".75" stroke-linejoin="round"/>'
+    for k in range(7):
+        yy = y_top + 150 + k * 110 + r.uniform(-20, 20); xx = X(-r.uniform(40, 220))
+        g += f'<path d="M{xx:.0f} {yy:.0f} l{sg * -r.uniform(30, 80):.0f} {r.uniform(40, 110):.0f}" stroke="{rim}" stroke-width="3" opacity=".3" fill="none"/>'
+    return g + '</g>'
+
+def anillos(x, y, s=1.0, broken=True, cls="rg"):
+    """dos argollas de matrimonio de oro; la segunda, partida en dos mitades que se separan (.{cls}-a .{cls}-b)"""
+    g = f'<g transform="translate({x},{y}) scale({s})">'
+    g += f'<circle cx="-48" cy="0" r="46" fill="none" stroke="#e8b84a" stroke-width="16"/><path d="M-84 -22 A46 46 0 0 1 -48 -46" stroke="#fff3c0" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>'
+    if broken:
+        g += (f'<g class="{cls}-a"><path d="M48 -46 A46 46 0 0 0 20 28" stroke="#e8b84a" stroke-width="16" fill="none" stroke-linecap="round"/></g>'
+              f'<g class="{cls}-b"><path d="M48 -46 A46 46 0 0 1 82 26" stroke="#c9962f" stroke-width="16" fill="none" stroke-linecap="round"/></g>')
+    else:
+        g += f'<circle cx="48" cy="0" r="46" fill="none" stroke="#e8b84a" stroke-width="16"/>'
+    return g + '</g>'
+
+def manos_ara(i, x, y, s=1.0, skin="#c98f6a", cuff="#d8cfb4"):
+    """dos manos de dorso con los dedos abiertos y arañazos rojos (.{i}-sc). Cada mano {i}-hL/{i}-hR para temblar"""
+    def hand(sx):
+        h = f'<g transform="scale({sx},1)"><rect x="-34" y="120" width="68" height="120" rx="20" fill="{cuff}"/><rect x="-26" y="70" width="52" height="64" rx="18" fill="{skin}"/>'
+        h += f'<path d="M-40 52 Q-44 -10 -30 -16 L30 -16 Q46 -10 42 52 Q40 92 0 100 Q-40 92 -40 52Z" fill="{skin}"/><path d="M-40 52 Q-44 -10 -30 -16 L30 -16 Q46 -10 42 52" fill="url(#{i}-hg)" opacity=".5"/>'
+        for k, (fx, fl, fa) in enumerate(((-30, 98, -12), (-10, 112, -3), (11, 108, 5), (31, 90, 14))):
+            h += f'<g transform="translate({fx},-10) rotate({fa})"><rect x="-10" y="{-fl}" width="20" height="{fl}" rx="10" fill="{skin}"/><ellipse cx="0" cy="{-fl + 8}" rx="8" ry="10" fill="#000" opacity=".08"/></g>'
+        h += f'<g transform="translate(-44,40) rotate(-52)"><rect x="-10" y="-70" width="20" height="74" rx="10" fill="{skin}"/></g>'
+        h += '<g class="' + i + '-sc" fill="none" stroke-linecap="round"><path d="M-30 -2 L12 64" stroke="#9a1c22" stroke-width="7"/><path d="M-20 -8 L22 56" stroke="#c4343a" stroke-width="4"/><path d="M-6 -6 L30 52" stroke="#9a1c22" stroke-width="6"/><path d="M10 -8 L36 38" stroke="#c4343a" stroke-width="3.6"/><path d="M-22 70 L2 96" stroke="#9a1c22" stroke-width="5"/></g>'
+        return h + '</g>'
+    g = f'<g transform="translate({x},{y}) scale({s})"><defs><linearGradient id="{i}-hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>'
+    g += f'<g id="{i}-hL" transform="translate(-118,0) rotate(-10)">{hand(-1)}</g><g id="{i}-hR" transform="translate(118,10) rotate(10)">{hand(1)}</g>'
+    return g + '</g>'
+
+def sendero(p, hz=1200, vx=540, bx=540, wfar=18, wnear=1500, col="#2a2a26", col2="#38362c", rim="#5a5846", cls="snd", ruts=True):
+    """camino de tierra del llano que sale en fuga desde (vx,hz) hasta la base del cuadro (centrado en bx). Clase .{p}-{cls} para animarlo"""
+    L0, R0 = vx - wfar / 2, vx + wfar / 2; L1, R1 = bx - wnear / 2, bx + wnear / 2
+    g = f'<g class="{p}-{cls}"><path d="M{L0} {hz} L{R0} {hz} L{R1} 1960 L{L1} 1960Z" fill="{col}"/><path d="M{L0} {hz} L{R0} {hz} L{R1} 1960 L{L1} 1960Z" fill="none" stroke="{rim}" stroke-width="4" opacity=".45"/>'
+    if ruts:
+        for f_ in (-.24, .24):
+            g += f'<path d="M{vx + f_ * wfar:.0f} {hz} L{bx + f_ * wnear:.0f} 1960" stroke="{col2}" stroke-width="{wnear * .05:.0f}" opacity=".5" fill="none"/>'
+        g += f'<path d="M{vx} {hz} L{bx} 1960" stroke="{col2}" stroke-width="{wnear * .02:.0f}" stroke-dasharray="18 40" opacity=".5" fill="none"/>'
+    return g + '</g>'

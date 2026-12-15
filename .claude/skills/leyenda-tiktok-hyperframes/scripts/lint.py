@@ -158,10 +158,11 @@ def run(folder="compositions", durs=None):
                     sv = [float(v) for v in re.findall(r'"scale":\s*(-?[0-9.]+)', sc_t.get(pos, ""))] or [1.0] * len(yv)
                     if len(sv) < len(yv): sv = (sv * 2)[:len(yv)]
                     pairs += list(zip(yv, sv))
-            hit = [(y, k) for y, k in pairs if BAND[0] <= y - 270 * sc * k <= BAND[1]]
+            HF = 372 if ('id="%s-fb"' % pid) in html else 270   # la Sayona (alta) lleva la cabeza a -372·s; el resto a -270·s
+            hit = [(y, k) for y, k in pairs if BAND[0] <= y - HF * sc * k <= BAND[1]]
             if hit and (ty != 0 or ('id="%s-mv"' % pid) in html):
                 y, k = hit[0]
-                issues.append(("W", sid, "W5", "la cabeza de %s queda en y≈%d (franja de subtítulos 830-1060): bájala o súbela" % (pid, y - 270 * sc * k)))
+                issues.append(("W", sid, "W5", "la cabeza de %s queda en y≈%d (franja de subtítulos 830-1060): bájala o súbela" % (pid, y - HF * sc * k)))
         # W6: la luna contra el título de la escena
         mm = re.search(r'<g id="%s-moon"><circle cx="(-?[0-9.]+)" cy="(-?[0-9.]+)" r="([0-9.]+)"' % re.escape(sid), html)
         tm = re.search(r'<div id="(%s-(?:t|title|lab))">(.*?)</div>' % re.escape(sid), html, re.S)
