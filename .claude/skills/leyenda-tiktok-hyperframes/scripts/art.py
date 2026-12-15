@@ -2267,3 +2267,185 @@ def glowc(p, cx, cy, r, col="#7fe05a", op=.5, k=0, cls="gc"):
     gid = f"{p}-gc{k}"
     return (f'<radialGradient id="{gid}"><stop offset="0" stop-color="{col}" stop-opacity="1"/><stop offset=".5" stop-color="{col}" stop-opacity=".35"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>'
             f'<circle class="{p}-{cls}" cx="{cx}" cy="{cy}" r="{r}" fill="url(#{gid})" opacity="{op}"/>')
+
+
+# ======================================================================= EL DUENDE (episodio 10)
+# Kit del Duende: hombrecito con sombrero enorme, pies al revés, cafetal, huellas, cueva escondida, niña, portón, ramo, pelota, portal del tiempo.
+DU_HAT, DU_HAT2, DU_BAND = "#7a2e24", "#a24a38", "#e0b24a"
+DU_COAT, DU_COAT2, DU_SKIN = "#3f6a3a", "#2d4f2c", "#b9825a"
+
+def duende(i, p, x, y, s=1.0, flip=1, tint=None, face="front", state="calm", hat_col=DU_HAT, eyes_on=True, coat=DU_COAT):
+    """El Duende: hombrecito (≈ 395 px de alto con el sombrero a s=1; junto a un adulto ponlo a s≈.45) con un sombrero ENORME que le tapa la cara y los pies al revés.
+    face: 'front' (se ven los talones al frente) | 'side' (mira a +x y las puntas de las botas apuntan a −x, al revés).
+    state: calm | laugh (sonrisa grande) | peek (solo los ojos).
+    ids: {i}-pos > {i} ; {i}-body {i}-hat {i}-aL {i}-aR {i}-lL {i}-lR ; {i}-eyes y {i}-smile NO se tiñen (brillan aun en silueta)."""
+    sd = face == "side"; fx = 22 if sd else 0
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s * flip},{s})"><g id="{i}">'
+    g += '<ellipse cx="0" cy="3" rx="80" ry="12" fill="#000" opacity=".32"/>'
+    t0 = f'<g filter="url(#{p}-t-{tint})">' if tint else '<g>'
+    g += t0
+    # piernas con botas al revés
+    for nm, px in (("lL", -18), ("lR", 18)):
+        if sd:
+            boot = ('<rect x="-10" y="0" width="21" height="62" rx="9" fill="#3a2a20"/><rect x="-10" y="0" width="8" height="62" rx="4" fill="#fff" opacity=".07"/>'
+                    '<path d="M-8 56 L12 56 L16 70 L19 80 L-34 80 Q-38 70 -24 66 L-8 62Z" fill="#241610"/><rect x="-36" y="78" width="56" height="7" rx="3" fill="#0e0806"/>'
+                    '<rect x="8" y="70" width="12" height="14" rx="3" fill="#0e0806"/><path d="M-30 70 Q-22 66 -14 68" stroke="#6a4a36" stroke-width="2.4" fill="none" opacity=".7"/>')
+        else:
+            boot = ('<rect x="-11" y="0" width="22" height="62" rx="10" fill="#3a2a20"/><rect x="-11" y="0" width="8" height="62" rx="4" fill="#fff" opacity=".07"/>'
+                    '<path d="M-17 54 L17 54 L20 74 Q0 86 -20 74Z" fill="#241610"/><rect x="-21" y="73" width="42" height="9" rx="4" fill="#0e0806"/>'
+                    '<path d="M-10 58 Q0 63 10 58" stroke="#6a4a36" stroke-width="2.6" fill="none" opacity=".7"/><rect x="-9" y="66" width="18" height="12" rx="4" fill="#120a06"/>')
+        g += limb(f"{i}-{nm}", px + (4 if sd else 0), -82, boot)
+    # cuerpo (abrigo verde con cinturón)
+    g += f'<g id="{i}-body"><path d="M-48 -178 Q0 -190 48 -178 L62 -78 Q0 -66 -62 -78Z" fill="{coat}"/><path d="M14 -184 Q48 -178 48 -178 L62 -78 Q36 -72 20 -74Z" fill="#000" opacity=".16"/>'
+    g += f'<path d="M-62 -78 Q0 -66 62 -78 L66 -66 Q0 -52 -66 -66Z" fill="{DU_COAT2}"/><rect x="-60" y="-128" width="120" height="13" fill="#2a1a10"/><rect x="-11" y="-131" width="22" height="19" rx="3" fill="{DU_BAND}"/><rect x="-5" y="-126" width="10" height="9" fill="#7a5a1a"/>'
+    g += '<path d="M-20 -176 L0 -150 L20 -176" stroke="#e6d6a8" stroke-width="5" fill="none" stroke-linejoin="round"/><circle cx="0" cy="-104" r="3.4" fill="#e6d6a8"/><circle cx="0" cy="-90" r="3.4" fill="#e6d6a8"/>'
+    g += '<path d="M-30 -110 Q-26 -90 -32 -72 M30 -108 Q28 -88 34 -72" stroke="#000" stroke-opacity=".16" stroke-width="4" fill="none"/></g>'
+    # brazos
+    arm = (f'<rect x="-10" y="-4" width="20" height="56" rx="10" fill="{coat}"/><rect x="2" y="-4" width="8" height="54" rx="4" fill="#000" opacity=".12"/><rect x="-8" y="46" width="16" height="12" fill="#e6d6a8"/>'
+           f'<circle cx="0" cy="66" r="11.5" fill="{DU_SKIN}"/><ellipse cx="-6" cy="76" rx="3.4" ry="6.5" fill="{DU_SKIN}"/><ellipse cx="0" cy="78" rx="3.4" ry="7.5" fill="{DU_SKIN}"/><ellipse cx="6" cy="76" rx="3.4" ry="6.5" fill="{DU_SKIN}"/>')
+    g += limb(f"{i}-aL", -50 + fx * .3, -166, arm) + limb(f"{i}-aR", 50 + fx * .3, -166, arm)
+    # cara en sombra bajo el ala (solo se ve debajo del ala)
+    g += f'<g id="{i}-head"><ellipse cx="{fx}" cy="-212" rx="40" ry="38" fill="#150a06"/><path d="M{fx - 22} -178 Q{fx} -168 {fx + 22} -178" stroke="#2a140c" stroke-width="12" fill="none" stroke-linecap="round" opacity=".7"/></g>'
+    g += '</g>'     # fin del grupo teñido
+    # ojos y sonrisa (sin tinte)
+    ex = (fx + 22, fx + 38) if sd else (fx - 15, fx + 15)
+    eyes = "".join(f'<circle cx="{e}" cy="-199" r="17" fill="#ffd27a" opacity=".22"/><ellipse cx="{e}" cy="-199" rx="6.2" ry="{3.6 if state == "peek" else 7.4}" fill="#ffe9a0"/><circle cx="{e + 1.5}" cy="-201" r="2" fill="#fff"/>' for e in ex)
+    g += f'<g id="{i}-eyes" opacity="{1 if eyes_on else 0}">{eyes}</g>'
+    mx = fx + (30 if sd else 0)
+    if state == "laugh": sm = f'<path d="M{mx - 19} -190 Q{mx} -166 {mx + 19} -190Z" fill="#f6ead0"/><path d="M{mx - 19} -190 Q{mx} -184 {mx + 19} -190" stroke="#2a140c" stroke-width="2.4" fill="none"/>'
+    elif state == "peek": sm = ""
+    else: sm = f'<path d="M{mx - 14} -186 Q{mx} -175 {mx + 14} -186" stroke="#f6ead0" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+    g += f'<g id="{i}-smile">{sm}</g>'
+    # sombrero enorme
+    hc2 = DU_HAT2 if hat_col == DU_HAT else "#c8684a"
+    g += f'<g id="{i}-hat"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + '>'
+    g += f'<path d="M-186 -238 C-140 -200 140 -200 186 -238 C160 -278 -160 -278 -186 -238Z" fill="{hat_col}"/>'
+    g += f'<path d="M-186 -238 C-140 -200 140 -200 186 -238" stroke="{hc2}" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    g += f'<path d="M-150 -246 C-110 -226 110 -226 150 -246" stroke="#000" stroke-opacity=".22" stroke-width="8" fill="none" stroke-linecap="round"/>'
+    g += f'<path d="M-104 -252 C-114 -296 -86 -340 -26 -352 C8 -358 42 -356 72 -346 C106 -332 118 -296 104 -252 C40 -240 -40 -240 -104 -252Z" fill="{hat_col}"/>'
+    g += f'<path d="M-104 -252 C-114 -296 -86 -340 -26 -352 C-70 -326 -88 -292 -80 -250Z" fill="{hc2}" opacity=".5"/><path d="M-24 -352 Q-6 -322 -18 -288 M26 -356 Q42 -326 32 -290" stroke="#000" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    g += f'<path d="M-104 -252 C-40 -240 40 -240 104 -252 L102 -278 C40 -266 -40 -266 -102 -278Z" fill="{DU_BAND}"/><path d="M-104 -252 C-40 -240 40 -240 104 -252" stroke="#7a5a1a" stroke-width="3" fill="none"/>'
+    g += '<path d="M60 -268 Q100 -296 116 -340 Q92 -312 64 -290Z" fill="#e8f0d0"/><path d="M66 -276 Q98 -300 114 -336" stroke="#9aa878" stroke-width="2.4" fill="none"/>'
+    g += '</g>'
+    return g + '</g></g>'
+
+def huellas_rev(p, x0, y0, x1, y1, n=8, s=.55, cls="hr", col="#2b1d14", hl="#7a5f40", gap=14, rev=True):
+    """huellas pequeñas de un hombrecito que camina de (x0,y0) a (x1,y1), alternando pie izquierdo y derecho.
+    Con rev=True las PUNTAS miran hacia atrás (al revés: el rastro parece venir de donde él va). Cada huella lleva .{p}-{cls} para revelarlas en orden."""
+    th = math.atan2(y1 - y0, x1 - x0); ang = math.degrees(th)
+    rot = ang - 90 if rev else ang + 90
+    out = ""
+    for k in range(n):
+        f = k / max(1, n - 1)
+        cx = x0 + (x1 - x0) * f; cy = y0 + (y1 - y0) * f
+        side = 1 if k % 2 == 0 else -1
+        cx += -math.sin(th) * gap * side; cy += math.cos(th) * gap * side
+        out += f'<g class="{p}-{cls}" opacity="0"><g transform="translate({cx:.1f},{cy:.1f}) rotate({rot:.1f}) scale({s * (-side)},{s})">{footprint(0, 0, 1.0, 0, col, hl)}</g></g>'
+    return out
+
+def cafeto(p, x, y, s=1.0, seed=1, cls="cf", col="#0e3a22", col2="#1d6a3a", cherries=True, flip=1):
+    """arbusto de café (hojas ovaladas brillantes y cerezas rojas), pies en (x,y), ancho ≈ 330. Todo el arbusto es .{p}-{cls} (para mecerlo)"""
+    r = R(seed); g = f'<g class="{p}-{cls}" transform="translate({x},{y}) scale({s * flip},{s})">'
+    g += '<ellipse cx="0" cy="8" rx="170" ry="16" fill="#000" opacity=".32"/><path d="M-7 0 L-5 -90 L7 -90 L9 0Z" fill="#2a1c10"/>'
+    for k in range(40):
+        lx = r.uniform(-150, 150); top = 300 * max(.12, 1 - (abs(lx) / 190) ** 2)
+        ly = -r.uniform(70, top); rot = r.uniform(-75, 75) + (lx / 150) * 28
+        c = r.choice([col, col2, "#14502e", col])
+        g += (f'<g transform="translate({lx:.0f},{ly:.0f}) rotate({rot:.0f})"><ellipse cx="0" cy="0" rx="34" ry="15" fill="{c}"/>'
+              f'<path d="M-28 0 Q0 -4 28 0" stroke="#7acf88" stroke-width="2.2" fill="none" opacity=".45"/></g>')
+    if cherries:
+        for k in range(18):
+            cx = r.uniform(-120, 120); cy = -r.uniform(90, 230) * max(.4, 1 - (abs(cx) / 190) ** 2)
+            cc = r.choice(["#c4252e", "#d83a30", "#c4252e", "#e0b83a"])
+            g += f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="8" fill="{cc}"/><circle cx="{cx - 2.5:.0f}" cy="{cy - 3:.0f}" r="2.4" fill="#fff" opacity=".5"/>'
+    return g + '</g>'
+
+def cafetal_lejos(p, y0, y1, rows=7, col="#0b2a20", hl="#1f5a40", seed=3, cls="cfl", cherries=True):
+    """ladera de cafetal: filas de matas redondas que crecen hacia el frente. Clase .{p}-{cls} (parallax)"""
+    r = R(seed); g = f'<g class="{p}-{cls}">'
+    for k in range(rows):
+        f = k / max(1, rows - 1); y = y0 + (y1 - y0) * f; sz = .55 + f * 1.15
+        step = 120 * sz * 1.1; x = -60 + r.uniform(0, step)
+        while x < 1160:
+            rx = 56 * sz; ry = 34 * sz
+            g += (f'<ellipse cx="{x:.0f}" cy="{y + ry * .6:.0f}" rx="{rx * .95:.0f}" ry="{ry * .35:.0f}" fill="#000" opacity=".25"/>'
+                  f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="{col}"/><ellipse cx="{x - rx * .18:.0f}" cy="{y - ry * .3:.0f}" rx="{rx * .62:.0f}" ry="{ry * .5:.0f}" fill="{hl}" opacity=".42"/>')
+            if cherries and sz > .9:
+                for _ in range(3): g += f'<circle cx="{x + r.uniform(-rx * .7, rx * .7):.0f}" cy="{y + r.uniform(-ry * .5, ry * .3):.0f}" r="{2.6 * sz:.1f}" fill="#d83a30"/>'
+            x += step * r.uniform(.92, 1.08)
+    return g + '</g>'
+
+def porton(i, p, x, y, s=1.0, wood="#5a3a22", wood2="#7a5232"):
+    """portón de finca: dos postes con travesaño, cerca a los lados y una hoja de tablas {i}-door (gira con transformOrigin '0% 50%'). Pies en (x,y). Ancho ≈ 1 100"""
+    g = f'<g class="{p}-gate" transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="8" rx="540" ry="14" fill="#000" opacity=".25"/>'
+    for sg in (-1, 1):       # cerca
+        for k in range(3):
+            g += f'<rect x="{sg * (290 + k * 110) - 10}" y="-190" width="20" height="190" rx="4" fill="{wood}"/>'
+        g += f'<rect x="{min(sg * 270, sg * 620)}" y="-170" width="350" height="14" fill="{wood2}"/><rect x="{min(sg * 270, sg * 620)}" y="-110" width="350" height="14" fill="{wood2}"/>'
+    g += f'<rect x="-262" y="-330" width="32" height="332" rx="6" fill="{wood}"/><rect x="230" y="-330" width="32" height="332" rx="6" fill="{wood}"/><rect x="-278" y="-352" width="556" height="26" rx="6" fill="{wood2}"/>'
+    g += f'<g id="{i}-door">'
+    for k in range(5): g += f'<rect x="-222" y="{-286 + k * 62}" width="444" height="22" rx="4" fill="{wood2}"/>'
+    g += f'<rect x="-222" y="-290" width="20" height="290" rx="4" fill="{wood}"/><rect x="202" y="-290" width="20" height="290" rx="4" fill="{wood}"/><path d="M-210 -22 L204 -270" stroke="{wood}" stroke-width="18"/><circle cx="170" cy="-150" r="7" fill="#d8b36a"/></g>'
+    return g + '</g>'
+
+def ramo(x, y, s=1.0, seed=2, rot=0, n=9):
+    """ramo de flores silvestres (amarillas, rosadas, blancas y moradas) con tallos verdes, origen en el atado"""
+    r = R(seed); g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})">'
+    cols = ["#f2c14e", "#ff7aa0", "#fff2e0", "#b080e0", "#ff9a4a"]
+    for k in range(n):
+        a = -50 + k * (100 / max(1, n - 1)) + r.uniform(-6, 6); L = r.uniform(120, 170)
+        ex = math.sin(math.radians(a)) * L; ey = -math.cos(math.radians(a)) * L
+        g += f'<path d="M0 0 Q{ex * .4:.0f} {ey * .5:.0f} {ex:.0f} {ey:.0f}" stroke="#2f7a3a" stroke-width="5" fill="none" stroke-linecap="round"/>'
+        c = cols[k % len(cols)]
+        g += "".join(f'<ellipse cx="{ex + math.cos(math.radians(q)) * 13:.0f}" cy="{ey + math.sin(math.radians(q)) * 13:.0f}" rx="11" ry="7" fill="{c}" transform="rotate({q} {ex + math.cos(math.radians(q)) * 13:.0f} {ey + math.sin(math.radians(q)) * 13:.0f})"/>' for q in range(0, 360, 72))
+        g += f'<circle cx="{ex:.0f}" cy="{ey:.0f}" r="6" fill="#ffe27a"/>'
+    g += '<path d="M-26 8 Q0 -4 26 8 L20 -26 Q0 -34 -20 -26Z" fill="#3a8a44"/><rect x="-14" y="-10" width="28" height="10" rx="4" fill="#c9732a"/>'
+    return g + '</g>'
+
+def pelota(x, y, r=38, cls=None, rot=0):
+    """pelota de trapo roja y amarilla"""
+    c = f' class="{cls}"' if cls else ""
+    return (f'<g{c} transform="translate({x},{y}) rotate({rot})"><ellipse cx="0" cy="{r + 4}" rx="{r * .9:.0f}" ry="{r * .2:.0f}" fill="#000" opacity=".3"/><circle cx="0" cy="0" r="{r}" fill="#d83a30"/>'
+            f'<path d="M-{r} 0 Q0 {r * .55:.0f} {r} 0 Q0 -{r * .55:.0f} -{r} 0Z" fill="#f2c14e"/><path d="M0 -{r} Q{r * .5:.0f} 0 0 {r}" stroke="#7a1a14" stroke-width="3.4" fill="none"/>'
+            f'<circle cx="-{r * .35:.0f}" cy="-{r * .4:.0f}" r="{r * .16:.0f}" fill="#fff" opacity=".4"/></g>')
+
+def cueva_d(p, i, x, y, s=1.0, rock="#0b1018", rim="#2f5a4a", light="#ffd27a"):
+    """cueva escondida entre bejucos con luz cálida dentro (boca ≈ 240 px de ancho a s=1). ids: {i} ; {i}-glow (luz de adentro) ; .{p}-{i}v (bejucos de la entrada)"""
+    mouth = "M-120 0 Q-132 -150 0 -206 Q132 -150 120 0Z"
+    g = f'<g id="{i}" transform="translate({x},{y}) scale({s})">'
+    g += f'<path d="M-380 0 Q-360 -250 -150 -340 Q0 -410 150 -340 Q360 -250 380 0Z" fill="{rock}"/>'
+    g += f'<path d="M-380 0 Q-360 -250 -150 -340 Q-30 -392 40 -396 Q-110 -330 -190 -240 Q-300 -130 -330 0Z" fill="{rim}" opacity=".45"/>'
+    g += f'<clipPath id="{i}-mc"><path d="{mouth}"/></clipPath><path d="{mouth}" fill="#010208"/>'
+    g += (f'<radialGradient id="{i}-lg"><stop offset="0" stop-color="{light}" stop-opacity=".95"/><stop offset=".5" stop-color="#ffb347" stop-opacity=".4"/><stop offset="1" stop-color="#ff8a30" stop-opacity="0"/></radialGradient>'
+          f'<g clip-path="url(#{i}-mc)"><g id="{i}-glow"><ellipse cx="0" cy="-40" rx="170" ry="150" fill="url(#{i}-lg)"/><ellipse cx="0" cy="-6" rx="116" ry="26" fill="#ffe9a8" opacity=".55"/>'
+          + "".join(f'<circle cx="{cx}" cy="{cy}" r="{rr}" fill="#fff6c0"/>' for cx, cy, rr in ((-60, -80, 4), (46, -120, 3.4), (20, -60, 3), (-20, -150, 3), (70, -50, 4)))
+          + '</g></g>')
+    g += (f'<path d="M-124 -128 L-100 -92 L-84 -150 L-54 -88 L-30 -172 L0 -98 L28 -178 L56 -94 L84 -156 L100 -98 L126 -132 Q134 -156 0 -214 Q-134 -156 -124 -128Z" fill="{rock}"/>'
+          f'<path d="M-300 -60 Q-290 -140 -214 -170 M-250 -10 Q-250 -90 -170 -110" stroke="{rim}" stroke-width="5" fill="none" opacity=".35"/>')
+    for k, vx in enumerate((-96, -52, -10, 34, 78, 112)):       # bejucos que cuelgan de la entrada
+        L = 90 + (k * 37) % 90
+        g += (f'<g class="{p}-{i}v"><path d="M{vx} -196 Q{vx + 16} {-196 + L * .5:.0f} {vx - 4} {-196 + L:.0f}" stroke="#12331f" stroke-width="7" fill="none" stroke-linecap="round"/>'
+              f'<ellipse cx="{vx + 8}" cy="{-196 + L * .45:.0f}" rx="14" ry="6" fill="#1f6a3a" transform="rotate(30 {vx + 8} {-196 + L * .45:.0f})"/><ellipse cx="{vx - 6}" cy="{-196 + L * .85:.0f}" rx="13" ry="6" fill="#2a7a44" transform="rotate(-24 {vx - 6} {-196 + L * .85:.0f})"/></g>')
+    return g + '</g>'
+
+def piedras_luz(p, pts, cls="pl", col="#ffd27a", s=1.0):
+    """piedras de un sendero que se enciende (pts=[(x,y)]); cada una .{p}-{cls} con opacidad 0 para revelarlas una por una"""
+    out = ""
+    for k, (x, y) in enumerate(pts):
+        sc = s * (.55 + .5 * (y / 1900))
+        out += (f'<g class="{p}-{cls}" opacity="0"><ellipse cx="{x}" cy="{y}" rx="{70 * sc:.0f}" ry="{26 * sc:.0f}" fill="{col}" opacity=".18"/>'
+                f'<ellipse cx="{x}" cy="{y}" rx="{44 * sc:.0f}" ry="{15 * sc:.0f}" fill="#3a3028"/><ellipse cx="{x}" cy="{y - 2}" rx="{40 * sc:.0f}" ry="{11 * sc:.0f}" fill="{col}" opacity=".9"/></g>')
+    return out
+
+def portal_dias(p, cx, cy, r=310, id_="pd"):
+    """ventana del tiempo: círculo de cielo con el sol y la luna dando vueltas tras una colina. ids: {p}-{id_}-orb (gira con svgOrigin 'cx cy'), {p}-{id_}-nt (velo de noche)"""
+    cid = f"{p}-{id_}-cl"
+    g = f'<clipPath id="{cid}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>'
+    g += f'<circle cx="{cx}" cy="{cy}" r="{r + 16}" fill="#0b0f1c"/><circle cx="{cx}" cy="{cy}" r="{r + 16}" fill="none" stroke="#ffd27a" stroke-width="6" opacity=".6"/>'
+    g += f'<g clip-path="url(#{cid})"><rect x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" fill="#79b8e8"/><rect x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{r * .9:.0f}" fill="#ffd9a0" opacity=".45"/>'
+    g += f'<rect id="{p}-{id_}-nt" x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" fill="#050a22" opacity="0"/>'
+    g += (f'<g id="{p}-{id_}-orb"><circle cx="{cx}" cy="{cy - r * .66:.0f}" r="{r * .21:.0f}" fill="#ffe27a"/><circle cx="{cx}" cy="{cy - r * .66:.0f}" r="{r * .36:.0f}" fill="#ffd27a" opacity=".3"/>'
+          f'<circle cx="{cx}" cy="{cy + r * .66:.0f}" r="{r * .18:.0f}" fill="#f6f1de"/><circle cx="{cx - r * .05:.0f}" cy="{cy + r * .62:.0f}" r="{r * .04:.0f}" fill="#c9c2a8" opacity=".5"/></g>')
+    g += f'<path d="M{cx - r} {cy + r * .12:.0f} Q{cx - r * .4:.0f} {cy - r * .1:.0f} {cx} {cy + r * .08:.0f} T{cx + r} {cy + r * .1:.0f} L{cx + r} {cy + r} L{cx - r} {cy + r}Z" fill="#14301f"/>'
+    g += f'<path d="M{cx - r} {cy + r * .3:.0f} Q{cx} {cy + r * .12:.0f} {cx + r} {cy + r * .3:.0f} L{cx + r} {cy + r} L{cx - r} {cy + r}Z" fill="#0a1d13"/></g>'
+    return g

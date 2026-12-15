@@ -1,0 +1,8 @@
+#!/bin/bash
+# ensambla head + helpers2 + sc*.py + tail -> tools/build.py del proyecto (ep. 10)
+D=/tmp/claude-0/s/946370698570/scratchpad/ep10
+OUT=/home/user/nexum-web/videos/duende/tools/build.py
+cat $D/head.py $D/helpers2.py > $OUT
+for f in $(ls $D/sc*.py | sort); do cat $f >> $OUT; done
+cat $D/tail.py >> $OUT
+python3 -c "import ast,sys;ast.parse(open('$OUT').read());print('build.py sintaxis OK', sum(1 for _ in open('$OUT')), 'líneas')"
