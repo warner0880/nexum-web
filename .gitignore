@@ -94,3 +94,14 @@ videos/candileja/assets/audio/el/master.wav
 videos/candileja/renders/snap*/
 videos/candileja/renders/final/
 videos/candileja/renders/*.log
+
+# Ep. 8 — El Cura sin Cabeza
+videos/cura-sin-cabeza/.hyperframes/
+videos/cura-sin-cabeza/node_modules/
+videos/cura-sin-cabeza/renders/*.mp4
+videos/cura-sin-cabeza/renders/work-*/
+videos/cura-sin-cabeza/renders/.*hf-transaction-*/
+videos/cura-sin-cabeza/assets/audio/el/master.wav
+videos/cura-sin-cabeza/renders/snap*/
+videos/cura-sin-cabeza/renders/final/
+videos/cura-sin-cabeza/renders/*.log
