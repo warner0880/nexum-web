@@ -6,7 +6,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"; DST="${1:?uso: scaffold.sh <carpeta>}"
 mkdir -p "$DST/tools" "$DST/assets/audio/seg" "$DST/compositions" "$DST/renders"
 cp "$SRC"/{art,build,audio,voice,align,el_import,el_tighten,lint}.py "$SRC/guion.txt" "$DST/tools/"
 # herramientas de proceso (ep. 10-11): fotogramas por escena, check en segundo plano, chequeo final del MP4, portada, ensamblador de trozos
-cp "$SRC"/{snap_scenes.py,final_check.py,portada.cjs,check_run.sh,asm.sh} "$DST/tools/"
+cp "$SRC"/{snap_scenes.py,final_check.py,portada.cjs,check_run.sh,asm.sh,render.sh} "$DST/tools/"
 cp "$SRC"/package.json "$SRC"/hyperframes.json "$DST/"
 # insignia del canal para la tarjeta final (sin ella BADGE() dibuja un círculo vacío; pasó en el ep. 8)
 ICON="$SRC/../../../../branding/susurros-del-pueblo/icono.svg"

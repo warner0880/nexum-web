@@ -37,7 +37,8 @@ python3 tools/align.py               # -> tools/words.json (tiempos por palabra 
 python3 tools/build.py --audio       # -> index.html, compositions/*.html, assets/audio/{voice,bed}.wav, tools/timing.json; corre solo tools/lint.py (errores = sale con código 2; --force para seguir)
 <cli> check                          # 0 errores obligatorio; revisar warnings
 <cli> snapshot --at t1,t2,...        # mirar los fotogramas (contact-sheet.jpg) ANTES de renderizar
-<cli> render -o renders/<n>.mp4 --skill hyperframes   # ~14 min para 99 s en GL por software
+bash tools/render.sh <nombre>          # DESDE EL EP. 12: 4K vertical 2160x3840, CRF 20 → renders/<nombre>-tiktok.mp4 (≈ 25-30 min para 98 s, ≈ 110 MB); ver «Resolución 4K» en §7
+<cli> render -o renders/<n>.mp4 --skill hyperframes   # 1080x1920 (hasta el ep. 11): ~14 min para 99 s en GL por software
 ```
 
 Render: lánzalo con `run_in_background` del propio Bash tool. Un `nohup ... &` se cancela cuando termina el shell padre (`render_cancelled_parent_exited`). **No reconstruyas ni toques `compositions/`, `index.html` ni `assets/audio` mientras renderiza.**
@@ -85,7 +86,7 @@ Conectores evaluados y descartados: ver `references/conectores.md`.
 - [ ] Snapshots de todas las escenas: sin personajes cortados, sin brazos desprendidos, sin recuadros duros en brillos (filtros con región -60 %/220 %), texto fuera de la zona segura vertical **y 288-1248**.
 - [ ] Subtítulos: máx. 4 palabras por grupo, palabra activa en blanco, cortes en puntuación, baja de 900 px.
 - [ ] Audio: `ffmpeg -i out.mp4 -af volumedetect -f null -` → media ≈ -16 a -20 dB, pico < -1 dB; la voz se entiende sobre la cama (ducking 0.5).
-- [ ] `ffprobe`: h264 1080x1920, aac, duración = `END` de `timing.json`.
+- [ ] `ffprobe`: h264 2160x3840 (4K, desde el ep. 12; hasta el ep. 11 fue 1080x1920), aac, duración = `END` de `timing.json` → `python3 tools/final_check.py renders/<nombre>-tiktok.mp4 --res 4k`.
 - [ ] Un fotograma por cada 10 s del MP4 final (no solo snapshots del proyecto).
 
 ## 5. Trampas (todas costaron tiempo)
@@ -241,6 +242,17 @@ Conectores evaluados y descartados: ver `references/conectores.md`.
 - **Minihistoria** = relato corto y cerrado, de 18-24 s, **ligado a la leyenda del episodio** (un caso que «cuentan» en un pueblo concreto: un pescador, una lavandera, un arriero, una abuela…). Debe tener principio-nudo-giro: la última línea es un remate inquietante que enlaza con la pregunta del cierre. Redáctala con «cuentan que / dicen que»; **no inventes fechas, nombres de personas reales ni datos históricos presentados como ciertos**. Va **antes** del cierre para que lo último que oiga el público sea la pregunta + «Sígueme» (si el usuario la quiere después del cierre, basta con mover las líneas del `guion.txt` y los `SCENE_DEF`).
 - **Cómo se distingue en pantalla** (recurso de marca propuesto): tarjeta de título «MINIHISTORIA» de ≈ 1,2 s con la insignia pequeña, y un cambio de luz (p. ej. tono cálido de farol/vela en vez del azul nocturno de la leyenda) con 8-10 escenas de 2-3 s. Misma voz y mismo estilo. Si el usuario prefiere otro look, cámbialo y anótalo.
 - `guion.txt`: una línea por unidad; deja la minihistoria como bloque consecutivo para que `SCENE_DEF` la cubra con sus propios `wt/lw/wk`.
+
+### Resolución 4K (decisión del usuario, 2026-12-15; vale desde el episodio 12)
+
+El usuario pidió «mejor resolución, más o menos 4K» para los videos **desde el próximo (ep. 12)**; el ep. 11 y los anteriores se quedan en 1080×1920 salvo que pida rehacerlos.
+
+- **Cómo**: el render de HyperFrames trae `--resolution portrait-4k` (2160×3840; alias `4k`/`uhd`). **La composición NO cambia** (sigue 1080×1920): Chrome rasteriza el SVG a mayor `deviceScaleFactor`, así que el arte vectorial y los subtítulos salen nítidos de verdad (no es un reescalado). Por eso `build.py`, `lint`, `check` y `snapshot` siguen trabajando a 1080×1920 y no hay que rehacer nada del arte. Lanzador: `bash tools/render.sh <nombre>` (en `scripts/`, lo copia `scaffold.sh`; `RES=1080p` para pruebas rápidas; `CRF=`/`WORKERS=` opcionales), con `run_in_background` y el comando directo.
+- **Medido (ep. 11, 12 s de escenas pesadas: anillo cenital, agua, tesoro)**: 4K = ≈ 0,45 s por fotograma → **≈ 25-30 min para 98 s** (frente a 14 min en 1080p); h264 yuv420p 2160×3840 a 30 fps. **CRF 16 (el «looks» por defecto) pesa ≈ 22 Mbps ≈ 270 MB por episodio: demasiado.** **CRF 20 ≈ 9 Mbps ≈ 110 MB** con SSIM 0,997 / PSNR 52 dB frente a CRF 16 y sin bandas en los degradados oscuros → es el valor fijado. **4 workers no aceleran** (4 núcleos; 2 workers automáticos al renderizar en 4K): no los fuerces.
+- **Chequeo final**: `python3 tools/final_check.py renders/<nombre>-tiktok.mp4 --res 4k` (PASS si 2160×3840; avisa si pesa > 250 MB por el límite de subida de TikTok, a verificar el vigente). Los fotogramas de la hoja de contactos se reducen a 360 px, y para juzgar la nitidez recorta una zona a tamaño real (títulos, subtítulos, bordes del personaje).
+- **Portada**: `portada.cjs ... --scale 2` genera el PNG a 2160×3840 (con `--scale 1`, 1080×1920).
+- **Qué no se sabe**: desde el contenedor no se llega a TikTok, así que no se puede comprobar si el canal conserva el 4K o lo reescala al reencodar; pedir al usuario que lo confirme al subir el ep. 12 (si TikTok lo baja a 1080p, el 4K sigue sirviendo de origen limpio, pero habría que decidir si compensa los 25-30 min de render).
+- **Tiempo de sesión**: con 25-30 min de render por episodio, lanza el render lo antes posible tras el `check` limpio y la pasada visual de TODAS las escenas, y no toques `index.html`, `compositions/` ni `assets/audio` mientras corre (usa ese rato para `publicar.md`, portada, skill y memoria).
 
 ### Reglas de la serie
 
