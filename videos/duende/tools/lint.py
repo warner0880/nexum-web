@@ -1,0 +1,163 @@
+"""Verificador de errores conocidos de la serie «Susurros del Pueblo». Se ejecuta solo al final de build.py (o a mano: python3 tools/lint.py).
+Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriores costó una revisión de fotogramas:
+  E1  selector de GSAP sin elemento (ni id ni clase) -> «GSAP target … not found» y animaciones que no hacen nada.
+  E2  tween de x/y/scale con svgOrigin sobre un grupo con scale≠1 en su transform -> la figura salta cientos de px
+      (usa MV()/MOVE(): envoltorio sin transform).
+  W3  título de varias líneas con line-height < 1.12 -> `check` puede dar content_overlap (error) si lleva tildes en mayúscula.
+  W1  escena casi estática (menos de 4 tweens aparte de cámara/entrada).
+  W2  texto fijo (no subtítulo) fuera de la zona segura vertical y 288-1248.
+  W5  (ep. 7) cabeza/rostro de un personaje dentro de la franja de subtítulos (centro de la cabeza en y≈830-1060; los subtítulos `.cg` tapan
+      y≈830-1030). Se calcula con el `translate/scale` de `{i}-pos` (cabeza ≈ y − 270·escala) y, si la figura va en un envoltorio MV(),
+      con los valores y/scale de los tweens `#{i}-mv`/`#{i}-sc`. Solo avisa de figuras con `{i}-head` en la escena.
+  W6  (ep. 9) la luna (disco de moon()) choca con el título/etiqueta de la escena: el título ocupa ≈ y 290-450 y su ancho depende del texto;
+      pon la luna por debajo de y≈520 o a un lado (el aviso calcula la caja del texto: nº de letras × tamaño × .52).
+  E3  (ep. 9) la escena usa BADGE (insignia) pero falta `assets/brand/icono.svg` -> la insignia sale como un círculo vacío.
+  W4  (ep. 6) títulos de escenas contiguas que se pisan en el fundido cruzado de 0,45 s: la escena saliente no apaga su título
+      (opacity 0) ≥ 0,45 s antes de su final y la entrante muestra el suyo en los primeros 0,5 s. Necesita las duraciones (`run(folder, DUR)`).
+Devuelve la lista de problemas; build.py imprime y, si hay errores E*, termina con código 2 (salvo --force)."""
+import glob, os, re
+
+TWEEN = re.compile(r'tl\.(fromTo|to|set)\((\"(?:[^\"\\]|\\.)*\"|\[[^\]]*\]),(\{.*?\})(?:,(\{.*?\}))?,([0-9.]+)\);', re.S)
+
+
+def _ids_and_classes(html):
+    ids = set(re.findall(r'\bid="([^"]+)"', html))
+    classes = set()
+    for m in re.findall(r'\bclass="([^"]+)"', html): classes.update(m.split())
+    return ids, classes
+
+
+def _transform_scale(html, el_id):
+    m = re.search(r'<(?:g|path|rect|circle|ellipse|text|div)\b[^>]*\bid="%s"[^>]*>' % re.escape(el_id), html)
+    if not m: return None
+    tr = re.search(r'transform="([^"]*)"', m.group(0))
+    if not tr: return None
+    s = re.search(r'scale\(\s*(-?[0-9.]+)(?:[ ,]+(-?[0-9.]+))?\s*\)', tr.group(1))
+    if not s: return None
+    sx = float(s.group(1)); sy = float(s.group(2)) if s.group(2) else sx
+    return sx, sy
+
+
+def _title_times(html, sid):
+    """(entrada, salida) del título de la escena: entrada = primer tween con opacity 0 de partida sobre #sid-t / #sid-w* / #sid-title / #sid-lab;
+    salida = primer tween que lleva ese contenedor a opacity 0 (None si nunca se apaga). (None, None) si la escena no tiene título."""
+    cont = None
+    for c in ("%s-t" % sid, "%s-title" % sid, "%s-lab" % sid):
+        if re.search(r'\bid="%s"' % re.escape(c), html): cont = c; break
+    if not cont: return None, None
+    t_in, t_out = None, None
+    for kind, sel, a, b, pos in TWEEN.findall(html):
+        sel = sel.strip('"')
+        if not (sel == "#" + cont or sel.startswith("#%s-w" % sid) or sel.startswith("#" + cont + " ")): continue
+        pos = float(pos)
+        if kind == "fromTo" and re.search(r'"opacity":\s*0[,}]', a or ""): t_in = pos if t_in is None else min(t_in, pos)
+        if kind == "to" and sel == "#" + cont and re.search(r'"opacity":\s*0[,}]', a or ""): t_out = pos if t_out is None else min(t_out, pos)
+    return t_in, t_out
+
+
+def _title_top(html, sid):
+    m = re.search(r'#%s-(?:t|title|lab)\s*\{[^}]*?top:\s*(-?\d+)px' % re.escape(sid), html)
+    return int(m.group(1)) if m else None
+
+
+def run(folder="compositions", durs=None):
+    issues = []
+    titles = {}
+    for path in sorted(glob.glob(os.path.join(folder, "s*.html"))):
+        sid = os.path.basename(path)[:-5]
+        html = open(path, encoding="utf-8").read()
+        ids, classes = _ids_and_classes(html)
+        titles[sid] = _title_times(html, sid) + (_title_top(html, sid),)
+        tweens = TWEEN.findall(html)
+        motion = 0
+        for kind, sel, a, b, pos in tweens:
+            sel = sel.strip('"') if sel.startswith('"') else sel
+            targets = [t.strip() for t in re.split(r',(?![^(]*\))', sel)] if not sel.startswith("[") else []
+            if sel == "" or sel.strip() == "":
+                issues.append(("E", sid, "E1", "selector GSAP vacío en tween «%s»" % kind)); continue
+            for t in targets:
+                t = re.sub(r':[\w-]+(\([^)]*\))?', '', t).strip()
+                if not t: continue
+                if t.startswith("#") and t[1:].split(" ")[0] not in ids:
+                    issues.append(("E", sid, "E1", "no existe el elemento %s" % t))
+                elif t.startswith(".") and t[1:].split(" ")[0] not in classes:
+                    issues.append(("E", sid, "E1", "no existe la clase %s" % t))
+                elif t.startswith("#") and "svgOrigin" in (a or "") + (b or "") and re.search(r'"(x|y|scale|scaleX|scaleY)"', (a or "") + (b or "")):
+                    sc = _transform_scale(html, t[1:])
+                    if sc and (abs(abs(sc[0]) - 1) > .01 or abs(abs(sc[1]) - 1) > .01):
+                        issues.append(("E", sid, "E2", "%s: tween x/y/scale con svgOrigin sobre un grupo con scale(%s,%s): usa MV()/MOVE()" % (t, sc[0], sc[1])))
+            if not any(("-cam" in t) for t in targets) and kind != "set": motion += 1
+        if motion < 4: issues.append(("W", sid, "W1", "escena casi estática (%d tweens)" % motion))
+        # títulos de dos líneas: line-height efectivo (último declarado) y nº de <span> del contenedor
+        for cid in set(re.findall(r'<div id="([\w-]+)">\s*<span', html)):
+            body = re.search(r'<div id="%s">(.*?)</div>' % re.escape(cid), html, re.S)
+            if not body or body.group(1).count("<span") < 2: continue
+            lh = re.findall(r'#%s\s*\{[^}]*line-height:\s*([0-9.]+)' % re.escape(cid), html)
+            if lh and float(lh[-1]) < 1.12:
+                issues.append(("W", sid, "W3", "#%s tiene 2+ líneas con line-height %s: sube a 1.18" % (cid, lh[-1])))
+        # W5: cabezas dentro de la franja de subtítulos
+        BAND = (830, 1060)
+        for m in re.finditer(r'<g id="([\w-]+)-pos" transform="translate\(\s*(-?[0-9.]+)[ ,]+(-?[0-9.]+)\)\s*scale\(\s*(-?[0-9.]+)', html):
+            pid, ty, sc = m.group(1), float(m.group(3)), abs(float(m.group(4)))
+            if ('id="%s-head"' % pid) not in html: continue
+            pairs = [(ty, 1.0)]                                   # (y, escala) que se dan a la vez
+            if ('id="%s-mv"' % pid) in html:
+                mv = [(pos, (a or "") + " " + (b or "")) for k, sel, a, b, pos in TWEEN.findall(html) if sel.strip('"') == "#%s-mv" % pid]
+                sc_t = {pos: (a or "") + " " + (b or "") for k, sel, a, b, pos in TWEEN.findall(html) if sel.strip('"') == "#%s-sc" % pid}
+                pairs = []
+                for pos, txt in mv:
+                    yv = [float(v) for v in re.findall(r'"y":\s*(-?[0-9.]+)', txt)]
+                    sv = [float(v) for v in re.findall(r'"scale":\s*(-?[0-9.]+)', sc_t.get(pos, ""))] or [1.0] * len(yv)
+                    if len(sv) < len(yv): sv = (sv * 2)[:len(yv)]
+                    pairs += list(zip(yv, sv))
+            hit = [(y, k) for y, k in pairs if BAND[0] <= y - 270 * sc * k <= BAND[1]]
+            if hit and (ty != 0 or ('id="%s-mv"' % pid) in html):
+                y, k = hit[0]
+                issues.append(("W", sid, "W5", "la cabeza de %s queda en y≈%d (franja de subtítulos 830-1060): bájala o súbela" % (pid, y - 270 * sc * k)))
+        # W6: la luna contra el título de la escena
+        mm = re.search(r'<g id="%s-moon"><circle cx="(-?[0-9.]+)" cy="(-?[0-9.]+)" r="([0-9.]+)"' % re.escape(sid), html)
+        tm = re.search(r'<div id="(%s-(?:t|title|lab))">(.*?)</div>' % re.escape(sid), html, re.S)
+        if mm and tm:
+            mx, my, mr = float(mm.group(1)), float(mm.group(2)), float(mm.group(3)) / 2.8
+            css = re.search(r'#%s\s*\{[^}]*?top:\s*(-?\d+)px[^}]*?font-size:\s*(\d+)px' % re.escape(tm.group(1)), html)
+            if css:
+                top, fs = int(css.group(1)), int(css.group(2))
+                lines = [re.sub(r'<[^>]+>', '', t) for t in re.findall(r'<span[^>]*>(.*?)</span>', tm.group(2), re.S)] or [re.sub(r'<[^>]+>', '', tm.group(2))]
+                lh = re.findall(r'#%s\s*\{[^}]*line-height:\s*([0-9.]+)' % re.escape(tm.group(1)), html)
+                lh = float(lh[-1]) if lh else 1.02
+                w = max(len(t) for t in lines) * fs * .52; x0, x1 = 540 - w / 2, 540 + w / 2
+                y0, y1 = top, top + len(lines) * fs * lh
+                dx = max(x0 - mx, 0, mx - x1); dy = max(y0 - my, 0, my - y1)
+                if (dx * dx + dy * dy) ** .5 < mr * 1.25:
+                    issues.append(("W", sid, "W6", "la luna (%d,%d) choca con el título (caja x %d-%d, y %d-%d): bájala por debajo de y≈%d o muévela a un lado" % (mx, my, x0, x1, y0, y1, y1 + mr * 1.3)))
+        # zona segura de texto fijo
+        for m in re.finditer(r'(#[\w-]+)\s*\{[^}]*position:\s*absolute[^}]*top:\s*(-?\d+)px[^}]*font-size:\s*(\d+)px', html):
+            sel, top, fs = m.group(1), int(m.group(2)), int(m.group(3))
+            if (top < 288 and top > -999) or top + fs > 1250:
+                issues.append(("W", sid, "W2", "%s en top=%dpx (zona segura y 288-1248)" % (sel, top)))
+    if any('-badge"' in open(p_, encoding="utf-8").read() for p_ in glob.glob(os.path.join(folder, "s*.html"))):
+        ic = os.path.join(os.path.dirname(os.path.abspath(folder)), "assets", "brand", "icono.svg")
+        if not os.path.exists(ic) or os.path.getsize(ic) < 200:
+            issues.append(("E", "s42", "E3", "falta assets/brand/icono.svg (o está vacío): la insignia saldría como un círculo vacío; scaffold.sh lo copia"))
+    if durs:
+        ids_sorted = sorted(titles)
+        for a, b in zip(ids_sorted, ids_sorted[1:]):
+            (ina, outa, topa), (inb, outb, topb) = titles[a], titles[b]
+            if ina is None or inb is None or a not in durs: continue
+            if topa is not None and topb is not None and abs(topa - topb) > 250: continue      # en otra zona de la pantalla no se pisan
+            if inb < .5 and (outa is None or outa > durs[a] - .45):
+                issues.append(("W", b, "W4", "su título entra a %.2fs y el de %s sigue visible en el fundido (apágalo a %.2fs)" % (inb, a, durs[a] - .5)))
+    return issues
+
+
+def report(issues):
+    for lvl, sid, code, msg in issues:
+        print(("  ✗ " if lvl == "E" else "  ⚠ ") + "%s %s %s" % (sid, code, msg))
+    errs = sum(1 for i in issues if i[0] == "E")
+    print("lint: %d error(es), %d aviso(s)" % (errs, len(issues) - errs))
+    return errs
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(2 if report(run()) else 0)

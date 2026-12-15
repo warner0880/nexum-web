@@ -126,3 +126,15 @@ videos/hombre-caiman/renders/snap*/
 videos/hombre-caiman/renders/final/
 videos/hombre-caiman/renders/final_chk/
 videos/hombre-caiman/renders/*.log
+
+# Ep. 10 El Duende
+videos/duende/.hyperframes/
+videos/duende/node_modules/
+videos/duende/renders/*.mp4
+videos/duende/renders/work-*/
+videos/duende/renders/.*hf-transaction-*/
+videos/duende/assets/audio/el/master.wav
+videos/duende/renders/snap*/
+videos/duende/renders/final/
+videos/duende/renders/final_chk/
+videos/duende/renders/*.log
