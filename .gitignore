@@ -178,3 +178,13 @@ videos/maria-lionza/renders/snap*/
 videos/maria-lionza/renders/final/
 videos/maria-lionza/renders/final_chk/
 videos/maria-lionza/renders/*.log
+videos/anima-sola/.hyperframes/
+videos/anima-sola/node_modules/
+videos/anima-sola/renders/*.mp4
+videos/anima-sola/renders/work-*/
+videos/anima-sola/renders/.*hf-transaction-*/
+videos/anima-sola/assets/audio/el/master.wav
+videos/anima-sola/renders/snap*/
+videos/anima-sola/renders/final/
+videos/anima-sola/renders/final_chk/
+videos/anima-sola/renders/*.log
