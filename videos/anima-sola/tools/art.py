@@ -3262,3 +3262,145 @@ def sendero_luces(p, pts, cls="tl", core="#fff1b0"):
     for k, (x, y, s_) in enumerate(pts):
         o += f'<circle class="{p}-{cls}g" cx="{x:.0f}" cy="{y:.0f}" r="{30 * s_:.0f}" fill="url(#{p}-lamp)" opacity=".8"/><circle class="{p}-{cls}" cx="{x:.0f}" cy="{y:.0f}" r="{5.5 * s_:.1f}" fill="{core}"/>'
     return o
+
+
+# ====================================================================== EL ÁNIMA SOLA (episodio 15)
+# La estampa popular de las ánimas del purgatorio: mujer entre llamas con las cadenas rotas en las muñecas. Velas, remolino de viento caliente,
+# calendario, papel de deuda, alma solitaria y el fondo del purgatorio. Todo mira al frente; los pies de la ánima en (0,0).
+AN = dict(dress="#5b4a58", dress2="#3a2c3c", rim="#ff9a3a", skin="#d9c6b8", hair="#08060c", fl_o="#ff5a14", fl_m="#ffa22e", fl_i="#fff0a0", chain="#aeb9cf")
+
+def _tg(cx, w, h, lean=0):
+    """lengua de fuego: base en y=0 entre cx-w y cx+w, punta en y=-h"""
+    return (f"M{cx - w:.0f} 0 C{cx - w * 1.15:.0f} {-h * .42:.0f} {cx - w * .25 + lean:.0f} {-h * .6:.0f} {cx + lean:.0f} {-h:.0f} "
+            f"C{cx + w * .3 + lean:.0f} {-h * .6:.0f} {cx + w * 1.15:.0f} {-h * .4:.0f} {cx + w:.0f} 0Z")
+
+def _an_fl(i, kind="b"):
+    """llamas de la ánima. kind 'b': detrás (altas, ids {i}-fa/-fb/-fc); kind 'f': delante del dobladillo (bajas, ids {i}-ga/-gb)"""
+    if kind == "b":
+        sp = [(-150, 46, 250, -14), (-96, 52, 330, 8), (-40, 56, 400, -10), (22, 58, 440, 12), (82, 54, 340, -8), (138, 48, 270, 14)]
+        cols = (("fa", AN["fl_o"], 1.0), ("fb", AN["fl_m"], .72), ("fc", AN["fl_i"], .44)); ty = -18
+    else:
+        sp = [(-176, 38, 104, 10), (-122, 40, 130, 8), (-62, 44, 160, -6), (0, 46, 180, 4), (62, 44, 150, -8), (122, 40, 122, 6), (176, 38, 100, -10)]
+        cols = (("ga", AN["fl_o"], 1.0), ("gb", AN["fl_m"], .64)); ty = -4
+    o = ""
+    for nm, col, k in cols:
+        o += f'<g id="{i}-{nm}" transform="translate(0,{ty})">' + "".join(f'<path d="{_tg(cx, w * k, h * k, ln * k)}" fill="{col}"/>' for cx, w, h, ln in sp) + '</g>'
+    return o
+
+def anima(i, p, x, y, s=1.0, flip=1, face="front", tint=None, sil=False, eyes_on=False, flames=True, chains=True, glow=True, r_glow=380, tears=True):
+    """El Ánima Sola (≈ 470 px de alto con los brazos en alto; cabeza en y≈-378). Mujer de vestido ceniza con las manos en alto, grilletes y cadenas rotas, entre llamas.
+    ids: {i}-pos > {i} > {i}-glow {i}-fa/-fb/-fc (llamas traseras) {i}-hairb {i}-body {i}-aL/-aR (brazos) {i}-chL/-chR (cadenas) {i}-head {i}-eyes {i}-eg (ojos de brasa) {i}-mouth {i}-tear {i}-ga/-gb (llamas delanteras).
+    face='front'|'back'. sil=True: silueta negra (los ojos siguen brillando)."""
+    dr, dr2, sk, hr = (AN["dress"], AN["dress2"], AN["skin"], AN["hair"]) if not sil else ("#0b0810", "#0b0810", "#0b0810", "#0b0810")
+    rim = AN["rim"]; ch = AN["chain"]
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s * flip},{s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
+    if glow: g += f'<g id="{i}-glow"><circle cx="0" cy="-230" r="{r_glow}" fill="url(#{p}-fire)"/></g>'
+    if flames: g += _an_fl(i, "b")
+    g += f'<g id="{i}-hairb"><path d="M-52 -404 Q-98 -250 -76 -84 Q0 -58 76 -84 Q98 -250 52 -404Z" fill="{hr}"/></g>'
+    g += (f'<g id="{i}-body"><path d="M-44 -318 Q-54 -236 -72 -150 Q-98 -74 -124 -30 Q0 -2 124 -30 Q98 -74 72 -150 Q54 -236 44 -318 Q0 -334 -44 -318Z" fill="{dr}"/>'
+          f'<path d="M-30 -300 Q-60 -200 -96 -60" stroke="{dr2}" stroke-width="9" fill="none" opacity=".75"/><path d="M26 -300 Q54 -200 88 -60" stroke="{dr2}" stroke-width="9" fill="none" opacity=".75"/>'
+          f'<path d="M-124 -30 Q0 -2 124 -30" stroke="{rim}" stroke-width="6" fill="none" opacity=".85"/><path d="M-44 -318 Q-54 -236 -72 -150" stroke="{rim}" stroke-width="3" fill="none" opacity=".4"/>'
+          f'<path d="M-38 -318 Q0 -300 38 -318 L34 -300 Q0 -284 -34 -300Z" fill="{dr2}"/></g>')
+    for side, ax in (("L", -1), ("R", 1)):
+        sx = 40 * ax; wx, wy = 132 * ax, -462
+        arm = (f'<g id="{i}-a{side}"><path d="M{sx} -312 Q{sx + 56 * ax} -350 {wx} {wy}" stroke="{dr}" stroke-width="26" stroke-linecap="round" fill="none"/>'
+               f'<path d="M{sx + 44 * ax} -352 Q{sx + 74 * ax} -404 {wx} {wy + 22}" stroke="{sk}" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="{wx}" cy="{wy - 6}" r="13" fill="{sk}"/>')
+        if chains:
+            arm += f'<ellipse cx="{wx}" cy="{wy + 24}" rx="19" ry="9" fill="{ch}" stroke="#51586a" stroke-width="3"/><g id="{i}-ch{side}">'
+            for k in range(3):
+                arm += f'<ellipse cx="{wx}" cy="{wy + 42 + k * 19}" rx="{7 if k % 2 == 0 else 10}" ry="{10 if k % 2 == 0 else 6}" fill="none" stroke="{ch}" stroke-width="4"/>'
+            arm += f'<path d="M{wx - 8} {wy + 100} Q{wx - 15} {wy + 114} {wx - 7} {wy + 124}" stroke="{ch}" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
+        g += arm + '</g>'
+    if face == "front":
+        g += (f'<g id="{i}-head"><rect x="-12" y="-352" width="24" height="30" fill="{sk}"/><ellipse cx="0" cy="-378" rx="32" ry="39" fill="{sk}"/>'
+              f'<path d="M-35 -386 Q-35 -432 0 -432 Q35 -432 35 -386 Q20 -410 0 -408 Q-20 -410 -35 -386Z" fill="{hr}"/><path d="M-35 -386 Q-40 -330 -48 -296 M35 -386 Q40 -330 48 -296" stroke="{hr}" stroke-width="12" fill="none"/>'
+              f'<path d="M-22 -392 Q-13 -397 -4 -391 M22 -392 Q13 -397 4 -391" stroke="{hr}" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+              f'<g id="{i}-eyes"><ellipse cx="-13" cy="-380" rx="8" ry="6.5" fill="#f6f1de"/><circle cx="-13" cy="-379" r="3.8" fill="#1a1410"/><ellipse cx="13" cy="-380" rx="8" ry="6.5" fill="#f6f1de"/><circle cx="13" cy="-379" r="3.8" fill="#1a1410"/></g>'
+              f'<g id="{i}-eg" opacity="{1 if eyes_on else 0}"><circle cx="-13" cy="-380" r="12" fill="#ff7a2a" opacity=".38"/><circle cx="13" cy="-380" r="12" fill="#ff7a2a" opacity=".38"/><circle cx="-13" cy="-380" r="6" fill="#ffd27a"/><circle cx="13" cy="-380" r="6" fill="#ffd27a"/></g>'
+              f'<path id="{i}-mouth" d="M-9 -358 Q0 -354 9 -358" stroke="#7a3a3a" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+              f'<path id="{i}-tear" d="M-16 -372 Q-21 -359 -16 -352 Q-11 -359 -16 -372Z" fill="#bfe0ff" opacity="{.85 if tears else 0}"/></g>')
+    else:
+        g += f'<g id="{i}-head"><ellipse cx="0" cy="-378" rx="34" ry="40" fill="{hr}"/><path d="M-30 -396 Q0 -420 30 -396" stroke="#fff" stroke-opacity=".1" stroke-width="5" fill="none"/></g>'
+    if flames: g += _an_fl(i, "f")
+    return g + '</g></g>'
+
+def anima_busto(i, p, x, y, s=1.0, **kw):
+    """la misma ánima pensada para primer plano (escala 2,2-3,0: la cabeza queda en y ≈ y − 378·s): sin llamas delanteras"""
+    return anima(i, p, x, y, s, **kw)
+
+def alma(i, p, x, y, s=1.0, col="#cfe4ff"):
+    """un alma solitaria: llamita blanco-azulada con ojos tristes y halo (centro del cuerpo en (0,-40))"""
+    return (f'<g id="{i}-pos" transform="translate({x},{y}) scale({s})"><g id="{i}"><circle id="{i}-halo" cx="0" cy="-40" r="170" fill="url(#{p}-aura)"/>'
+            f'<path d="M0 -140 C22 -96 54 -70 54 -24 C54 12 30 32 0 32 C-30 32 -54 12 -54 -24 C-54 -70 -22 -96 0 -140Z" fill="{col}" opacity=".92"/>'
+            f'<path d="M0 -92 C12 -66 28 -52 28 -24 C28 -2 16 14 0 14 C-16 14 -28 -2 -28 -24 C-28 -52 -12 -66 0 -92Z" fill="#fff"/>'
+            f'<ellipse cx="-10" cy="-20" rx="3.6" ry="6" fill="#4a5a7a"/><ellipse cx="10" cy="-20" rx="3.6" ry="6" fill="#4a5a7a"/><path d="M-6 -4 Q0 -8 6 -4" stroke="#4a5a7a" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></g>')
+
+def candela(i, p, x, y, s=1.0, lit=True, h=70, col="#efe3c0", glow=True, r_glow=180):
+    """vela de cera con llama {i}-fl, brillo {i}-lg y humo {i}-sm (opacity 0; se muestra al apagarla). Base en (x,y). lit=False: llama y brillo ocultos"""
+    o = "1" if lit else "0"
+    g = f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="6" rx="34" ry="8" fill="#000" opacity=".35"/>'
+    g += (f'<rect x="-16" y="{-h}" width="32" height="{h}" rx="5" fill="{col}"/><path d="M-16 {-h + 8} Q-4 {-h + 20} -16 {-h + 40}" stroke="#cdbd96" stroke-width="4" fill="none"/>'
+          f'<ellipse cx="0" cy="{-h}" rx="16" ry="5" fill="#fff6dc"/><rect x="-1.5" y="{-h - 12}" width="3" height="12" fill="#2a1c12"/>')
+    if glow: g += f'<circle id="{i}-lg" cx="0" cy="{-h - 40}" r="{r_glow}" fill="url(#{p}-fire)" opacity="{o}"/>'
+    g += f'<g id="{i}-fl" opacity="{o}">{llama_chica(0, -h - 6, .5)}</g>'
+    g += f'<path id="{i}-sm" d="M0 {-h - 12} C-18 {-h - 60} 20 {-h - 100} -4 {-h - 170}" stroke="#cfd6e4" stroke-width="7" fill="none" stroke-linecap="round" opacity="0"/>'
+    return g + '</g>'
+
+def torbellino(p, cx, cy, s=1.0, n=8, cls="tb", col="#ff9a3a", col2="#ffe0a8"):
+    """remolino de viento caliente: aros elípticos apilados que se ensanchan hacia arriba (embudo). Base en (cx,cy). Aros .{p}-{cls} (anímalos con TORB)"""
+    g = f'<g transform="translate({cx},{cy}) scale({s})"><ellipse cx="0" cy="-30" rx="60" ry="120" fill="url(#{p}-fire)" opacity=".5"/>'
+    for k in range(n):
+        yy = -k * 62; rx = 38 + k * 34; ry = 12 + k * 3.2
+        g += (f'<ellipse class="{p}-{cls}" cx="0" cy="{yy}" rx="{rx}" ry="{ry:.0f}" fill="none" stroke="{col if k % 2 == 0 else col2}" stroke-width="{max(3.6, 11 - k * .7):.1f}" '
+              f'stroke-dasharray="{90 + k * 8} {50 + k * 6}" stroke-linecap="round" opacity="{max(.35, .9 - k * .07):.2f}"/>')
+    return g + '</g>'
+
+def calendario(i, x, y, s=1.0, circ=(0, 1), paper="#f3ead2"):
+    """hoja de calendario (7 columnas L M X J V S D, 5 filas) con el círculo rojo {i}-ci (trazo dibujable) en la casilla (col,fila)"""
+    g = f'<g transform="translate({x},{y}) scale({s})"><rect x="-210" y="-250" width="420" height="500" rx="16" fill="#000" opacity=".3" transform="translate(8,10)"/><rect x="-210" y="-250" width="420" height="500" rx="16" fill="{paper}"/>'
+    g += '<rect x="-210" y="-250" width="420" height="86" rx="16" fill="#b8352a"/><rect x="-210" y="-190" width="420" height="26" fill="#b8352a"/>'
+    g += '<text x="0" y="-186" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="56" fill="#fff3dc" letter-spacing="6">LUNES</text>'
+    for c, L in enumerate("LMXJVSD"):
+        g += f'<text x="{-174 + c * 58}" y="-128" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="600" font-size="30" fill="#7a2a22">{L}</text>'
+    n = 0
+    for r in range(5):
+        for c in range(7):
+            n += 1
+            if n > 31: break
+            g += f'<text x="{-174 + c * 58}" y="{-66 + r * 74}" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="500" font-size="38" fill="#3a2c24">{n}</text>'
+    cx, cy = -174 + circ[0] * 58, -78 + circ[1] * 74
+    g += f'<circle id="{i}-ci" cx="{cx}" cy="{cy}" r="31" fill="none" stroke="#d3261a" stroke-width="7" stroke-linecap="round" stroke-dasharray="196" stroke-dashoffset="196" transform="rotate(-90 {cx} {cy})"/>'
+    return g + '</g>'
+
+def papel_deuda(i, x, y, s=1.0, rot=-4):
+    """papel de deuda: hoja con renglones y sello rojo ({i}-st) 'DEUDA'; el papel es {i}-pp"""
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><g id="{i}"><g id="{i}-pp"><rect x="-150" y="-200" width="300" height="400" rx="6" fill="#00000040" transform="translate(7,9)"/><rect x="-150" y="-200" width="300" height="400" rx="6" fill="#efe3c4"/>'
+    for k in range(9): g += f'<rect x="-116" y="{-150 + k * 30}" width="{232 if k % 3 else 170}" height="8" rx="3" fill="#8a7a5a" opacity=".55"/>'
+    g += (f'<g id="{i}-st" transform="rotate(-14 20 70)"><rect x="-96" y="40" width="232" height="82" rx="8" fill="none" stroke="#c8261a" stroke-width="8"/>'
+          f'<text x="20" y="104" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="64" fill="#c8261a" letter-spacing="6">DEUDA</text></g></g></g></g>')
+    return g
+
+def BG_PURG(p, seed=3, hz=1480):
+    """el purgatorio: bóveda de roca negra con el resplandor del fuego abajo; llamas rastreras (.{p}-fw) y brasas (.{p}-emb). Necesita defs(p) (lo trae)"""
+    r = R(seed)
+    s = defs(p, "night") + (f'<defs><linearGradient id="{p}-pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040203"/><stop offset=".5" stop-color="#1a0806"/><stop offset="1" stop-color="#8a2a0a"/></linearGradient></defs>'
+                            f'<rect width="1080" height="1920" fill="url(#{p}-pg)"/><circle cx="540" cy="{hz}" r="900" fill="url(#{p}-fire)" opacity=".75"/>')
+    def _roca(sg):
+        pts = [(0, 0), (430, 0)] + [(430 - 150 * t + r.randint(-26, 26), 60 + 1000 * t * 0.9 + r.randint(-20, 20)) for t in (.12, .25, .38, .5, .62, .74, .86)] + [(0, 1330)]
+        P = "M" + " L".join(f"{(x if sg < 0 else 1080 - x):.0f} {y:.0f}" for x, y in pts) + "Z"
+        return P, pts
+    for sg in (-1, 1):
+        P, pts = _roca(sg)
+        s += f'<path d="{P}" fill="#070304"/>'
+        s += '<path d="M' + " L".join(f"{(x if sg < 0 else 1080 - x):.0f} {y:.0f}" for x, y in pts[1:-1]) + '" stroke="#ff7a2a" stroke-opacity=".34" stroke-width="5" fill="none" stroke-linejoin="round"/>'
+        for k in range(4):
+            x, y = pts[2 + k * 2][0], pts[2 + k * 2][1]; xx = x if sg < 0 else 1080 - x
+            s += f'<path d="M{xx - sg * 20:.0f} {y + 30:.0f} L{xx - sg * 120:.0f} {y + 90 + k * 30:.0f} L{xx - sg * 190:.0f} {y + 70 + k * 40:.0f}" stroke="#ff5a14" stroke-opacity=".5" stroke-width="4" fill="none"/>'
+    for k in range(7):
+        x0 = 450 + k * 30; hh = r.randint(70, 190)
+        s += f'<path d="M{x0} 0 L{x0 + 34} 0 L{x0 + 17 + r.randint(-8, 8)} {hh}Z" fill="#0a0405"/>'
+    for k in range(9):
+        cx = 60 + k * 120 + r.randint(-30, 30); h = r.randint(150, 330); w = r.randint(48, 74)
+        s += f'<g transform="translate(0,{hz + 440})"><path class="{p}-fw" d="{_tg(cx, w, h, r.randint(-16, 16))}" fill="{"#ff4a10" if k % 2 else "#ff7a1c"}" opacity=".9"/></g>'
+    s += brasas(p, 22, seed + 4, 80, 1000, 1050, 1700)
+    return s
