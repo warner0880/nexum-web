@@ -308,6 +308,7 @@ El usuario notó que **El Dorado (ep. 12) abre susurrando, con tono de suspenso,
 - **El Dorado (ep. 12) se quedó con la voz original** (abre en susurro; ya validada a oído pendiente). Si el usuario quiere rehacerla con el registro nuevo: voz nueva ≈ 694 créditos por toma (1 toma) + `build.py --audio` + render 4K ≈ 30 min; no se rehace salvo que lo pida.
 
 
+- **Aprobación (decisión del usuario, 2026-12-16)**: los ep. 10–13 quedaron aprobados; desde entonces, un episodio entregado se da por aprobado si el usuario no pide corregir nada (no esperar validación explícita; registrar «aprobado» en `CLAUDE.md`).
 - Mismo formato en cada episodio: gancho de 3-4 s con texto grande en pantalla, bloques de narración con imagen literal, minihistoria, cierre con pregunta + «Sígueme para la próxima leyenda» + tarjeta final con la insignia del canal.
 - Cada episodio mejora algo respecto al anterior (ep. 2: kit de arte propio del monstruo, siluetas, texto en pantalla, cortes por palabra, tarjeta final de marca; ep. 3: duración de 98 s + minihistoria). Anota en `CLAUDE.md` qué se mejoró y qué falta.
 - Antes de cada voz: `account_get_usage` (plan gratis 10 000 créditos/mes; el contador se reinicia mensualmente y el conector genera 2 tomas por defecto: a ≈ 1 450 por toma, un video de 98 s cuesta ≈ 2 900 con 2 tomas o ≈ 1 450 con 1). Calcula cuántos videos caben antes de generar y avisa al usuario si no alcanza.
