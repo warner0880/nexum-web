@@ -572,7 +572,7 @@ def FGLOW(p, d, lo=.45, hi=.8, per=.14, seed=2): return FLK(f".{p}-fg", d, lo, h
 
 def MANOS_TAMBOR(p, x, y, s=1.0, cls="hd"):
     """una mano con antebrazo y manga que golpea un tambor: origen (0,0) = punto de golpe; anímala con y relativo (clase .{p}-{cls})"""
-    return (f'<g transform="translate({x},{y}) scale({s})"><g class="{p}-{cls}"><rect x="-24" y="-1500" width="48" height="1360" rx="24" fill="#efe6d2"/><rect x="-20" y="-160" width="40" height="130" rx="20" fill="#b9825a"/>'
+    return (f'<g transform="translate({x},{y}) scale({s})"><g class="{p}-{cls}"><defs><linearGradient id="{p}-{cls}-slv{int(x)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9ccb0" stop-opacity="0"/><stop offset=".55" stop-color="#d9ccb0" stop-opacity=".85"/><stop offset="1" stop-color="#d9ccb0"/></linearGradient></defs><rect x="-24" y="-1500" width="48" height="1360" rx="24" fill="url(#{p}-{cls}-slv{int(x)})"/><rect x="-20" y="-160" width="40" height="130" rx="20" fill="#b9825a"/>'
             f'<ellipse cx="0" cy="0" rx="34" ry="26" fill="#b9825a"/><path d="M-20 -6 Q0 6 20 -6" stroke="#7a4e32" stroke-width="3" fill="none" opacity=".6"/><path d="M-20 -150 L-20 -30" stroke="#fff" stroke-opacity=".12" stroke-width="5"/></g></g>')
 # =========================================================== ESCENAS 1–12 · la montaña que es una reina, Yaracuy, la princesa y la anaconda
 def MR(p, x0=-30, by=1330, sc=.74, **kw): return montana_reina(p, x0, by, sc, **kw)
@@ -610,7 +610,7 @@ def s03():
 # ---------------------------------------------------------------- 4 · Yaracuy
 def s04():
     p = "s04"; d = DUR[p]
-    s = BGS(p, "selva", 4, 1130, (540, 560, 80), rays_on=True, ferns=False, canopy=False) + river(p, 1250, "#2a7a8a", "#7ac8b8", 540, 200, "#fff3c9", "#e8f6e0")
+    s = BGS(p, "selva", 4, 1130, (820, 660, 80), rays_on=True, ferns=False, canopy=False) + river(p, 1250, "#2a7a8a", "#7ac8b8", 540, 200, "#fff3c9", "#e8f6e0")
     s += palm_banana(120, 1480, 1.5) + palm_banana(960, 1500, 1.7) + palm_banana(820, 1330, .9) + rancho(p, 260, 1290, .55, True) + MR(p, -30, 1130, .5, crown=True)
     html, css, jn = NOMBRE(p, "YARACUY", 292, 150, "#ffe08a", T(p, 1, 5, -.2), None)
     js = CAM(p, 1.0, 1.16, 0, -20, 0, -20) + SJS(p, d, ferns=False, canopy=False) + SHIM(p) + jn + SWAY(f"#{p}-flock", 0, 1, "0 0") if False else None
@@ -664,7 +664,7 @@ def s09():
 # ---------------------------------------------------------------- 10 · una anaconda gigante
 def s10():
     p = "s10"; d = DUR[p]
-    s = BGS(p, "selva", 10, 1120, (800, 460, 70), canopy=True, ferns=False) + river(p, 1240, "#1f6a74", "#6ab8aa", 420, 140, "#fff3c9", "#e8f6e0")
+    s = BGS(p, "selva", 10, 1120, (880, 660, 70), canopy=True, ferns=False) + river(p, 1240, "#1f6a74", "#6ab8aa", 420, 140, "#fff3c9", "#e8f6e0")
     s += PRIN(f"{p}g", p, 250, 1480, 1.2, "front", "scared") + anaconda(f"{p}a", p, 980, 1440, .95, -1, "selva", ANA_EMERGE, shadow=False) + RINGS_SVG(p, 700, 1440, 3, "#e8f6e0", "ring", 4)
     html, css, jn = NOMBRE(p, "ANACONDA", 292, 150, "#ffe08a", T(p, 3, 7, -.1), d - .55)
     js = CAM(p, 1.0, 1.22, 0, -60, 0, -20) + SJS(p, d, ferns=False) + SHIM(p) + ANAWAVE(f"{p}a", d) + jn + RINGS_JS(p, 700, 1440, .2, 3, .5, 2.2, 5, .55, "ring", 2)
@@ -830,7 +830,7 @@ def s22():
 def s23():
     p = "s23"; d = DUR[p]
     s = BGS(p, "dusk", 23, 1200, (700, 760, 80), rays_on=True, canopy=False, ferns=False) + MR(p, -110, 1300, .6, col="#2a1c30", rim="#f2b08a") + VEIL("#ff7a3a", .1)
-    s += glowc(p, 700, 1300, 360, "#ffd88a", .5, 0, "au") + danta(f"{p}d", p, 700, 1690, 1.2, -1, "dusk", reina_rider(f"{p}r", p, 1.0)) + LEAVES(p, 6, 100, 980, 700, 1400, 23, "lv", ("#f2b08a", "#e8a03a", "#c97a6a"))
+    s += glowc(p, 700, 1300, 360, "#ffd88a", .5, 0, "au") + danta(f"{p}d", p, 690, 1690, 1.06, -1, "dusk", reina_rider(f"{p}r", p, 1.0)) + LEAVES(p, 6, 100, 980, 700, 1400, 23, "lv", ("#f2b08a", "#e8a03a", "#c97a6a"))
     js = CAM(p, 1.0, 1.2, 0, -30, 0, -10) + SJS(p, d, ferns=False, canopy=False) + MRJS(p, d) + DANTAIDLE(f"{p}d", d, 2.0) + GLOWPULSE(f".{p}-au", d, .6, 1.0, 1.2) + GLOWPULSE(f".{p}-crown", d, .6, 1.0, 1.4) + LEAFDRIFT(p, d, 400, 50)
     return wrap(p, s, js)
 
@@ -937,7 +937,7 @@ def s32():
 # ---------------------------------------------------------------- 33 · un joven de Nirgua subió al cerro por leña
 def s33():
     p = "s33"; d = DUR[p]
-    s = BGS(p, "amber", 33, 1150, (820, 560, 74), None, 0, True, True, True) + MR(p, 380, 1160, .5, col="#1a0e08", rim="#8a5a2a", crown=True)
+    s = BGS(p, "amber", 33, 1150, (870, 710, 70), None, 0, True, True, True) + MR(p, 380, 1160, .5, col="#1a0e08", rim="#8a5a2a", crown=True)
     s += MV(f"{p}h", JOVEN(f"{p}h", p))
     html, css, jn = NOMBRE(p, "NIRGUA", 292, 150, "#ffd27a", T(p, 10, 5, -.2), None)
     js = CAM(p, 1.0, 1.14, 0, -10, 0, -20) + SJS(p, d) + MRJS(p, d) + jn + MOVE(f"{p}h", 140, 760, .1, d, 1760, 1610, 1.5, 1.25) + STEP(f"{p}h", .1, d, .62, 22, ("aL", "aR"), 6) + BLINK(f"{p}h", [1.2, 2.4])

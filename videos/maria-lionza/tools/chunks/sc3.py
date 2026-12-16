@@ -102,7 +102,7 @@ def s32():
 # ---------------------------------------------------------------- 33 · un joven de Nirgua subió al cerro por leña
 def s33():
     p = "s33"; d = DUR[p]
-    s = BGS(p, "amber", 33, 1150, (820, 560, 74), None, 0, True, True, True) + MR(p, 380, 1160, .5, col="#1a0e08", rim="#8a5a2a", crown=True)
+    s = BGS(p, "amber", 33, 1150, (870, 710, 70), None, 0, True, True, True) + MR(p, 380, 1160, .5, col="#1a0e08", rim="#8a5a2a", crown=True)
     s += MV(f"{p}h", JOVEN(f"{p}h", p))
     html, css, jn = NOMBRE(p, "NIRGUA", 292, 150, "#ffd27a", T(p, 10, 5, -.2), None)
     js = CAM(p, 1.0, 1.14, 0, -10, 0, -20) + SJS(p, d) + MRJS(p, d) + jn + MOVE(f"{p}h", 140, 760, .1, d, 1760, 1610, 1.5, 1.25) + STEP(f"{p}h", .1, d, .62, 22, ("aL", "aR"), 6) + BLINK(f"{p}h", [1.2, 2.4])
