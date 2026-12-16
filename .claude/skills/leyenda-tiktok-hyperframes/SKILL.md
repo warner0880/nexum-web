@@ -37,7 +37,7 @@ python3 tools/align.py               # -> tools/words.json (tiempos por palabra 
 python3 tools/build.py --audio       # -> index.html, compositions/*.html, assets/audio/{voice,bed}.wav, tools/timing.json; corre solo tools/lint.py (errores = sale con código 2; --force para seguir)
 <cli> check                          # 0 errores obligatorio; revisar warnings
 <cli> snapshot --at t1,t2,...        # mirar los fotogramas (contact-sheet.jpg) ANTES de renderizar
-bash tools/render.sh <nombre>          # DESDE EL EP. 12: 4K vertical 2160x3840, CRF 20 → renders/<nombre>-tiktok.mp4 (≈ 25-30 min para 98 s, ≈ 110 MB); ver «Resolución 4K» en §7
+bash tools/render.sh <nombre>          # ep. 12–15: 4K (2160x3840, CRF 20). DESDE EL EP. 16: FHD 1080x1920, CRF 16 → renders/<nombre>-tiktok.mp4 (≈ 12-16 min para 98 s, ≈ 65-80 MB); 4K con RES=portrait-4k CRF=20; ver «Resolución 4K» en §7
 <cli> render -o renders/<n>.mp4 --skill hyperframes   # 1080x1920 (hasta el ep. 11): ~14 min para 99 s en GL por software
 ```
 
@@ -86,7 +86,7 @@ Conectores evaluados y descartados: ver `references/conectores.md`.
 - [ ] Snapshots de todas las escenas: sin personajes cortados, sin brazos desprendidos, sin recuadros duros en brillos (filtros con región -60 %/220 %), texto fuera de la zona segura vertical **y 288-1248**.
 - [ ] Subtítulos: máx. 4 palabras por grupo, palabra activa en blanco, cortes en puntuación, baja de 900 px.
 - [ ] Audio: `ffmpeg -i out.mp4 -af volumedetect -f null -` → media ≈ -16 a -20 dB, pico < -1 dB; la voz se entiende sobre la cama (ducking 0.5).
-- [ ] `ffprobe`: h264 2160x3840 (4K, desde el ep. 12; hasta el ep. 11 fue 1080x1920), aac, duración = `END` de `timing.json` → `python3 tools/final_check.py renders/<nombre>-tiktok.mp4 --res 4k`.
+- [ ] `ffprobe`: h264 1080x1920 (FHD, ep. 1–11 y desde el ep. 16; los ep. 12–15 son 2160x3840 en 4K), aac, duración = `END` de `timing.json` → `python3 tools/final_check.py renders/<nombre>-tiktok.mp4 --res 1080p` (`--res 4k` en los ep. 12–15).
 - [ ] Un fotograma por cada 10 s del MP4 final (no solo snapshots del proyecto).
 
 ## 5. Trampas (todas costaron tiempo)
@@ -312,7 +312,9 @@ Conectores evaluados y descartados: ver `references/conectores.md`.
 - **Cómo se distingue en pantalla** (recurso de marca propuesto): tarjeta de título «MINIHISTORIA» de ≈ 1,2 s con la insignia pequeña, y un cambio de luz (p. ej. tono cálido de farol/vela en vez del azul nocturno de la leyenda) con 8-10 escenas de 2-3 s. Misma voz y mismo estilo. Si el usuario prefiere otro look, cámbialo y anótalo.
 - `guion.txt`: una línea por unidad; deja la minihistoria como bloque consecutivo para que `SCENE_DEF` la cubra con sus propios `wt/lw/wk`.
 
-### Resolución 4K (decisión del usuario, 2026-12-15; vale desde el episodio 12)
+### Resolución 4K (decisión del usuario, 2026-12-15; vigente solo para los ep. 12–15)
+
+> **Sustituida desde el ep. 16 (decisión del usuario, 2026-12-16): los videos se dejan en FHD 1080×1920 a 30 fps.** `render.sh` rinde por defecto en `portrait` + CRF 16 (≈ 12–16 min, ≈ 65–80 MB); para 4K: `RES=portrait-4k CRF=20`. Chequeo final con `--res 1080p`; portada con `--scale 1`. Los ep. 12–15 se quedan en 4K. Lo de abajo describe el 4K por si se pide de nuevo.
 
 El usuario pidió «mejor resolución, más o menos 4K» para los videos **desde el próximo (ep. 12)**; el ep. 11 y los anteriores se quedan en 1080×1920 salvo que pida rehacerlos.
 
