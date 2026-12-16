@@ -188,3 +188,13 @@ videos/anima-sola/renders/snap*/
 videos/anima-sola/renders/final/
 videos/anima-sola/renders/final_chk/
 videos/anima-sola/renders/*.log
+videos/virgen-coromoto/.hyperframes/
+videos/virgen-coromoto/node_modules/
+videos/virgen-coromoto/renders/*.mp4
+videos/virgen-coromoto/renders/work-*/
+videos/virgen-coromoto/renders/.*hf-transaction-*/
+videos/virgen-coromoto/assets/audio/el/master.wav
+videos/virgen-coromoto/renders/snap*/
+videos/virgen-coromoto/renders/final/
+videos/virgen-coromoto/renders/final_chk/
+videos/virgen-coromoto/renders/*.log
