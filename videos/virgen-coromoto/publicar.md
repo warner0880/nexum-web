@@ -6,7 +6,7 @@ Archivo del video: `renders/virgen-coromoto-tiktok.mp4` (**FHD vertical 1080×19
 
 1. Desde este episodio los videos salen en **FHD (1080×1920)**, la resolución estándar de TikTok (decisión tuya, 2026-12-16): ya no hace falta activar «cargas de alta calidad» para que no se recomprima, aunque no estorba dejarla activada.
 2. Pendiente de la serie: contarme qué resolución guardó TikTok con los 4K (El Dorado, La Sayona, María Lionza, El Ánima Sola) si ya hiciste la prueba de «Solo yo».
-3. El archivo pesa ≈ 70 MB (la mitad que los 4K).
+3. El archivo pesa ≈ 77 MB (unos 30 MB menos que los 4K).
 
 ## Descripción (pegar tal cual)
 
