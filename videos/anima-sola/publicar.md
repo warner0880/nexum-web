@@ -1,12 +1,12 @@
 # Publicar — «El Ánima Sola» (Susurros del Pueblo · episodio 15, tercero de Venezuela)
 
-Archivo del video: `renders/anima-sola-tiktok.mp4` (**4K vertical 2160×3840**, 30 fps, ≈ 99,4 s) · Portada: `renders/portada-anima-sola.png` (2160×3840).
+Archivo del video: `renders/anima-sola-tiktok.mp4` (**4K vertical 2160×3840**, 30 fps, 99,4 s) · Portada: `renders/portada-anima-sola.png` (2160×3840).
 
 ## Antes de subirlo
 
 1. En TikTok → subir video → «Más opciones» → activa **«Permitir cargas de alta calidad»** (la opción existe en tu app, confirmado el 2026-12-15).
 2. Si aún no hiciste la prueba de 4K (con El Dorado, ep. 12, La Sayona, ep. 13 o María Lionza, ep. 14): súbelo como **«Solo yo»**, guárdalo en el teléfono y mira su resolución en la galería (TikTok no muestra la resolución de un video publicado). Cuéntame qué resolución guarda para ajustar la serie.
-3. Sube con wifi: el archivo pesa ≈ 110 MB.
+3. Sube con wifi: el archivo pesa ≈ 107 MB.
 
 ## Descripción (pegar tal cual)
 
