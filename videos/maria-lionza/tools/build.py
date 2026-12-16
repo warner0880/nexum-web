@@ -529,6 +529,51 @@ def LEAFDRIFT(p, d, dy=520, dx=90, cls="lv", per=3.2, rot=70):
     return FT(f".{p}-{cls}", {"y": -dy * .3, "x": 0, "opacity": 0, "rotation": 0}, {"y": dy, "x": dx, "opacity": 1, "rotation": rot, "duration": per, "ease": "sine.inOut", "stagger": .35, "repeat": max(1, int(d / per)), "immediateRender": False}, 0)
 
 def VIDA(p, d): return ""
+
+
+# =========================================================== AYUDANTES · EP. 14 (2.ª parte: la ceremonia del 12 de octubre)
+def peregrinos(p, y, n, seed=3, s=1.0, col="#0b1a14", rim=None, cls="pl", x0=-30, x1=1110, var=.2, candles=2, up_all=False, flame="#ffd77a"):
+    """fila de peregrinos (siluetas con sombrero o cabello largo y un brazo en alto con una vela). Cada uno = <g class="{p}-{cls}">; llamas .{p}-pf, resplandor .{p}-pg.
+    candles = una de cada N lleva vela; up_all = todos con vela en cada mano"""
+    r = R(seed); g = ""
+    for k in range(n):
+        x = x0 + (x1 - x0) * (k + r.uniform(.15, .85)) / n; sc_ = s * r.uniform(1 - var, 1 + var * .6); yy = y + r.randint(-20, 20)
+        up = r.choice((-1, 1)); lit = up_all or (candles and k % candles == 0)
+        g += f'<g class="{p}-{cls}" transform="translate({x:.0f},{yy}) scale({sc_:.2f})">'
+        g += f'<ellipse cx="0" cy="4" rx="40" ry="8" fill="#000" opacity=".3"/><path d="M-22 -122 Q0 -138 22 -122 L34 0 L-34 0Z" fill="{col}"/><circle cx="0" cy="-150" r="17" fill="{col}"/>'
+        if k % 3 == 0: g += f'<ellipse cx="0" cy="-162" rx="30" ry="6" fill="{col}"/><path d="M-15 -164 Q0 -190 15 -164Z" fill="{col}"/>'          # sombrero
+        elif k % 3 == 1: g += f'<path d="M-17 -152 Q-30 -120 -22 -96 Q-16 -130 -8 -150Z M17 -152 Q30 -120 22 -96 Q16 -130 8 -150Z" fill="{col}"/>'          # cabello largo
+        if rim: g += f'<path d="M-22 -122 Q0 -138 22 -122" stroke="{rim}" stroke-width="3" fill="none" opacity=".7"/>'
+        arms = (up, -up) if up_all else (up,)
+        for a in arms:
+            g += f'<path d="M{a*20} -118 Q{a*46} -150 {a*52} -190" stroke="{col}" stroke-width="12" fill="none" stroke-linecap="round"/>'
+        if not up_all: g += f'<path d="M{-up*20} -112 Q{-up*34} -76 {-up*28} -48" stroke="{col}" stroke-width="12" fill="none" stroke-linecap="round"/>'
+        if lit:
+            for a in arms:
+                g += (f'<circle class="{p}-pg" cx="{a*52}" cy="-222" r="40" fill="url(#{p}-lamp)" opacity=".8"/><rect x="{a*52-5}" y="-206" width="10" height="22" rx="3" fill="#efe3c0"/>'
+                      f'<path class="{p}-pf" d="M{a*52-6} -208 C{a*52-9} -222 {a*52-1} -232 {a*52} -242 C{a*52+3} -232 {a*52+10} -222 {a*52+6} -208Z" fill="{flame}"/>')
+        g += '</g>'
+    return g
+
+def PEREGJS(p, d, cls="pl", deg=1.3, per=1.0, seed=7):
+    """balanceo de los peregrinos y parpadeo de sus velas"""
+    return (FT(f".{p}-{cls}", {"rotation": -deg, "transformOrigin": "50% 100%"}, {"rotation": deg, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per)), "stagger": .11}, 0)
+            + FT(f".{p}-pf", {"scaleY": .85, "transformOrigin": "50% 100%"}, {"scaleY": 1.15, "duration": .16, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .16)), "stagger": .05}, 0)
+            + FLK(f".{p}-pg", d, .5, .9, .13, seed))
+
+def FLAMES(i, d, per=.2, ph=0.0):
+    """parpadeo de las tres lenguas de llamas_svg(): ids {i}-f1/f2/f3 (bases en x=0, -34, 36)"""
+    js = ""
+    for k, (idn, ox, pr) in enumerate((("f1", 0, per), ("f2", -34, per * 1.3), ("f3", 36, per * .85))):
+        js += FT(f"#{i}-{idn}", {"scaleY": .86, "scaleX": 1.06, "svgOrigin": f"{ox} 0"}, {"scaleY": 1.14, "scaleX": .9, "duration": pr, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / pr)), "immediateRender": True}, round(ph + k * .05, 3))
+    return js
+
+def FGLOW(p, d, lo=.45, hi=.8, per=.14, seed=2): return FLK(f".{p}-fg", d, lo, hi, per, seed)
+
+def MANOS_TAMBOR(p, x, y, s=1.0, cls="hd"):
+    """una mano con antebrazo y manga que golpea un tambor: origen (0,0) = punto de golpe; anímala con y relativo (clase .{p}-{cls})"""
+    return (f'<g transform="translate({x},{y}) scale({s})"><g class="{p}-{cls}"><rect x="-24" y="-1500" width="48" height="1360" rx="24" fill="#efe6d2"/><rect x="-20" y="-160" width="40" height="130" rx="20" fill="#b9825a"/>'
+            f'<ellipse cx="0" cy="0" rx="34" ry="26" fill="#b9825a"/><path d="M-20 -6 Q0 6 20 -6" stroke="#7a4e32" stroke-width="3" fill="none" opacity=".6"/><path d="M-20 -150 L-20 -30" stroke="#fff" stroke-opacity=".12" stroke-width="5"/></g></g>')
 # =========================================================== ESCENAS 1–12 · la montaña que es una reina, Yaracuy, la princesa y la anaconda
 def MR(p, x0=-30, by=1330, sc=.74, **kw): return montana_reina(p, x0, by, sc, **kw)
 def MRJS(p, d): return GLOWPULSE(f".{p}-crown", d, .6, 1.0, 1.8) + GLOWPULSE(f".{p}-meye", d, .5, 1.0, 1.2) + FT(f".{p}-mmist", {"x": -40}, {"x": 40, "duration": d, "ease": "sine.inOut"}, 0)
@@ -788,6 +833,259 @@ def s23():
     s += glowc(p, 700, 1300, 360, "#ffd88a", .5, 0, "au") + danta(f"{p}d", p, 700, 1690, 1.2, -1, "dusk", reina_rider(f"{p}r", p, 1.0)) + LEAVES(p, 6, 100, 980, 700, 1400, 23, "lv", ("#f2b08a", "#e8a03a", "#c97a6a"))
     js = CAM(p, 1.0, 1.2, 0, -30, 0, -10) + SJS(p, d, ferns=False, canopy=False) + MRJS(p, d) + DANTAIDLE(f"{p}d", d, 2.0) + GLOWPULSE(f".{p}-au", d, .6, 1.0, 1.2) + GLOWPULSE(f".{p}-crown", d, .6, 1.0, 1.4) + LEAFDRIFT(p, d, 400, 50)
     return wrap(p, s, js)
+
+# =========================================================== ESCENAS 24–34 · el 12 de octubre en el cerro Sorte, «una madre», MINIHISTORIA: el joven de Nirgua
+def JOVEN(i, p, tint="amber", face="side", state="calm"):
+    """el joven de Nirgua con su haz de leña a la espalda (dibujado en (0,0) a escala 1 para envolverlo con MV)"""
+    return person(i, p, 0, 0, 1.0, "man", face, state, True, skin="#c98f6a", shirt="#d8d0bc", pants="#4a3a2c", tint=tint, bext=lena_bext())
+def RIVAM(p, y0=1450, mw=200): return river(p, y0, "#2a1810", "#5a3a1c", 540, mw, "#ffd27a", "#e8c8a0")
+
+# ---------------------------------------------------------------- 24 · cada 12 de octubre
+def s24():
+    p = "s24"; d = DUR[p]
+    s = BGS(p, "dusk", 24, 1200, (260, 780, 76), rays_on=True, canopy=False, ferns=False) + MR(p, -50, 1290, .68, col="#2a1c30", rim="#f2b08a") + sendero(p, 1230, 540, 540, 14, 1700, "#4a3a46", "#5a4658", "#c89a8a")
+    s += peregrinos(p, 1330, 8, 24, .55, "#1c1226", "#f2b08a", "pl", 300, 1000, candles=1) + peregrinos(p, 1530, 6, 25, .95, "#140c1c", "#f2b08a", "pl", 40, 1040, candles=2) + peregrinos(p, 1800, 4, 26, 1.5, "#0c0712", "#f2b08a", "pl", 60, 1020, candles=2)
+    html, css, jn = NOMBRE(p, "12 DE OCTUBRE", 292, 118, "#ffe08a", T(p, 8, 1, -.1), d - .5)
+    js = CAM(p, 1.0, 1.12, 0, -10, 0, -20) + SJS(p, d, ferns=False, canopy=False) + MRJS(p, d) + PEREGJS(p, d) + jn
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 25 · miles suben al cerro Sorte, en Chivacoa
+def s25():
+    p = "s25"; d = DUR[p]
+    pts = [(110, 1570, 1.3), (200, 1530, 1.2), (290, 1480, 1.15), (370, 1440, 1.1), (430, 1390, 1.05), (510, 1360, 1.0), (570, 1310, .95), (630, 1280, .9), (690, 1240, .88), (740, 1200, .85), (780, 1160, .8), (800, 1120, .8),
+           (160, 1630, 1.4), (330, 1540, 1.2), (470, 1440, 1.0), (600, 1360, .95), (700, 1300, .9), (240, 1590, 1.3), (540, 1400, 1.0), (660, 1215, .85)]
+    s = BGS(p, "selva_noche", 25, 1180, None, moon_xy=(900, 640, 46), stars_n=50, canopy=True, ferns=False) + MR(p, col="#06140f", rim="#3a8a6a") + sendero_luces(p, pts)
+    s += peregrinos(p, 1850, 5, 27, 1.7, "#020806", "#3a8a6a", "pl", 100, 980, candles=1)
+    html, css, jn = NOMBRE(p, "CHIVACOA", 292, 150, "#ffe08a", T(p, 8, 10, -.2), None)
+    js = CAM(p, 1.0, 1.2, 0, 0, 0, -50) + SJS(p, d, ferns=False) + MRJS(p, d) + PEREGJS(p, d) + jn
+    js += FT(f".{p}-tl", {"opacity": 0}, {"opacity": 1, "duration": .25, "ease": "power1.out", "stagger": .12}, .1) + FT(f".{p}-tlg", {"opacity": 0}, {"opacity": .8, "duration": .25, "ease": "power1.out", "stagger": .12}, .1)
+    js += FLK(f".{p}-tlg", d, .5, .85, .17, 25, 1.8)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 26 · encienden velas
+def s26():
+    p = "s26"; d = DUR[p]
+    s = BGS(p, "selva_noche", 26, 1180, None, moon_xy=None, stars_n=0, canopy=True, ferns=True) + VEIL("#ff8a30", .1) + glowc(p, 540, 1480, 640, "#ffb347", .45, 0, "gl")
+    xs = [(170, 1640, 2.1), (370, 1580, 2.4), (560, 1620, 2.6), (760, 1570, 2.3), (930, 1640, 2.0)]
+    s += "".join(vela(p, x, y, sc, f"{p}-v{k}") for k, (x, y, sc) in enumerate(xs))
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -20) + SJS(p, d, ferns=True) + FLK(f".{p}-gl", d, .6, 1.0, .14, 26)
+    for k in range(5):
+        js += FT(f"#{p}-v{k}", {"opacity": 0, "scale": .2, "svgOrigin": "0 -64"}, {"opacity": 1, "scale": 1, "duration": .28, "ease": "back.out(2)"}, round(.12 + k * .27, 3))
+        js += FT(f"#{p}-v{k}", {"scaleY": .9, "svgOrigin": "0 -64"}, {"scaleY": 1.12, "duration": .17 + k * .02, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .17)), "immediateRender": False}, round(.5 + k * .27, 3))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 27 · tocan tambores
+def s27():
+    p = "s27"; d = DUR[p]
+    s = BGS(p, "selva_noche", 27, 1180, None, moon_xy=None, stars_n=0, canopy=True, ferns=True) + VEIL("#ff8a30", .1) + glowc(p, 540, 1400, 640, "#ffb347", .4, 0, "gl")
+    s += tambor(300, 1600, 2.4, f"{p}-tb") + tambor(790, 1650, 1.9, f"{p}-tb") + MANOS_TAMBOR(p, 255, 1326, 1.0) + MANOS_TAMBOR(p, 355, 1326, 1.0) + MANOS_TAMBOR(p, 745, 1433, .85) + MANOS_TAMBOR(p, 835, 1433, .85)
+    s += RINGS_SVG(p, 300, 1326, 3, "#ffe0a0", "ring", 3)
+    js = CAM(p, 1.0, 1.14, 0, 0, 0, -20) + SJS(p, d, ferns=True) + FLK(f".{p}-gl", d, .6, 1.0, .14, 27) + RINGS_JS(p, 300, 1326, .1, 3, .3, .8, 3.2, .5, "ring", 1.6)
+    js += FT(f".{p}-hd", {"y": -110}, {"y": 0, "duration": .13, "ease": "power2.in", "yoyo": True, "repeat": max(2, int(d / .13)), "stagger": .065}, .05)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 28 · bailan junto al fuego
+def s28():
+    p = "s28"; d = DUR[p]
+    s = BGS(p, "selva_noche", 28, 1150, None, moon_xy=None, stars_n=40, canopy=True, ferns=False) + MR(p, col="#06140f", rim="#3a8a6a") + VEIL("#ff8a30", .1)
+    s += bailarines(p, 540, 1540, 9, 340, 90, 5, "#16342a", "#ffb04a", "bl", 1.45) + fogata(f"{p}f", p, 540, 1560, 1.45) + brasas(p, 14, 3, 380, 700, 1380, 1520)
+    js = CAM(p, 1.0, 1.14, 0, 0, 0, -30) + SJS(p, d, ferns=False) + MRJS(p, d) + FLAMES(f"{p}f", d) + FGLOW(p, d, .5, .9, .14, 28) + EMBERS(p, d)
+    js += FT(f".{p}-bl", {"rotation": -3, "transformOrigin": "50% 100%"}, {"rotation": 3, "duration": .45, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .45)), "stagger": .07}, 0)
+    js += FT(f".{p}-bla", {"rotation": -9, "svgOrigin": "0 -140"}, {"rotation": 9, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .3)), "stagger": .05}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 29 · pidiéndole protección (velas en alto hacia el cerro)
+def s29():
+    p = "s29"; d = DUR[p]
+    s = BGS(p, "selva_noche", 29, 1180, None, moon_xy=None, stars_n=50, canopy=True, ferns=False) + MR(p, col="#06140f", rim="#3a8a6a") + rays(p, 858, 953, 9, "#fff3c9", .12, 120, 2000) + glowc(p, 858, 960, 700, "#ffe8a0", .6, 0, "mg")
+    s += peregrinos(p, 1560, 7, 29, .9, "#020806", "#3a8a6a", "pl", 30, 1050, candles=1, up_all=True) + peregrinos(p, 1830, 4, 30, 1.6, "#010503", "#3a8a6a", "pl", 90, 990, candles=1, up_all=True)
+    html, css, jn = NOMBRE(p, "PROTECCIÓN", 292, 128, "#ffe08a", T(p, 8, 20, -.3), None)
+    js = CAM(p, 1.0, 1.16, 0, 0, 0, -30) + SJS(p, d, ferns=False) + MRJS(p, d) + PEREGJS(p, d, deg=1.0, per=1.1) + GLOWPULSE(f".{p}-mg", d, .6, 1.0, .9) + jn
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 30 · para quienes la veneran no es solo una leyenda
+def s30():
+    p = "s30"; d = DUR[p]
+    s = BGS(p, "selva_noche", 30, 1180, None, moon_xy=None, stars_n=40, canopy=True, ferns=True) + MR(p, col="#06140f", rim="#3a8a6a") + VEIL("#ff8a30", .12) + glowc(p, 640, 1560, 600, "#ffb347", .5, 0, "gl")
+    s += ofrenda_ml(p, 720, 1820, 1.2) + person(f"{p}h", p, 330, 1760, 1.9, "woman", "side", "calm", False, old=True, shirt="#efe6d2", skirt="#7a2a3a", tint="bosque", hold=f'<g transform="translate(50,-100)">{vela(p, 0, 0, .5)}</g>')
+    js = CAM(p, 1.0, 1.14, 0, -10, 0, -20) + SJS(p, d, ferns=True) + MRJS(p, d) + FLK(f".{p}-gl", d, .6, 1.0, .14, 30) + FLK(f".{p}-off", d, .75, 1.1, .12, 31)
+    js += IDLE(f"{p}h", d, 2.0, 2.2) + BLINK(f"{p}h", [1.0, 2.6]) + PBREATH(f"{p}h", d, 3)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 31 · es una madre (la reina como una madre: fantasma sobre el cerro)
+def s31():
+    p = "s31"; d = DUR[p]
+    s = BGS(p, "selva_noche", 31, 1180, None, moon_xy=(190, 700, 44), stars_n=60, canopy=True, ferns=False) + MR(p, col="#06140f", rim="#3a8a6a") + glowc(p, 858, 960, 600, "#ffe8a0", .5, 0, "mg")
+    s += f'<g id="{p}-gh" opacity="0">' + glowc(p, 540, 1240, 560, "#ffe8a0", .55, 0, "gha") + reina(f"{p}q", p, 540, 1960, 2.8, 1, None) + '</g>'
+    html, css, jn = NOMBRE(p, "UNA MADRE", 292, 150, "#ffe08a", T(p, 9, 10, -.2), d - .5)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + SJS(p, d, ferns=False) + MRJS(p, d) + jn + FT(f"#{p}-gh", {"opacity": 0}, {"opacity": .66, "duration": 1.0, "ease": "sine.inOut"}, .1)
+    js += ARMS(f"{p}q", 62, -62) + IDLE(f"{p}q", d, 1.0, 3.0) + BLINK(f"{p}q", [.9]) + PBREATH(f"{p}q", d, 3)
+    return wrap(p, s, js, html, css)
+
+# =============================================================== MINIHISTORIA (luz ámbar)
+# ---------------------------------------------------------------- 32 · tarjeta MINIHISTORIA
+def s32():
+    p = "s32"; d = DUR[p]
+    s = BGS(p, "amber", 32, 1180, (860, 520, 80), None, 0, False, True, False) + DARK(.18) + glowc(p, 540, 1300, 420, "#ffcf7a", .5, 1, "gl")
+    s += RINGS_SVG(p, 540, 1380, 3, "#ffe0a0", "ring", 3) + BADGE(p, 540, 330, .3)
+    html = f'<div id="{p}-title"><span class="a">MINIHISTORIA</span></div>'; css = TITLE_CSS(f"#{p}-title", 1060, 118, "#ffd27a")
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + SJS(p, d, ferns=False) + RINGS_JS(p, 540, 1380, .15, 3, .3, 1.0, 5, .5, "ring", 1.8)
+    js += FT(f"#{p}-badge", {"opacity": 0, "scale": .8, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .5, "ease": "power2.out"}, .08)
+    js += FT(f"#{p}-title", {"opacity": 0, "y": 26, "scale": .94}, {"opacity": 1, "y": 0, "scale": 1, "duration": .35, "ease": "back.out(1.5)"}, .04) + TO(f"#{p}-title", {"opacity": 0, "duration": .2}, round(d - .22, 3))
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 33 · un joven de Nirgua subió al cerro por leña
+def s33():
+    p = "s33"; d = DUR[p]
+    s = BGS(p, "amber", 33, 1150, (820, 560, 74), None, 0, True, True, True) + MR(p, 380, 1160, .5, col="#1a0e08", rim="#8a5a2a", crown=True)
+    s += MV(f"{p}h", JOVEN(f"{p}h", p))
+    html, css, jn = NOMBRE(p, "NIRGUA", 292, 150, "#ffd27a", T(p, 10, 5, -.2), None)
+    js = CAM(p, 1.0, 1.14, 0, -10, 0, -20) + SJS(p, d) + MRJS(p, d) + jn + MOVE(f"{p}h", 140, 760, .1, d, 1760, 1610, 1.5, 1.25) + STEP(f"{p}h", .1, d, .62, 22, ("aL", "aR"), 6) + BLINK(f"{p}h", [1.2, 2.4])
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 34 · la noche lo sorprendió
+def s34():
+    p = "s34"; d = DUR[p]
+    s = BGS(p, "amber", 34, 1150, (820, 640, 74), None, 0, False, True, True) + MR(p, 380, 1160, .5, col="#1a0e08", rim="#8a5a2a", crown=True)
+    s += f'<rect id="{p}-nt" width="1080" height="1920" fill="#050a14" opacity="0"/><g id="{p}-st" opacity="0">' + stars(p, 34, 50, 800) + '</g>'
+    s += MV(f"{p}h", JOVEN(f"{p}h", p, "amber", "front", "scared"))
+    js = CAM(p, 1.0, 1.16, 0, -20, 0, -20) + SJS(p, d) + MRJS(p, d) + MOVE(f"{p}h", 700, 680, 0, d, 1640, 1640, 1.3, 1.3) + IDLE(f"{p}h", d, 2.2, 1.4) + BLINK(f"{p}h", [.8, 1.7]) + PBREATH(f"{p}h", d, 3)
+    js += FT(f"#{p}-nt", {"opacity": 0}, {"opacity": .78, "duration": 1.5, "ease": "sine.inOut"}, .1) + FT(f"#{p}-st", {"opacity": 0}, {"opacity": 1, "duration": 1.2, "ease": "sine.inOut"}, .8) + FT(f"#{p}-sun", {"y": 0}, {"y": 380, "duration": 1.6, "ease": "sine.in"}, 0)
+    return wrap(p, s, js)
+
+# =========================================================== ESCENAS 35–47 · el joven junto al río, la mujer de ojos verdes, la hoja verde, cierre
+def JV(i, p, x, y, s=1.0, face="side", state="calm", flip=1, tint="amber", bext=True, hold=None):
+    """el joven de Nirgua (misma ropa que JOVEN) colocado directamente (sin MV)"""
+    return person(i, p, x, y, s, "man", face, state, True, skin="#c98f6a", shirt="#d8d0bc", pants="#4a3a2c", flip=flip, tint=tint, bext=lena_bext() if bext else "", hold=hold)
+def VELA_MANO(p): return f'<g transform="translate(50,-100)">{vela(p, 0, 0, .5)}</g>'
+
+# ---------------------------------------------------------------- 35 · perdido, esperó el día junto a un río
+def s35():
+    p = "s35"; d = DUR[p]
+    s = BGS(p, "amber", 35, 1150, None, moon_xy=(830, 640, 48), stars_n=50, canopy=True, ferns=False) + RIVAM(p, 1400, 180) + brasas(p, 12, 35, 520, 760, 1420, 1580)
+    s += JV(f"{p}h", p, 320, 1690, 1.3, "side", "calm") + fogata(f"{p}f", p, 660, 1710, .85)
+    js = CAM(p, 1.0, 1.14, 0, -10, 0, -20) + SJS(p, d, ferns=False) + SHIM(p) + FLAMES(f"{p}f", d) + FGLOW(p, d, .5, .9, .14, 35) + EMBERS(p, d)
+    js += IDLE(f"{p}h", d, 1.4, 3.0) + BLINK(f"{p}h", [1.0, 2.4]) + PBREATH(f"{p}h", d, 3)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 36 · al otro lado vio a una mujer (lejos, sobre la danta, con un resplandor verde)
+def s36():
+    p = "s36"; d = DUR[p]
+    s = BGS(p, "amber", 36, 1100, None, moon_xy=(260, 600, 46), stars_n=50, canopy=True, ferns=False) + RIVAM(p, 1330, 140)
+    s += glowc(p, 760, 1190, 300, ML_EYE, .55, 0, "gl") + danta(f"{p}d", p, 760, 1300, .42, -1, None, reina_rider(f"{p}r", p, 1.0)) + JV(f"{p}h", p, 230, 1800, 1.6, "back", "calm")
+    js = CAM(p, 1.0, 1.18, 0, 0, 0, -20) + SJS(p, d, ferns=False) + SHIM(p) + GLOWPULSE(f".{p}-gl", d, .45, .9, 1.0) + DANTAIDLE(f"{p}d", d, 2.0) + IDLE(f"{p}h", d, 1.2, 2.6) + PBREATH(f"{p}h", d, 3)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 37 · de ojos verdes
+def s37():
+    p = "s37"; d = DUR[p]
+    s = BGS(p, "selva_noche", 37, 1180, None, moon_xy=None, stars_n=0, canopy=True, ferns=True) + DARK(.35, "#020a06") + glowc(p, 540, 730, 520, ML_EYE, .35, 0, "gl") + ojos_ml(p, f"{p}e", 540, 730, 2.0) + LEAVES(p, 8, 100, 980, 400, 1500, 37)
+    html, css, jn = NOMBRE(p, "OJOS VERDES", 292, 140, "#ffe08a", T(p, 11, 16, -.15), None)
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -10) + SJS(p, d, ferns=True) + GLOWPULSE(f".{p}-gl", d, .5, .9, .9) + LEAFDRIFT(p, d, 500, 60) + jn
+    js += FT(f"#{p}e", {"opacity": 0}, {"opacity": 1, "duration": .4, "ease": "sine.out"}, .05)
+    for nm, cx in (("L", -62), ("R", 62)): js += FT(f"#{p}e-eyes-{nm}", {"scaleY": 1, "svgOrigin": f"{cx} -2"}, {"scaleY": .08, "duration": .08, "ease": "power1.inOut", "yoyo": True, "repeat": 1, "immediateRender": False}, .95)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 38 · montada en una danta
+def s38():
+    p = "s38"; d = DUR[p]
+    s = BGS(p, "amber", 38, 1180, None, moon_xy=(220, 640, 46), stars_n=50, canopy=True, ferns=False) + RIVAM(p, 1690, 180) + fireflies(p, 10, 38, 1250, 1640)
+    s += glowc(p, 560, 1190, 440, ML_EYE, .45, 0, "gl") + danta(f"{p}d", p, 620, 1610, 1.0, -1, None, reina_rider(f"{p}r", p, 1.0))
+    js = CAM(p, 1.0, 1.14, 0, -10, 0, -20) + SJS(p, d, ferns=False) + SHIM(p) + FIRE(p, 10) + GLOWPULSE(f".{p}-gl", d, .45, .9, 1.0) + DANTAIDLE(f"{p}d", d, 1.8)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 39 · ella echó a andar y él la siguió
+def s39():
+    p = "s39"; d = DUR[p]
+    s = BGS(p, "amber", 39, 1160, None, moon_xy=(850, 620, 46), stars_n=40, canopy=True, ferns=True, ff=10)
+    s += tronco(60, -40, 1700, 220, "#150b07", "#8a5a2a", 9, True, mc=("#2a1a0e", "#6a4018"), mdens=.5) + tronco(1010, -40, 1640, 190, "#150b07", "#8a5a2a", 10, True, mc=("#2a1a0e", "#6a4018"), mdens=.5) + glowc(p, 780, 1430, 380, ML_EYE, .4, 0, "gl")
+    s += MV(f"{p}d", danta(f"{p}d", p, 0, 0, 1.0, 1, None, reina_rider(f"{p}r", p, 1.0))) + MV(f"{p}h", JOVEN(f"{p}h", p))
+    js = CAM(p, 1.0, 1.1, 0, -10, 0, -14) + SJS(p, d, ferns=True) + FIRE(p, 10) + GLOWPULSE(f".{p}-gl", d, .4, .8, 1.0)
+    js += MOVE(f"{p}d", 500, 720, 0, d, 1560, 1560, .95, .95) + DANTALEGS(f"{p}d", 0, d) + MOVE(f"{p}h", 90, 260, 0, d, 1730, 1730, 1.25, 1.25) + STEP(f"{p}h", 0, d, .62, 22, ("aL", "aR"), 6)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 40 · hasta el amanecer
+def s40():
+    p = "s40"; d = DUR[p]
+    s = BGS(p, "dawn", 40, 1180, (700, 1100, 70), rays_on=True, canopy=True, ferns=False) + MR(p, -30, 1330, .74, col="#1a3a30", rim="#f6d9b0")
+    s += MV(f"{p}d", danta(f"{p}d", p, 0, 0, 1.0, 1, "dawn", reina_rider(f"{p}r", p, 1.0))) + MV(f"{p}h", JOVEN(f"{p}h", p, "dawn"))
+    s += f'<rect id="{p}-nt" width="1080" height="1920" fill="#050a14" opacity=".55"/>'
+    js = CAM(p, 1.0, 1.1, 0, -10, 0, -14) + SJS(p, d, ferns=False) + MRJS(p, d)
+    js += FT(f"#{p}-sun", {"y": 140}, {"y": 0, "duration": d, "ease": "power1.out"}, 0) + FT(f"#{p}-nt", {"opacity": .55}, {"opacity": 0, "duration": d * .9, "ease": "sine.out"}, 0)
+    js += MOVE(f"{p}d", 480, 640, 0, d, 1560, 1560, .95, .95) + DANTALEGS(f"{p}d", 0, d) + MOVE(f"{p}h", 80, 200, 0, d, 1730, 1730, 1.25, 1.25) + STEP(f"{p}h", 0, d, .62, 22, ("aL", "aR"), 6)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 41 · al pie del monte miró atrás
+def s41():
+    p = "s41"; d = DUR[p]
+    s = BGS(p, "dawn", 41, 1160, (760, 820, 76), rays_on=True, canopy=True, ferns=True) + MR(p, -30, 1330, .74, col="#1a3a30", rim="#f6d9b0") + sendero(p, 1230, 700, 300, 14, 1500, "#6a5a3a", "#8a7648", "#c8b078")
+    s += JV(f"{p}h", p, 700, 1740, 1.5, "side", "scared", -1, "dawn")
+    js = CAM(p, 1.0, 1.14, 0, -10, 0, -20) + SJS(p, d) + MRJS(p, d) + IDLE(f"{p}h", d, 3.0, 1.0) + BLINK(f"{p}h", [.7, 1.6]) + PBREATH(f"{p}h", d, 3)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 42 · no había nadie (el camino vacío)
+def s42():
+    p = "s42"; d = DUR[p]
+    s = BGS(p, "dawn", 42, 1160, (540, 760, 80), rays_on=True, canopy=True, ferns=True) + sendero(p, 1210, 540, 540, 16, 1600, "#6a5a3a", "#8a7648", "#c8b078") + scrim(p, 230, 540, .4, "#1a2a20") + LEAVES(p, 8, 100, 980, 500, 1500, 42)
+    html, css, jn = NOMBRE(p, "NO HABÍA NADIE", 292, 118, "#ffe08a", T(p, 13, 6, .0), d - .45)
+    js = CAM(p, 1.0, 1.3, 0, 0, 0, 0) + SJS(p, d) + LEAFDRIFT(p, d, 500, 60) + jn
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 43 · una hoja verde en su mano
+def s43():
+    p = "s43"; d = DUR[p]
+    s = defs(p, "selva") + sky(p, "selva") + VEIL("#0f3a1e", .22) + glowc(p, 540, 1300, 760, "#e6f6c0", .45, 0, "bg") + glowc(p, 540, 1380, 320, "#9ff08a", .6, "-lf", "lg")
+    s += manos_copa(f"{p}m", p, 540, 1560, 1.5, "#c98f6a", "#8a5a38", 0.01) + hoja_grande(f"{p}lf", 540, 1640, .95, -6, glow=True, p=p) + LEAVES(p, 8, 100, 980, 500, 1500, 43)
+    html, css, jn = NOMBRE(p, "UNA HOJA VERDE", 292, 124, "#ffe08a", T(p, 13, 11, -.2), None)
+    js = CAM(p, 1.0, 1.22, 0, 0, 0, -40) + jn + GLOWPULSE(f".{p}-lg", d, .5, 1.0, 1.0) + GLOWPULSE(f".{p}-bg", d, .6, 1.0, 2.0) + LEAFDRIFT(p, d, 450, 50, per=3.6)
+    js += FT(f"#{p}lf", {"opacity": 0, "scale": .5, "svgOrigin": "0 0"}, {"opacity": 1, "scale": 1, "duration": .9, "ease": "back.out(1.6)"}, T(p, 13, 11, -.3)) + FT(f"#{p}lf", {"rotation": -3, "svgOrigin": "0 0"}, {"rotation": 3, "duration": 1.4, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.4)), "immediateRender": False}, round(T(p, 13, 11) + .6, 3))
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 44 · desde entonces, cada 12 de octubre sube con una vela
+def s44():
+    p = "s44"; d = DUR[p]
+    pts = [(110, 1570, 1.3), (200, 1530, 1.2), (290, 1480, 1.15), (370, 1440, 1.1), (430, 1390, 1.05), (510, 1360, 1.0), (570, 1310, .95), (630, 1280, .9), (690, 1240, .88), (740, 1200, .85), (780, 1160, .8)]
+    s = BGS(p, "amber", 44, 1180, None, moon_xy=(880, 640, 48), stars_n=50, canopy=True, ferns=False) + MR(p, col="#1a0e08", rim="#8a5a2a") + sendero_luces(p, pts)
+    s += MV(f"{p}h", JV(f"{p}h", p, 0, 0, 1.0, "side", "calm", 1, "amber", False, VELA_MANO(p)))
+    js = CAM(p, 1.0, 1.16, 0, -10, 0, -30) + SJS(p, d, ferns=False) + MRJS(p, d) + MOVE(f"{p}h", 150, 780, .2, d, 1800, 1640, 1.55, 1.25) + STEP(f"{p}h", .2, d, .62, 22, ("aL", "aR"), 6) + BLINK(f"{p}h", [1.2, 2.8, 3.6])
+    js += FT(f".{p}-tl", {"opacity": 0}, {"opacity": 1, "duration": .3, "stagger": .2}, .3) + FT(f".{p}-tlg", {"opacity": 0}, {"opacity": .8, "duration": .3, "stagger": .2}, .3) + FLK(f".{p}-tlg", d, .5, .85, .17, 44, 2.5)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 45 · no a pedir… a dar las gracias
+def s45():
+    p = "s45"; d = DUR[p]
+    s = BGS(p, "amber", 45, 1180, None, moon_xy=None, stars_n=50, canopy=True, ferns=False) + MR(p, col="#1a0e08", rim="#8a5a2a") + rays(p, 858, 953, 9, "#ffe8a0", .12, 120, 2000) + glowc(p, 858, 960, 680, "#ffe8a0", .6, 0, "mg")
+    s += f'<g id="{p}-gh" opacity="0">' + glowc(p, 760, 1250, 520, "#ffe8a0", .5, 1, "gha") + reina(f"{p}q", p, 760, 1960, 2.6, 1, None) + '</g>'
+    s += glowc(p, 640, 1740, 320, "#9ff08a", .5, "-lf", "lg") + ofrenda_ml(p, 640, 1840, .9) + hoja_grande(f"{p}lf", 640, 1790, .5, 0, glow=True, p=p) + JV(f"{p}h", p, 330, 1780, 1.7, "back", "calm")
+    html, css, jn = NOMBRE(p, "GRACIAS", 292, 150, "#ffe08a", T(p, 14, 16, -.25), None)
+    js = CAM(p, 1.0, 1.14, 0, 0, 0, -20) + SJS(p, d, ferns=False) + MRJS(p, d) + GLOWPULSE(f".{p}-mg", d, .6, 1.0, .9) + FLK(f".{p}-off", d, .75, 1.1, .12, 45) + GLOWPULSE(f".{p}-lg", d, .5, 1.0, 1.0) + jn
+    js += FT(f"#{p}-gh", {"opacity": 0}, {"opacity": .34, "duration": 1.6, "ease": "sine.inOut"}, 1.0) + ARMS(f"{p}q", 62, -62) + IDLE(f"{p}h", d, 1.0, 2.8) + PBREATH(f"{p}h", d, 3) + IDLE(f"{p}q", d, 1.0, 3.0)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 46 · ¿qué le pedirías a la reina del monte?
+def s46():
+    p = "s46"; d = DUR[p]
+    s = BGS(p, "selva_noche", 46, 1180, None, moon_xy=(910, 760, 44), stars_n=60, canopy=True, ferns=True) + MR(p, col="#06140f", rim="#3a8a6a") + glowc(p, 540, 1300, 560, "#ffe8a0", .5, 0, "au")
+    s += reina(f"{p}q", p, 540, 1770, 2.0, 1, None) + LEAVES(p, 8, 100, 980, 600, 1500, 46)
+    html, css = TITLE2(p, "¿QUÉ LE PEDIRÍAS", "A LA REINA?", 292, 108, "#f6f1de", "#ffe08a")
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + SJS(p, d, ferns=True) + MRJS(p, d) + GLOWPULSE(f".{p}-au", d, .6, 1.0, 1.2) + LEAFDRIFT(p, d, 500, 60) + TIN(f"#{p}-t", T(p, 15, 2, .0), d - .5)
+    js += ARMS(f"{p}q", 52, -52) + IDLE(f"{p}q", d, 1.0, 2.8) + BLINK(f"{p}q", [.9, 2.2]) + PBREATH(f"{p}q", d, 3)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 47 · sígueme para la próxima leyenda (tarjeta de marca: la vela y la hoja)
+def s47():
+    p = "s47"; d = DUR[p]
+    s = BGS(p, "selva_noche", 47, 1180, None, moon_xy=None, stars_n=60, canopy=True, ferns=True) + MR(p, col="#06140f", rim="#3a8a6a") + glowc(p, 540, 1560, 520, "#ffd27a", .5, 0, "cg") + glowc(p, 700, 1760, 260, "#9ff08a", .5, "-lf", "lg")
+    s += BADGE(p, 540, 654, .36) + vela(p, 540, 1740, 2.2) + hoja_grande(f"{p}lf", 700, 1780, .55, 20, glow=True, p=p)
+    html = (f'<div id="{p}-top"><span>¿QUÉ LE PEDIRÍAS?</span></div><div id="{p}-name"><span class="n">SUSURROS DEL PUEBLO</span><span class="t">Leyendas y mitos de Latinoamérica</span></div><div id="{p}-black"></div>')
+    css = (TITLE_CSS(f"#{p}-top", 330, 58, "#ffcf6e") + TITLE_CSS(f"#{p}-name", 1110, 92) +
+           f' #{p}-name {{ line-height:1.18; }} #{p}-name .t {{ font-size:34px; font-weight:400; letter-spacing:.2em; text-transform:uppercase; margin-top:12px; color:#c8d4ea; }} #{p}-black {{ position:absolute; inset:0; background:#000; opacity:0; }}')
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + SJS(p, d, ferns=True) + MRJS(p, d) + FLK(f".{p}-cg", d, .6, 1.0, .14, 47) + GLOWPULSE(f".{p}-lg", d, .5, 1.0, 1.0)
+    js += FT(f"#{p}-badge", {"opacity": 0, "scale": .85, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .9, "ease": "power2.out"}, .2)
+    js += FT(f"#{p}-top", {"opacity": 0, "y": 16}, {"opacity": 1, "y": 0, "duration": .6, "ease": "power2.out"}, .7) + FT(f"#{p}-name", {"opacity": 0, "y": 24}, {"opacity": 1, "y": 0, "duration": .8, "ease": "power2.out"}, .9)
+    js += FT(f"#{p}lf", {"y": -1100, "opacity": 0, "rotation": -50, "svgOrigin": "0 0"}, {"y": 0, "opacity": 1, "rotation": 0, "duration": 1.5, "ease": "sine.out"}, .5)
+    js += TO(f"#{p}-black", {"opacity": 1, "duration": 2.0, "ease": "power1.in"}, round(d - 2.0, 3))
+    return wrap(p, s, js, html, css, fade=False)
 # ==== FIN ESCENAS ====
 def _stub(sid):
     def f():
