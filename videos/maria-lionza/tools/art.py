@@ -249,7 +249,7 @@ def mouth_svg(state="calm"):
 
 def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, skin="#c98f6a", hair="#1a1410",
            shirt="#efe6d2", pants="#3b3029", poncho=None, skirt="#a8452f", flip=1, tint=None, old=False,
-           look=0, hold=None, shadow=True, kidk=False, ext="", hairstyle="long", vest=None, apron=None, mustache=False, scarf=None, flower=None, bext="", hext=""):
+           look=0, hold=None, shadow=True, kidk=False, ext="", hairstyle="long", vest=None, apron=None, mustache=False, scarf=None, flower=None, bext="", hext="", iris=None):
     """persona completa con rig: {i}-body {i}-head {i}-eyes {i}-aL {i}-aR {i}-lL {i}-lR.  kind: man|woman|kid"""
     hs = 1.0 if not kidk else 1.18      # cabeza más grande en niños
     body_w = 42 if kind == "man" else 34
@@ -322,7 +322,7 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
         g += f'<ellipse cx="0" cy="10" rx="5.5" ry="4.5" fill="#000" opacity=".14"/><path d="M-3.5 4 Q0 13 3.5 4" stroke="#000" stroke-opacity=".28" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="-1.4" cy="6" rx="2.6" ry="1.8" fill="#fff" opacity=".22"/>'
         girl = kind == "woman" or (kind == "kid" and skirt)
         if girl: g += '<ellipse cx="0" cy="27" rx="11" ry="4.4" fill="#d0605a" opacity=".38"/>'
-        g += f'<g id="{i}-eyes">{eyes_svg(state, look)}</g>' + brows_svg(state, "#d8d8d8" if old else "#2a1c14") + f'<g id="{i}-mouth">{mouth_svg(state)}</g>'
+        g += f'<g id="{i}-eyes">{eyes_svg(state, look, 0, "#1a1410", iris)}</g>' + brows_svg(state, "#d8d8d8" if old else "#2a1c14") + f'<g id="{i}-mouth">{mouth_svg(state)}</g>'
         if girl: g += "".join(f'<path d="M{sx*28} -12 l{sx*6} -6 M{sx*30} -6 l{sx*8} -3" stroke="#1a1410" stroke-width="3" stroke-linecap="round" fill="none"/>' for sx in (-1, 1))
         if kind == "woman": g += "".join(f'<circle cx="{sx*49}" cy="19" r="5" fill="#f2c14e"/><circle cx="{sx*50}" cy="17.5" r="1.8" fill="#fff" opacity=".7"/>' for sx in (-1, 1))
         if mustache and not old: g += f'<path d="M-17 20 Q-8 11 0 17 Q8 11 17 20 Q8 27 0 22 Q-8 27 -17 20Z" fill="{hair}"/>'
@@ -3036,3 +3036,229 @@ def sendero(p, hz=1200, vx=540, bx=540, wfar=18, wnear=1500, col="#2a2a26", col2
             g += f'<path d="M{vx + f_ * wfar:.0f} {hz} L{bx + f_ * wnear:.0f} 1960" stroke="{col2}" stroke-width="{wnear * .05:.0f}" opacity=".5" fill="none"/>'
         g += f'<path d="M{vx} {hz} L{bx} 1960" stroke="{col2}" stroke-width="{wnear * .02:.0f}" stroke-dasharray="18 40" opacity=".5" fill="none"/>'
     return g + '</g>'
+
+
+# ======================================================================= MARÍA LIONZA (episodio 14, no terror)
+# Kit: montaña-reina (el cerro Sorte con perfil de mujer), anaconda, danta, reina (rider y busto), cascada, bailarines, hoja grande, leña, ofrenda.
+TINT["selva"] = "0.95 0 0 0 0.02  0 0.98 0 0 0.02  0 0 0.74 0 0.0  0 0 0 1 0"      # luz dorada de selva: la piel no se vuelve verde
+PAL["selva"] = dict(sky=("#2c6b66", "#a3c98a", "#f8de9e"), ground="#1c4a2a", tint="selva")
+PAL["selva_noche"] = dict(sky=("#03110f", "#0a2824", "#1c4a3e"), ground="#06130d", tint="bosque")
+ML_GOLD, ML_GREEN, ML_GREEN2, ML_EYE = "#f2c14e", "#2f8a4a", "#58b65a", "#3be07a"
+
+def _cr_d(pts):
+    """trazo suave (Catmull-Rom → Bézier) por los puntos"""
+    d = f"M{pts[0][0]:.0f} {pts[0][1]:.0f}"
+    for k in range(len(pts) - 1):
+        p0 = pts[max(k - 1, 0)]; p1 = pts[k]; p2 = pts[k + 1]; p3 = pts[min(k + 2, len(pts) - 1)]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6); c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += f" C{c1[0]:.0f} {c1[1]:.0f} {c2[0]:.0f} {c2[1]:.0f} {p2[0]:.0f} {p2[1]:.0f}"
+    return d
+
+def _cr_pts(pts, n):
+    """n puntos repartidos sobre la curva Catmull-Rom"""
+    out = []; m = len(pts) - 1; per = max(1, n // m)
+    for k in range(m):
+        p0 = pts[max(k - 1, 0)]; p1 = pts[k]; p2 = pts[k + 1]; p3 = pts[min(k + 2, m)]
+        for j in range(per):
+            t = j / per; t2 = t * t; t3 = t2 * t
+            out.append(tuple(.5 * ((2 * p1[c]) + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3) for c in (0, 1)))
+    out.append(pts[-1]); return out
+
+# perfil de la montaña-reina: mujer recostada mirando al cielo (pies a la izquierda, rostro y corona a la derecha). Coordenadas locales (x 0..1420, y 0 = base, negativo = alto)
+MR_BODY = [(0, 0), (40, -70), (84, -98), (132, -80), (190, -52), (262, -130), (330, -212), (392, -190), (432, -132), (500, -170), (560, -192), (620, -176), (680, -130), (740, -214), (790, -252), (846, -262), (900, -234), (950, -206), (986, -198)]
+MR_FACE = [(1004, -208), (1020, -218), (1030, -232), (1040, -240), (1050, -250), (1056, -244), (1062, -246), (1072, -258), (1084, -266), (1098, -288), (1114, -302), (1122, -314), (1128, -330), (1140, -334), (1152, -346), (1164, -372), (1190, -392)]
+MR_HAIR = [(1190, -392), (1250, -400), (1316, -352), (1366, -250), (1396, -120), (1420, 0)]
+
+def montana_reina(p, x0=-30, base_y=1260, sc=.76, sy=None, col="#0d2f20", rim="#4a9a5a", cls="mr", crown=True, mist=True, glow="#ffe8a0", seed=3):
+    """el cerro con perfil de mujer recostada mirando al cielo (rodillas, busto, barbilla, labios, nariz, frente y cabello). Clases: .{p}-mr (cerro), .{p}-crown (corona de luz), .{p}-meye (ojo verde), .{p}-mmist (nubes)"""
+    sy = sy or sc * 1.3; r = R(seed)
+    T = lambda q: (x0 + q[0] * sc, base_y + q[1] * sy)
+    bd, fc, hr = [T(q) for q in MR_BODY], [T(q) for q in MR_FACE], [T(q) for q in MR_HAIR]
+    d = _cr_d(bd) + "".join(f" L{x:.0f} {y:.0f}" for x, y in fc) + _cr_d(hr).replace("M", "L", 1)
+    o = f'<g class="{p}-{cls}"><path d="{d} L{hr[-1][0] + 60:.0f} 1960 L{bd[0][0] - 60:.0f} 1960Z" fill="{col}"/>'
+    o += f'<path d="{d}" stroke="{rim}" stroke-width="6" fill="none" opacity=".8" stroke-linejoin="round" stroke-linecap="round"/>'
+    o += f'<path d="{d}" stroke="#fff6c8" stroke-width="2" fill="none" opacity=".3" transform="translate(0,-4)" stroke-linejoin="round"/>'
+    for q, (cx, cy) in enumerate(_cr_pts(bd, 40)[2:-1] + _cr_pts(hr, 14)[1:-1]):     # arboledas sobre la cresta
+        rr = r.uniform(10, 19) * sc; o += f'<circle cx="{cx:.0f}" cy="{cy + rr * .4:.0f}" r="{rr:.0f}" fill="{rim}" opacity="{r.uniform(.28, .5):.2f}"/>'
+    o += '</g>'
+    fx, fy = x0 + 1200 * sc, base_y - 392 * sy
+    if crown:
+        o += (f'<g class="{p}-crown"><circle cx="{fx:.0f}" cy="{fy - 20 * sc:.0f}" r="{200 * sc:.0f}" fill="url(#{p}-sun)" opacity=".8"/>'
+              + "".join(f'<path transform="translate({fx + math.cos(a) * 64 * sc:.0f},{fy + 6 * sc + math.sin(a) * 26 * sc:.0f}) rotate({math.degrees(a) + 90:.0f})" d="M0 0 Q8 -15 0 -32 Q-8 -15 0 0Z" fill="{ML_GREEN2 if k % 2 else ML_GOLD}"/>'
+                        for k, a in enumerate([-math.pi * .95 + j * math.pi * .9 / 8 for j in range(9)])) + '</g>')
+    ex, ey = x0 + 1136 * sc, base_y - 332 * sy
+    o += f'<circle class="{p}-meye" cx="{ex:.0f}" cy="{ey:.0f}" r="{6 * sc:.1f}" fill="{ML_EYE}" opacity=".95"/><circle class="{p}-meye" cx="{ex:.0f}" cy="{ey:.0f}" r="{26 * sc:.0f}" fill="{ML_EYE}" opacity=".2" filter="url(#{p}-soft)"/>'
+    if mist:
+        for q in range(3):
+            yy = base_y - 40 * sy - q * 120 * sy
+            o += f'<ellipse class="{p}-mmist" cx="{x0 + (300 + q * 420) * sc:.0f}" cy="{yy:.0f}" rx="{300 * sc:.0f}" ry="{34 * sc:.0f}" fill="#e8f4dc" opacity=".16" filter="url(#{p}-blur)"/>'
+    return o
+
+def cascada(p, x, y0, y1, w=44, cls="fall", col="#dff2f0", top_w=None):
+    """cascada: cinta de agua con rayas que bajan (anímala con CASC) y bruma al pie. Recorte con el ancho w."""
+    h = y1 - y0; cid = f"{p}-fc{int(x)}{int(y0)}"; tw = top_w or w * .7
+    o = (f'<clipPath id="{cid}"><path d="M{x - tw / 2:.0f} {y0} L{x + tw / 2:.0f} {y0} L{x + w / 2:.0f} {y1} L{x - w / 2:.0f} {y1}Z"/></clipPath>'
+         f'<path d="M{x - tw / 2:.0f} {y0} L{x + tw / 2:.0f} {y0} L{x + w / 2:.0f} {y1} L{x - w / 2:.0f} {y1}Z" fill="{col}" opacity=".5"/><g clip-path="url(#{cid})" class="{p}-{cls}">')
+    for k in range(-1, int(h / 64) + 2):
+        for q, dx in enumerate((-.28, .05, .3)):
+            o += f'<rect class="fs" x="{x + dx * w - 3:.0f}" y="{y0 + k * 64 + q * 21}" width="6" height="34" rx="3" fill="#fff" opacity="{.5 + .15 * q:.2f}"/>'
+    o += f'</g><ellipse class="{p}-{cls}m" cx="{x}" cy="{y1}" rx="{w * .95:.0f}" ry="{w * .32:.0f}" fill="#fff" opacity=".55" filter="url(#{p}-soft)"/>'
+    return o
+
+def _serp_head(i, p, x, y, s, rot, col, dk, tongue=True, eye="#f2c14e"):
+    o = f'<g transform="translate({x:.0f},{y:.0f}) rotate({rot:.1f}) scale({s})"><g id="{i}-head">'
+    o += (f'<path d="M-14 -34 Q46 -50 104 -26 Q134 -12 140 6 Q134 26 104 32 Q46 46 -14 38Z" fill="{col}"/><path d="M-14 -34 Q46 -50 104 -26 Q134 -12 140 6 Q96 -18 -14 -22Z" fill="{dk}" opacity=".55"/>'
+          f'<path d="M-4 -10 L30 -22 L56 -6 L30 8Z M60 -10 L88 -16 L104 -2 L84 6Z" fill="{dk}" opacity=".6"/>'
+          f'<path d="M126 10 Q82 28 20 22" stroke="#12200c" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="130" cy="-4" r="3.4" fill="#12200c"/>'
+          f'<circle cx="64" cy="-20" r="11" fill="{eye}"/><ellipse cx="64" cy="-20" rx="3.6" ry="9" fill="#12200c"/><circle cx="60" cy="-25" r="2.6" fill="#fff" opacity=".85"/>')
+    if tongue: o += f'<g id="{i}-tg"><path d="M138 8 L196 8 M180 8 L204 -6 M180 8 L204 22" stroke="#d63a4a" stroke-width="6" fill="none" stroke-linecap="round"/></g>'
+    return o + '</g></g>'
+
+ANA_EMERGE = [(-700, 40), (-520, -10), (-360, 50), (-200, -20), (-60, -130), (30, -270), (130, -360), (260, -372), (360, -350)]
+ANA_SWIM = [(-700, 0), (-520, -34), (-340, 22), (-170, -30), (0, 22), (170, -16), (330, -6)]
+ANA_RISE = [(-420, 40), (-300, -10), (-160, 20), (-60, -90), (-10, -260), (40, -430), (120, -540), (230, -560)]
+
+def anaconda(i, p, x, y, s=1.0, flip=1, tint=None, pts=None, r0=26, r1=46, n=52, col="#4f7a2c", dk="#1c3012", belly="#c8cf8a", shadow=False, tongue=True, eyecol="#f2c14e"):
+    """anaconda gigante: cadena de segmentos .{i}-sg (anímalos con una onda desfasada) y cabeza {i}-head (con lengua {i}-tg). Cabeza hacia +x; flip=-1 la gira."""
+    pts = pts or ANA_EMERGE; P = _cr_pts(pts, n); N = len(P)
+    g = f'<g transform="translate({x},{y}) scale({s * flip},{s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
+    for k, (cx, cy) in enumerate(P[:-1]):
+        t = k / (N - 2); rr = r0 + (r1 - r0) * min(1, t * 1.5) ** .8
+        nx, ny = P[k + 1]; ang = math.degrees(math.atan2(ny - cy, nx - cx))
+        g += (f'<g class="{i}-sg"><circle cx="{cx:.0f}" cy="{cy:.0f}" r="{rr:.0f}" fill="{col}"/>'
+              f'<ellipse cx="{cx:.0f}" cy="{cy + rr * .42:.0f}" rx="{rr * .86:.0f}" ry="{rr * .46:.0f}" fill="{belly}" opacity=".5"/>'
+              + (f'<ellipse cx="{cx:.0f}" cy="{cy - rr * .15:.0f}" rx="{rr * .5:.0f}" ry="{rr * .42:.0f}" fill="{dk}" transform="rotate({ang:.0f} {cx:.0f} {cy:.0f})"/><ellipse cx="{cx - rr * .12:.0f}" cy="{cy - rr * .28:.0f}" rx="{rr * .16:.0f}" ry="{rr * .1:.0f}" fill="#fff" opacity=".22"/>' if k % 3 == 0 else '')
+              + '</g>')
+    ex, ey = P[-1]; px, py = P[-3]; ang = math.degrees(math.atan2(ey - py, ex - px))
+    g += _serp_head(i, p, ex, ey, r1 / 40.0, ang, col, dk, tongue, eyecol)
+    if shadow: g = f'<ellipse cx="0" cy="8" rx="{r1 * 6}" ry="14" fill="#000" opacity=".28"/>' + g
+    return g + '</g></g>'
+
+def anaconda_coils(i, p, cx, cy, rx=210, gap=120, turns=3, r=30, col="#4f7a2c", dk="#1c3012", ry=None, head_pos=None, head_rot=-20, head_s=1.25):
+    """anillos de anaconda alrededor de una figura. Devuelve (atrás, delante): pon `atrás` antes de la figura y `delante` después. La cabeza va en `delante` (id {i}-head)."""
+    ry = ry or rx * .26; back = front = ""
+    for k in range(turns):
+        yy = cy + k * gap; sh = 14 * ((-1) ** k)
+        a = f"M{cx - rx} {yy + sh} A{rx} {ry} 0 0 1 {cx + rx} {yy - sh}"; b = f"M{cx - rx} {yy + sh} A{rx} {ry} 0 0 0 {cx + rx} {yy - sh}"
+        for part, d in (("back", a), ("front", b)):
+            seg = (f'<g class="{i}-ring"><path d="{d}" stroke="{col}" stroke-width="{r * 2}" fill="none" stroke-linecap="round"/><path d="{d}" stroke="{dk}" stroke-width="{r * 1.05}" fill="none" stroke-dasharray="26 62" stroke-linecap="butt"/>'
+                   f'<path d="{d}" stroke="#d9dfa0" stroke-width="{r * .5}" fill="none" opacity=".25" transform="translate(0,{r * .45})"/></g>')
+            if part == "back": back += seg
+            else: front += seg
+    hx, hy = head_pos or (cx + rx * .55, cy - 150)
+    front += f'<path d="M{cx + rx - 10} {cy - 10} Q{cx + rx + 10} {cy - 90} {hx - 40:.0f} {hy + 20:.0f}" stroke="{col}" stroke-width="{r * 1.7}" fill="none" stroke-linecap="round"/>' + _serp_head(i, p, hx, hy, head_s, head_rot, col, dk)
+    return back, front
+
+def danta(i, p, x, y, s=1.0, flip=1, tint=None, rider="", shadow=True, col="#4a3c34", belly="#8a7666"):
+    """danta (tapir) mirando a +x (flip=-1 a la izquierda). ≈ 650 px de largo, lomo a y≈-290. Rig: {i}-body {i}-head {i}-lf {i}-lb (patas cercanas) {i}-lf2 {i}-lb2 (lejanas) {i}-tail; `rider` va sobre el lomo"""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s * flip},{s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
+    if shadow: g += '<ellipse cx="40" cy="4" rx="300" ry="14" fill="#000" opacity=".28"/>'
+    leg = lambda dk: (f'<path d="M-20 0 L-24 140 Q-28 156 -12 162 L14 162 Q28 158 22 140 L18 0Z" fill="{dk}"/><path d="M-16 150 Q0 160 18 150 L16 164 L-14 164Z" fill="#1a1410"/>')
+    g += limb(f"{i}-lb2", -140, -150, leg("#2a211c")) + limb(f"{i}-lf2", 160, -150, leg("#2a211c"))
+    g += f'<g id="{i}-body">'
+    g += (f'<path d="M-260 -172 C-262 -248 -130 -296 20 -290 C168 -286 252 -262 306 -216 L350 -176 C336 -126 252 -92 160 -104 C70 -84 -50 -84 -150 -98 C-226 -104 -258 -122 -260 -172Z" fill="{col}"/>'
+          f'<path d="M-230 -128 C-150 -86 -40 -80 70 -90 C170 -92 270 -100 336 -140 C320 -108 250 -82 160 -94 C60 -76 -60 -78 -150 -92 C-200 -96 -232 -108 -230 -128Z" fill="{belly}" opacity=".55"/>'
+          f'<path d="M-200 -240 C-110 -290 40 -304 190 -282 C250 -270 290 -246 306 -216 C240 -250 120 -270 20 -266 C-70 -262 -150 -250 -200 -240Z" fill="#241a14" opacity=".7"/>'
+          f'<path d="M-170 -210 C-90 -250 20 -256 120 -240" stroke="#fff" stroke-opacity=".12" stroke-width="8" fill="none" stroke-linecap="round"/>'
+          f'<path d="M-258 -190 C-286 -192 -296 -170 -280 -150 C-270 -160 -262 -168 -260 -176Z" fill="#241a14"/>')       # cola corta
+    g += f'<g id="{i}-tail"><path d="M-258 -180 Q-288 -176 -286 -150" stroke="{col}" stroke-width="16" fill="none" stroke-linecap="round"/></g>'
+    g += rider + '</g>'
+    g += limb(f"{i}-lb", -170, -150, leg(col)) + limb(f"{i}-lf", 130, -150, leg(col))
+    # cabeza con trompa caída, orejas de punta blanca
+    g += f'<g transform="translate(300,-226)"><g id="{i}-head">'
+    g += (f'<path d="M-40 -34 C-6 -66 70 -62 106 -30 C150 -2 186 22 192 54 C196 82 170 90 152 72 C138 58 132 44 106 42 C70 44 20 40 -22 12 C-44 -2 -50 -22 -40 -34Z" fill="{col}"/>'
+          f'<path d="M102 -34 C140 -6 182 22 192 54 C196 82 170 90 152 72 C168 54 150 20 100 -4Z" fill="{belly}" opacity=".5"/>'
+          f'<path d="M-20 18 C30 38 90 40 130 30" stroke="#e6dcc6" stroke-width="12" fill="none" stroke-linecap="round" opacity=".35"/>'
+          f'<path d="M-34 -30 C-60 -64 -52 -92 -26 -84 C-22 -60 -16 -42 -14 -30Z" fill="#241a14"/><ellipse cx="-34" cy="-88" rx="14" ry="22" fill="{col}" transform="rotate(-18 -34 -88)"/><ellipse cx="-38" cy="-102" rx="10" ry="13" fill="#f1ead8" transform="rotate(-18 -38 -102)"/>'
+          f'<circle cx="62" cy="-18" r="9" fill="#120c08"/><circle cx="59" cy="-21" r="3" fill="#fff" opacity=".85"/><ellipse cx="150" cy="22" rx="9" ry="5" fill="#120c08" opacity=".7" transform="rotate(30 150 22)"/>'
+          f'<path d="M-30 -40 C10 -60 60 -58 96 -34" stroke="#fff" stroke-opacity=".14" stroke-width="6" fill="none" stroke-linecap="round"/>')
+    g += '</g></g>'
+    return g + '</g></g>'
+
+def reina_rider(i, p, s=1.0, glow=True, dress="#2f8a4a", dress2="#58b65a", skin="#c98f6a", hair="#120d0a"):
+    """María Lionza sentada de lado sobre el lomo de la danta (coordenadas del lomo; pies a y≈0 = lomo). Corona de hojas y flores con aura dorada"""
+    g = f'<g transform="translate(-10,-262) scale({s})">'
+    if glow: g += f'<circle cx="14" cy="-170" r="170" fill="url(#{p}-gold)" opacity=".55"/>'
+    g += (f'<path id="{i}-hairb" d="M-6 -214 C-60 -190 -96 -110 -70 -20 C-50 -60 -34 -104 -14 -150Z" fill="{hair}"/>'
+          f'<path d="M-70 8 C-90 -50 -40 -118 -10 -152 L52 -152 C74 -100 96 -40 140 6 C60 24 -20 24 -70 8Z" fill="{dress}"/><path d="M52 -152 C74 -100 96 -40 140 6 C110 16 80 20 50 22 C60 -30 56 -100 40 -152Z" fill="#000" opacity=".16"/>'
+          f'<path d="M-52 -8 Q10 14 120 0" stroke="{ML_GOLD}" stroke-width="6" fill="none"/><path d="M-28 -90 Q20 -70 70 -90" stroke="{dress2}" stroke-width="7" fill="none" opacity=".7"/>'
+          f'<path d="M-12 -152 Q18 -166 48 -152 L44 -100 Q18 -90 -8 -100Z" fill="#efe6d2"/><path d="M-6 -152 Q18 -138 42 -152" stroke="{ML_GOLD}" stroke-width="4" fill="none"/>'
+          f'<path d="M40 -140 Q70 -110 96 -92" stroke="{skin}" stroke-width="15" fill="none" stroke-linecap="round"/>'
+          f'<rect x="8" y="-176" width="20" height="28" rx="8" fill="{skin}"/><ellipse cx="18" cy="-206" rx="36" ry="38" fill="{skin}"/>'
+          f'<path d="M-20 -204 C-22 -250 6 -258 28 -250 C54 -244 56 -216 50 -196 C48 -214 36 -226 12 -226 C-6 -224 -16 -214 -20 -204Z" fill="{hair}"/>'
+          f'<g id="{i}-eye"><ellipse cx="34" cy="-208" rx="7" ry="6" fill="#fff"/><circle cx="36" cy="-208" r="4.2" fill="{ML_EYE}"/><circle cx="35" cy="-209" r="1.6" fill="#fff"/></g>'
+          f'<path d="M30 -190 Q38 -186 44 -190" stroke="#8a3a30" stroke-width="3" fill="none" stroke-linecap="round"/>')
+    g += f'<g id="{i}-crown">' + "".join(f'<path transform="translate({18 + math.cos(a) * 36:.0f},{-232 + math.sin(a) * 15:.0f}) rotate({math.degrees(a) + 90:.0f})" d="M0 0 Q7 -13 0 -28 Q-7 -13 0 0Z" fill="{ML_GREEN2 if k % 2 else ML_GOLD}"/>' for k, a in enumerate([-math.pi + j * math.pi / 6 for j in range(7)])) + '</g>'
+    return g + '</g>'
+
+REINA_HEXT = ('<path d="M-52 -34 Q0 -58 52 -34 L52 -22 Q0 -46 -52 -22Z" fill="#2f8a4a"/>' + "".join(f'<path transform="translate({k * 17},{-40 - (3 - abs(k)) * 4}) rotate({k * 14})" d="M0 0 Q9 -16 0 -36 Q-9 -16 0 0Z" fill="{ML_GREEN2 if k % 2 else "#2f8a4a"}"/>' for k in range(-3, 4))
+              + f'<circle cx="0" cy="-36" r="9" fill="{ML_GOLD}"/><circle cx="-26" cy="-34" r="6" fill="#f08aa0"/><circle cx="26" cy="-34" r="6" fill="#f08aa0"/><circle cx="0" cy="-36" r="4" fill="#fff6c8"/>')
+REINA_BEXT = (f'<path d="M-36 -226 Q0 -246 36 -226 L56 -150 Q0 -120 -56 -150Z" fill="#2f8a4a"/><path d="M-36 -226 Q0 -246 36 -226" stroke="{ML_GOLD}" stroke-width="5" fill="none"/>'
+              + "".join(f'<path transform="translate({sx * 30},{-196 + k * 22}) rotate({sx * 40})" d="M0 0 Q8 -12 0 -26 Q-8 -12 0 0Z" fill="{ML_GREEN2}"/>' for sx in (-1, 1) for k in range(3))
+              + f'<circle cx="0" cy="-200" r="9" fill="{ML_GOLD}"/><circle cx="0" cy="-200" r="4.5" fill="#fff6c8"/>')
+
+def reina(i, p, x, y, s=1.0, flip=1, tint=None, face="front", state="calm", **kw):
+    """María Lionza de pie (rig de person): vestido verde, manto y corona de hojas y flores, ojos verdes, cabello largo negro"""
+    return person(i, p, x, y, s, "woman", face, state, hat=False, skin="#c98f6a", hair="#120d0a", shirt="#efe6d2", skirt="#2f8a4a", flip=flip, tint=tint, hairstyle="long", bext=REINA_BEXT, hext=REINA_HEXT if face != "back" else "", iris=ML_EYE, **kw)
+
+def princesa(i, p, x, y, s=1.0, flip=1, tint=None, face="front", state="calm", **kw):
+    """la hija del cacique (rig de person; cinta con plumas, trenzas, manta clara)"""
+    return muisca(i, p, x, y, s, flip, tint, "woman", face, state, ("#efe6d2", "#a8452f"), "#b9825a", None, "#d9a441", "#e8c85a")
+
+def hoja_grande(i, x, y, s=1.0, rot=0, col="#4fae52", dk="#2a7a38", glow=True, p=None):
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><g id="{i}">'
+    if glow and p: g += f'<circle cx="0" cy="-70" r="140" fill="url(#{p}-gc-lf)" opacity=".7"/>'
+    g += (f'<path d="M0 0 C-86 -40 -92 -150 0 -210 C92 -150 86 -40 0 0Z" fill="{col}"/><path d="M0 0 C46 -40 64 -120 0 -210 C-20 -120 -10 -50 0 0Z" fill="{dk}" opacity=".5"/>'
+          f'<path d="M0 6 L0 -204" stroke="#d8f0b0" stroke-width="5" stroke-linecap="round"/>' + "".join(f'<path d="M0 {-30 - k * 34} Q{sx * 36} {-48 - k * 34} {sx * 56} {-72 - k * 34 + 18 * k}" stroke="#d8f0b0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>' for k in range(4) for sx in (-1, 1)))
+    return g + '</g></g>'
+
+def lena_bext():
+    """haz de leña atado a la espalda (para person(... bext=...) de espaldas o de lado)"""
+    return ('<g transform="rotate(-18 0 -130)">' + "".join(f'<rect x="{-62 + k * 22}" y="-292" width="17" height="250" rx="8" fill="{["#6a4a30", "#5a3c26", "#7a5a3a"][k % 3]}"/>' for k in range(6))
+            + '<path d="M-70 -200 L70 -200 M-70 -150 L70 -150" stroke="#c8b078" stroke-width="7"/></g>')
+
+def bailarines(p, cx, cy, n, rx=300, ry=70, seed=5, col="#0b1a14", rim="#ff9a3a", cls="bl", s=1.0):
+    """círculo de bailarines (siluetas con falda y brazos en alto) alrededor de (cx,cy); cada uno = <g class="{p}-{cls}"> con brazos .{p}-{cls}a para balancear. Los de atrás primero."""
+    r = R(seed); items = []
+    for k in range(n):
+        a = k * 2 * math.pi / n + r.uniform(-.15, .15); items.append((cy + math.sin(a) * ry, cx + math.cos(a) * rx, a))
+    o = ""
+    for yy, xx, a in sorted(items):
+        sc_ = s * (.78 + .32 * (yy - (cy - ry)) / (2 * ry)); up = 1 if math.cos(a) > 0 else -1
+        o += (f'<g transform="translate({xx:.0f},{yy:.0f}) scale({sc_:.2f})"><g class="{p}-{cls}"><ellipse cx="0" cy="4" rx="40" ry="9" fill="#000" opacity=".3"/>'
+              f'<path d="M-24 -150 Q0 -164 24 -150 L62 0 L-62 0Z" fill="{col}"/><circle cx="0" cy="-186" r="21" fill="{col}"/><path d="M-20 -200 Q0 -226 20 -200Z" fill="{col}"/>'
+              f'<path d="M24 -150 L62 0" stroke="{rim}" stroke-width="3" fill="none" opacity=".7"/><circle cx="{up * 16}" cy="-188" r="18" fill="{rim}" opacity=".16"/>'
+              f'<g class="{p}-{cls}a"><path d="M-16 -138 Q-54 -170 -46 -226" stroke="{col}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M16 -138 Q54 -170 46 -226" stroke="{col}" stroke-width="13" fill="none" stroke-linecap="round"/></g>'
+              f'</g></g>')
+    return o
+
+def ofrenda_ml(p, x, y, s=1.0, cls="of"):
+    """ofrenda: paño, flores, frutas, tabaco y velas (llamas .{p}-{cls}f)"""
+    o = f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="10" rx="260" ry="26" fill="#000" opacity=".3"/><path d="M-250 0 L250 0 L270 36 L-270 36Z" fill="#8a2a3a"/><path d="M-250 0 L250 0" stroke="{ML_GOLD}" stroke-width="5"/>'
+    for k, (fx, c1) in enumerate(((-180, "#f08aa0"), (-120, "#ffd45a"), (120, "#f06a5a"), (190, "#ff9ad0"))):
+        o += f'<circle cx="{fx}" cy="-14" r="20" fill="{c1}"/><circle cx="{fx}" cy="-14" r="8" fill="#fff6c8"/><path d="M{fx} 6 L{fx} -2" stroke="#2f8a4a" stroke-width="5"/>'
+    o += f'<circle cx="-60" cy="-16" r="22" fill="#e8a028"/><circle cx="-56" cy="-22" r="7" fill="#fff" opacity=".3"/><circle cx="64" cy="-16" r="20" fill="#d84a2a"/>'
+    for k, vx in enumerate((-30, 0, 30)):
+        o += f'<rect x="{vx - 7}" y="{-62 - (k % 2) * 14}" width="14" height="{62 + (k % 2) * 14}" rx="3" fill="#efe3c0"/><path class="{p}-{cls}f" d="M{vx} {-92 - (k % 2) * 14} Q{vx + 9} {-74 - (k % 2) * 14} {vx} {-60 - (k % 2) * 14} Q{vx - 9} {-74 - (k % 2) * 14} {vx} {-92 - (k % 2) * 14}Z" fill="#ffd77a"/>'
+    return o + '</g>'
+
+def ojos_ml(p, i, x, y, s=1.0, gap=62, col=ML_EYE, glow=True):
+    """los ojos verdes de María Lionza (almendra, iris que brilla, pupila, pestañas) sobre la silueta apenas insinuada del rostro. id {i}-eyes (par; {i}-eyes-L/R)"""
+    o = f'<g transform="translate({x},{y}) scale({s})"><g id="{i}">'
+    o += '<path d="M-150 -86 Q-110 -150 0 -154 Q110 -150 150 -86" stroke="#fff6c8" stroke-opacity=".10" stroke-width="10" fill="none"/>'
+    for sg, nm in ((-1, "L"), (1, "R")):
+        cx = sg * gap
+        o += f'<g id="{i}-eyes-{nm}">'
+        if glow: o += f'<ellipse cx="{cx}" cy="0" rx="66" ry="40" fill="{col}" opacity=".20" filter="url(#{p}-soft)"/>'
+        o += (f'<path d="M{cx - 46} 4 Q{cx} -34 {cx + 46} 4 Q{cx} 28 {cx - 46} 4Z" fill="#eaf6e8"/><circle cx="{cx}" cy="-2" r="23" fill="{col}"/><circle cx="{cx}" cy="-2" r="23" fill="none" stroke="#0b5a2e" stroke-width="3.4" opacity=".7"/>'
+              f'<circle cx="{cx}" cy="-2" r="10.5" fill="#06140c"/><circle cx="{cx - 7}" cy="-10" r="5" fill="#fff" opacity=".95"/><circle cx="{cx + 7}" cy="4" r="2.4" fill="#fff" opacity=".7"/>'
+              f'<path d="M{cx - 50} 4 Q{cx} -40 {cx + 50} 4" stroke="#0a0f0c" stroke-width="6" fill="none" stroke-linecap="round"/>'
+              f'<path d="M{cx - 48} 2 q-10 -4 -18 -12 M{cx + 48} 2 q10 -4 18 -12 M{cx - 30} -22 q-4 -8 -8 -14" stroke="#0a0f0c" stroke-width="3.6" fill="none" stroke-linecap="round"/></g>')
+    return o + '</g></g>'
+
+def sendero_luces(p, pts, cls="tl", core="#fff1b0"):
+    """hilera de lucecitas (velas de los peregrinos) sobre una lista de puntos; cada una = círculo .{p}-{cls} + resplandor .{p}-{cls}g"""
+    o = ""
+    for k, (x, y, s_) in enumerate(pts):
+        o += f'<circle class="{p}-{cls}g" cx="{x:.0f}" cy="{y:.0f}" r="{30 * s_:.0f}" fill="url(#{p}-lamp)" opacity=".8"/><circle class="{p}-{cls}" cx="{x:.0f}" cy="{y:.0f}" r="{5.5 * s_:.1f}" fill="{core}"/>'
+    return o
