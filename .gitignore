@@ -168,3 +168,13 @@ videos/la-sayona/renders/snap*/
 videos/la-sayona/renders/final/
 videos/la-sayona/renders/final_chk/
 videos/la-sayona/renders/*.log
+videos/maria-lionza/.hyperframes/
+videos/maria-lionza/node_modules/
+videos/maria-lionza/renders/*.mp4
+videos/maria-lionza/renders/work-*/
+videos/maria-lionza/renders/.*hf-transaction-*/
+videos/maria-lionza/assets/audio/el/master.wav
+videos/maria-lionza/renders/snap*/
+videos/maria-lionza/renders/final/
+videos/maria-lionza/renders/final_chk/
+videos/maria-lionza/renders/*.log
