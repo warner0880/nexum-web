@@ -7,7 +7,7 @@
  * --title  título grande; "|" separa líneas (la última sale en dorado)
  * --sub    subtítulo dorado bajo el título       --ep  número de episodio
  * --set    id=transform (repetible): coloca la figura sin GSAP (translate en `{i}-mv`, scale en `{i}-sc`)
- * --hide   id (repetible): oculta elementos que GSAP mostraría después (opacity 0)   --size  tamaño del título (196)   --scale 1|2  (2 = PNG 2160x3840)
+ * --hide   id (repetible): oculta TODOS los elementos con ese id (opacity 0; ignora degradados con el mismo id, ep. 14)   --size  tamaño del título (196)   --scale 1|2  (2 = PNG 2160x3840)
  * Para ver la portada: Read del PNG. La fuente Oswald la cachea HyperFrames en ~/.cache/hyperframes/fonts/oswald (woff2). */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -35,8 +35,8 @@ const tmp = path.join(os.tmpdir(), 'portada-' + process.pid + '.html'); fs.write
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: SCALE });
   await pg.goto('file://' + tmp); await pg.evaluate(() => document.fonts.ready);
   await pg.evaluate(([sets, hides]) => {
-    sets.forEach(s => { const [id, tr] = [s.slice(0, s.indexOf('=')), s.slice(s.indexOf('=') + 1)]; const e = document.getElementById(id); if (e) e.setAttribute('transform', tr); else console.log('sin id', id); });
-    hides.forEach(id => { const e = document.getElementById(id); if (e) e.setAttribute('opacity', '0'); });
+    sets.forEach(s => { const [id, tr] = [s.slice(0, s.indexOf('=')), s.slice(s.indexOf('=') + 1)]; const es = document.querySelectorAll('[id="' + id + '"]'); if (es.length) es.forEach(e => e.setAttribute('transform', tr)); else console.log('sin id', id); });
+    hides.forEach(id => { document.querySelectorAll('[id="' + id + '"]').forEach(e => { if (e.tagName.toLowerCase() !== 'radialgradient' && e.tagName.toLowerCase() !== 'lineargradient') e.setAttribute('opacity', '0'); }); });
   }, [get('set'), get('hide')]);
   await pg.waitForTimeout(400); fs.mkdirSync(path.dirname(out), { recursive: true }); await pg.screenshot({ path: out }); await b.close(); fs.unlinkSync(tmp); console.log('portada:', out);
 })();

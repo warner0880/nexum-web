@@ -9,7 +9,7 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
   W5  (ep. 7) cabeza/rostro de un personaje dentro de la franja de subtítulos (centro de la cabeza en y≈830-1060; los subtítulos `.cg` tapan
       y≈830-1030). Se calcula con el `translate/scale` de `{i}-pos` (cabeza ≈ y − 270·escala) y, si la figura va en un envoltorio MV(),
       con los valores y/scale de los tweens `#{i}-mv`/`#{i}-sc`. Solo avisa de figuras con `{i}-head` en la escena.
-  W6  (ep. 9) la luna (disco de moon()) choca con el título/etiqueta de la escena: el título ocupa ≈ y 290-450 y su ancho depende del texto;
+  W6  (ep. 9; ep. 14 también el sol `sNN-sun`) la luna (disco de moon()) choca con el título/etiqueta de la escena: el título ocupa ≈ y 290-450 y su ancho depende del texto;
       pon la luna por debajo de y≈520 o a un lado (el aviso calcula la caja del texto: nº de letras × tamaño × .52).
   E3  (ep. 9) la escena usa BADGE (insignia) pero falta `assets/brand/icono.svg` -> la insignia sale como un círculo vacío.
   W8  (ep. 12) pieza CLARA y pequeña (círculo/elipse (r 6-45; el sol y la luna quedan fuera) con relleno de luminancia > .78, opacidad ≥ .6) con el centro en la franja de subtítulos
@@ -165,9 +165,13 @@ def run(folder="compositions", durs=None):
                 issues.append(("W", sid, "W5", "la cabeza de %s queda en y≈%d (franja de subtítulos 830-1060): bájala o súbela" % (pid, y - HF * sc * k)))
         # W6: la luna contra el título de la escena
         mm = re.search(r'<g id="%s-moon"><circle cx="(-?[0-9.]+)" cy="(-?[0-9.]+)" r="([0-9.]+)"' % re.escape(sid), html)
+        astro = "la luna"
+        if not mm:   # ep. 14: el SOL de BGS/sun (un grupo `sNN-sun` con halo y disco) también se pegaba a los títulos (s04, s10, s33)
+            sm = re.search(r'<g id="%s-sun"><circle cx="(-?[0-9.]+)" cy="(-?[0-9.]+)" r="[0-9.]+"[^>]*/><circle cx="-?[0-9.]+" cy="-?[0-9.]+" r="([0-9.]+)"' % re.escape(sid), html)
+            if sm: mm, astro = sm, "el sol"
         tm = re.search(r'<div id="(%s-(?:t|title|lab))">(.*?)</div>' % re.escape(sid), html, re.S)
         if mm and tm:
-            mx, my, mr = float(mm.group(1)), float(mm.group(2)), float(mm.group(3)) / 2.8
+            mx, my, mr = float(mm.group(1)), float(mm.group(2)), (float(mm.group(3)) * 1.6 if astro == "el sol" else float(mm.group(3)) / 2.8)
             css = re.search(r'#%s\s*\{[^}]*?top:\s*(-?\d+)px[^}]*?font-size:\s*(\d+)px' % re.escape(tm.group(1)), html)
             if css:
                 top, fs = int(css.group(1)), int(css.group(2))
@@ -178,7 +182,7 @@ def run(folder="compositions", durs=None):
                 y0, y1 = top, top + len(lines) * fs * lh
                 dx = max(x0 - mx, 0, mx - x1); dy = max(y0 - my, 0, my - y1)
                 if (dx * dx + dy * dy) ** .5 < mr * 1.25:
-                    issues.append(("W", sid, "W6", "la luna (%d,%d) choca con el título (caja x %d-%d, y %d-%d): bájala por debajo de y≈%d o muévela a un lado" % (mx, my, x0, x1, y0, y1, y1 + mr * 1.3)))
+                    issues.append(("W", sid, "W6", "%s (%d,%d) choca con el título (caja x %d-%d, y %d-%d): bájalo por debajo de y≈%d o muévelo a un lado" % (astro, mx, my, x0, x1, y0, y1, y1 + mr * 1.3)))
         # W8: piezas claras y pequeñas bajo los subtítulos (solo elementos fuera de <g transform=translate>)
         flat = re.sub(r'<defs>.*?</defs>', '', html, flags=re.S)
         depth_free = re.sub(r'<g[^>]*transform="[^"]*"[^>]*>.*?</g>', '', flat, flags=re.S)

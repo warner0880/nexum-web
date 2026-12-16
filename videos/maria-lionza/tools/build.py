@@ -786,7 +786,7 @@ def s18():
 # ---------------------------------------------------------------- 19 · la reina de la naturaleza (con el venado)
 def s19():
     p = "s19"; d = DUR[p]
-    s = BGS(p, "selva", 19, 1140, (800, 520, 70), rays_on=True, canopy=True, ferns=True) + scrim(p, 230, 560, .3, "#0a2a14") + birds(p, 5, 19, 640, .9, "#2a5a3a")
+    s = BGS(p, "selva", 19, 1140, (880, 720, 70), rays_on=True, canopy=True, ferns=True) + scrim(p, 230, 560, .3, "#0a2a14") + birds(p, 5, 19, 640, .9, "#2a5a3a")
     s += glowc(p, 400, 1330, 420, "#ffe8a0", .5, 0, "au") + reina(f"{p}q", p, 400, 1660, 1.55, 1, None) + venado(f"{p}v", p, 800, 1660, .85, -1, "selva") + LEAVES(p, 8, 100, 980, 600, 1500, 19)
     html, css = TITLE2(p, "LA REINA", "DE LA NATURALEZA", 292, 100, "#f6f1de", "#ffe08a")
     js = CAM(p, 1.0, 1.14, 0, 0, 0, -20) + SJS(p, d) + FLK_BIRDS(p, d, 5) + GLOWPULSE(f".{p}-au", d, .6, 1.0, 1.2) + TIN(f"#{p}-t", T(p, 6, 12, .1), d - .55)
