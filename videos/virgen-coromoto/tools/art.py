@@ -3404,3 +3404,113 @@ def BG_PURG(p, seed=3, hz=1480):
         s += f'<g transform="translate(0,{hz + 440})"><path class="{p}-fw" d="{_tg(cx, w, h, r.randint(-16, 16))}" fill="{"#ff4a10" if k % 2 else "#ff7a1c"}" opacity=".9"/></g>'
     s += brasas(p, 22, seed + 4, 80, 1000, 1050, 1700)
     return s
+
+
+# =========================================================== KIT · EP. 16 · La Virgen de Coromoto y el cacique (no terror, FHD)
+VG_MANTLE, VG_MANTLE2, VG_GOLD, VG_VEIL = "#3b6db5", "#27497f", "#f2c14e", "#f4efe2"
+
+def halo_rayos(i, r=120, n=14, col="#ffe8a0", op=.55):
+    """halo de rayos suaves centrado en (0,0): {i}-halo (el grupo que gira) y un disco de luz"""
+    rr = "".join(f'<path transform="rotate({k * 360 / n:.1f})" d="M-9 -{r * .62:.0f} L0 -{r * 1.5:.0f} L9 -{r * .62:.0f}Z" fill="{col}" opacity="{op * (.55 if k % 2 else 1):.2f}"/>' for k in range(n))
+    return f'<g id="{i}-halo">{rr}<circle r="{r * .62:.0f}" fill="{col}" opacity="{op * .55:.2f}"/><circle r="{r * .5:.0f}" fill="none" stroke="{VG_GOLD}" stroke-width="5" opacity=".9"/></g>'
+
+def _vg_bext():
+    """manto azul con ribete dorado y el niño en brazos (coordenadas de cuerpo de person: hombros y≈-226, cintura y≈-150, suelo y=0)"""
+    m = (f'<path d="M-44 -232 Q0 -254 44 -232 L96 -40 Q100 0 70 6 L-70 6 Q-100 0 -96 -40Z" fill="{VG_MANTLE}"/>'
+         f'<path d="M-44 -232 Q0 -254 44 -232 L96 -40 Q100 0 70 6" stroke="{VG_GOLD}" stroke-width="6" fill="none"/>'
+         f'<path d="M-44 -232 L-96 -40 Q-100 0 -70 6" stroke="{VG_GOLD}" stroke-width="6" fill="none"/>'
+         f'<path d="M-30 -226 Q0 -210 30 -226 L34 -60 Q0 -48 -34 -60Z" fill="{VG_MANTLE2}" opacity=".55"/>'
+         f'<path d="M-58 -150 Q0 -120 58 -150" stroke="{VG_GOLD}" stroke-width="3" fill="none" opacity=".7"/>')
+    kid = (f'<g transform="translate(-8,-168)"><path d="M-26 22 Q-30 -22 -8 -26 Q16 -28 22 22Z" fill="{VG_VEIL}"/><circle cx="-6" cy="-40" r="20" fill="#e4b08a"/>'
+           f'<path d="M-24 -46 Q-8 -66 12 -48 Q2 -54 -6 -52 Q-18 -52 -24 -46Z" fill="#3a2a1c"/><circle cx="-12" cy="-40" r="2.6" fill="#2a1a10"/><circle cx="2" cy="-40" r="2.6" fill="#2a1a10"/>'
+           f'<path d="M-9 -30 Q-5 -26 -1 -30" stroke="#8a3a30" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+           f'<circle cx="-6" cy="-40" r="31" fill="none" stroke="{VG_GOLD}" stroke-width="2.5" opacity=".7"/></g>')
+    return m + kid
+
+_VG_HEXT = (f'<path d="M-50 44 Q-64 -22 -32 -58 Q0 -76 32 -58 Q64 -22 50 44 L38 44 Q48 -8 26 -44 Q0 -58 -26 -44 Q-48 -8 -38 44Z" fill="{VG_VEIL}"/>'
+            f'<path d="M-50 44 Q-64 -22 -32 -58 Q0 -76 32 -58 Q64 -22 50 44" stroke="{VG_GOLD}" stroke-width="4" fill="none"/>'
+            f'<path d="M-24 -62 L-14 -80 L-4 -64 L0 -86 L4 -64 L14 -80 L24 -62Z" fill="{VG_GOLD}"/>')
+
+def virgen(i, p, x, y, s=1.0, flip=1, tint=None, face="front", state="calm", halo=True, halo_op=.55, **kw):
+    """la Virgen de Coromoto como figura de luz (rig de person): velo claro con corona, manto azul con ribete dorado, el niño en brazos y un halo de rayos {i}-halo detrás de la cabeza.
+    Se dibuja a escala s y los pies en y; usa glowc/AURA aparte para el resplandor general"""
+    h = ""
+    if halo and face != "back":
+        h = f'<g transform="translate({x},{y}) scale({s * flip},{s})"><g transform="translate(0,-292)">{halo_rayos(i, 118, 14, "#ffe8a0", halo_op)}</g></g>'
+    return h + person(i, p, x, y, s, "woman", face, state, hat=False, skin="#d9a47c", hair="#3a2a1c", shirt=VG_VEIL, skirt=VG_VEIL, flip=flip, tint=tint, hairstyle="long",
+                      bext=_vg_bext() if face != "back" else "", hext=_VG_HEXT if face != "back" else "", shadow=False, **kw)
+
+def estampa(i, x, y, s=1.0, rot=0, frame="#d9a441"):
+    """la imagen diminuta: óvalo con la Virgen y el niño sobre fondo azul noche, marco dorado (≈ 124×172 px a s=1). Brillo aparte con glowc"""
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><g id="{i}">'
+    g += f'<ellipse rx="64" ry="88" fill="#1a2748"/><ellipse rx="64" ry="88" fill="url(#{i}-bg)" opacity=".0"/>'
+    g += '<g clip-path="url(#' + i + '-cp)">'
+    g += (f'<circle cx="0" cy="-34" r="34" fill="#ffe8a0" opacity=".5"/><circle cx="0" cy="-34" r="26" fill="none" stroke="{VG_GOLD}" stroke-width="3"/>'
+          f'<path d="M-46 92 L-34 8 Q0 -14 34 8 L46 92Z" fill="{VG_MANTLE}"/><path d="M-34 8 Q0 -14 34 8" stroke="{VG_GOLD}" stroke-width="3" fill="none"/>'
+          f'<path d="M-20 14 Q0 28 20 14 L22 56 Q0 66 -22 56Z" fill="{VG_VEIL}"/>'
+          f'<circle cx="0" cy="-34" r="14" fill="#d9a47c"/><path d="M-18 -28 Q-22 -50 0 -52 Q22 -50 18 -28 Q14 -42 0 -42 Q-14 -42 -18 -28Z" fill="{VG_VEIL}"/>'
+          f'<circle cx="-5" cy="-34" r="1.7" fill="#2a1a10"/><circle cx="5" cy="-34" r="1.7" fill="#2a1a10"/>'
+          f'<circle cx="2" cy="26" r="11" fill="#e4b08a"/><path d="M-9 36 Q2 28 13 36 L12 52 L-8 52Z" fill="{VG_VEIL}"/>')
+    g += '</g>'
+    g += f'<ellipse rx="64" ry="88" fill="none" stroke="{frame}" stroke-width="8"/><ellipse rx="56" ry="80" fill="none" stroke="#fff3c0" stroke-width="1.6" opacity=".6"/>'
+    g += f'<defs><clipPath id="{i}-cp"><ellipse rx="60" ry="84"/></clipPath></defs></g></g>'
+    return g
+
+def pergamino(i, x, y, s=1.0, rot=0, w=250, h=330):
+    """pergamino enrollado arriba y abajo, con la imagen dentro"""
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><g id="{i}">'
+    g += (f'<rect x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h}" rx="6" fill="#ead9ae"/><rect x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h}" rx="6" fill="none" stroke="#b89a5e" stroke-width="3"/>'
+          f'<path d="M{-w / 2 + 8} {-h / 2 + 30} L{w / 2 - 8} {-h / 2 + 30} M{-w / 2 + 8} {h / 2 - 30} L{w / 2 - 8} {h / 2 - 30}" stroke="#b89a5e" stroke-width="2" opacity=".6"/>'
+          f'<rect x="{-w / 2 - 14}" y="{-h / 2 - 16}" width="{w + 28}" height="32" rx="16" fill="#c9a96a"/><rect x="{-w / 2 - 14}" y="{h / 2 - 16}" width="{w + 28}" height="32" rx="16" fill="#c9a96a"/>'
+          f'<ellipse cx="{-w / 2 - 14}" cy="{-h / 2}" rx="8" ry="16" fill="#8a6a3a"/><ellipse cx="{w / 2 + 14}" cy="{-h / 2}" rx="8" ry="16" fill="#8a6a3a"/>'
+          f'<ellipse cx="{-w / 2 - 14}" cy="{h / 2}" rx="8" ry="16" fill="#8a6a3a"/><ellipse cx="{w / 2 + 14}" cy="{h / 2}" rx="8" ry="16" fill="#8a6a3a"/>')
+    return g + estampa(f"{i}-im", 0, 0, 1.0) + '</g></g>'
+
+def corteza(i, x, y, s=1.0, rot=0):
+    """trozo de corteza de árbol con vetas y la imagen dentro"""
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><g id="{i}">'
+    g += ('<path d="M-132 -176 L-60 -190 L10 -176 L84 -192 L134 -150 L142 -60 L124 20 L140 96 L112 170 L40 184 L-30 170 L-96 190 L-142 140 L-128 50 L-146 -40Z" fill="#6a4a2c"/>'
+          '<path d="M-132 -176 L-60 -190 L10 -176 L84 -192 L134 -150 L142 -60 L124 20 L140 96 L112 170 L40 184 L-30 170 L-96 190 L-142 140 L-128 50 L-146 -40Z" fill="none" stroke="#3c2814" stroke-width="5"/>')
+    g += "".join(f'<path d="M{-120 + k * 38} -170 Q{-110 + k * 38 + (k % 3 - 1) * 14} 0 {-124 + k * 40} 176" stroke="#4a3220" stroke-width="3" fill="none" opacity=".55"/>' for k in range(7))
+    return g + estampa(f"{i}-im", 0, 0, 1.0) + '</g></g>'
+
+def basilica(p, x, y, s=1.0, lit=True, wall="#f3ead2", roof="#c4623c", cls="bas"):
+    """basílica de Guanare, estilizada: nave central con cúpula y cruz, dos torres con ventanas y escalinata (≈ 760×620 px a s=1; base en y)"""
+    L = "#ffd98a" if lit else "#2a3550"
+    g = f'<g transform="translate({x},{y}) scale({s})" class="{p}-{cls}">'
+    g += f'<path d="M-380 0 L-380 -34 L380 -34 L380 0Z" fill="#b7a98a"/><path d="M-330 -34 L-330 -62 L330 -62 L330 -34Z" fill="#c9bb9a"/>'
+    g += f'<rect x="-300" y="-250" width="600" height="190" fill="{wall}"/><rect x="-300" y="-250" width="600" height="190" fill="#000" opacity=".06"/>'
+    for sx in (-1, 1):
+        g += f'<rect x="{sx * 236 - 56}" y="-460" width="112" height="400" fill="{wall}"/><rect x="{sx * 236 - 56}" y="-460" width="112" height="400" fill="#000" opacity=".05"/>'
+        g += f'<path d="M{sx * 236 - 64} -460 L{sx * 236} -540 L{sx * 236 + 64} -460Z" fill="{roof}"/><path d="M{sx * 236} -540 L{sx * 236} -586 M{sx * 236 - 14} -566 L{sx * 236 + 14} -566" stroke="#8a7a58" stroke-width="7" stroke-linecap="round"/>'
+        g += f'<path d="M{sx * 236 - 22} -410 Q{sx * 236} -450 {sx * 236 + 22} -410 L{sx * 236 + 22} -340 L{sx * 236 - 22} -340Z" fill="{L}"/>'
+    g += f'<path d="M-130 -250 Q-130 -330 0 -360 Q130 -330 130 -250Z" fill="{wall}"/><path d="M-100 -330 Q0 -470 100 -330Z" fill="{roof}"/><path d="M-40 -418 Q0 -470 40 -418Z" fill="{roof}" opacity=".7"/>'
+    g += f'<path d="M0 -470 L0 -530 M-18 -506 L18 -506" stroke="#8a7a58" stroke-width="8" stroke-linecap="round"/>'
+    g += f'<path d="M-80 -60 L-80 -170 Q0 -240 80 -170 L80 -60Z" fill="{L}"/><path d="M-80 -60 L-80 -170 Q0 -240 80 -170 L80 -60Z" fill="none" stroke="#9a8a68" stroke-width="6"/>'
+    g += f'<path d="M0 -60 L0 -196" stroke="#9a8a68" stroke-width="4"/>'
+    for k in range(-2, 3): g += f'<path d="M{k * 100 - 22} -160 Q{k * 100} -196 {k * 100 + 22} -160 L{k * 100 + 22} -100 L{k * 100 - 22} -100Z" fill="{L}" opacity="{0 if abs(k) < 1 else 1}"/>' if abs(k) >= 1 else ""
+    return g + '</g>'
+
+def billetera(i, x, y, s=1.0, rot=0, estampa_on=True):
+    """billetera de cuero abierta (≈ 520×360 px a s=1) con billetes y la estampa asomando en el bolsillo izquierdo"""
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"><g id="{i}">'
+    g += ('<rect x="-266" y="-176" width="532" height="352" rx="26" fill="#4a2c18"/><rect x="-266" y="-176" width="532" height="352" rx="26" fill="none" stroke="#2a190d" stroke-width="6"/>'
+          '<path d="M0 -176 L0 176" stroke="#2a190d" stroke-width="8"/><path d="M-8 -176 L-8 176 M8 -176 L8 176" stroke="#7a5030" stroke-width="2" opacity=".6"/>')
+    g += '<rect x="26" y="-146" width="214" height="120" rx="8" fill="#6bae6e"/><rect x="26" y="-146" width="214" height="120" rx="8" fill="none" stroke="#2f6a36" stroke-width="3"/><circle cx="133" cy="-86" r="26" fill="#9bd29b" opacity=".6"/>'
+    g += '<rect x="34" y="-6" width="214" height="120" rx="8" fill="#7cb87c"/><rect x="34" y="-6" width="214" height="120" rx="8" fill="none" stroke="#2f6a36" stroke-width="3"/><circle cx="141" cy="54" r="26" fill="#a9d8a9" opacity=".6"/>'
+    if estampa_on: g += estampa(f"{i}-im", -140, -34, .95, -4)
+    g += '<path d="M-250 20 L-26 20 L-26 164 Q-138 176 -250 164Z" fill="#5a3820"/><path d="M-250 20 L-26 20" stroke="#8a5a34" stroke-width="5"/><path d="M-240 40 L-36 40" stroke="#8a5a34" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>'
+    return g + '</g></g>'
+
+def palma(i, x, y, s=1.0, rot=0, skin="#c98f6a", dk="#a06a48", flip=1, curl=0.0):
+    """mano abierta, palma hacia arriba, vista de frente (≈ 360 px de alto a s=1, muñeca abajo en (0,0)); curl 0..1 dobla los dedos. Rig: {i}-fing (dedos) {i}-thumb"""
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s * flip},{s})"><g id="{i}">'
+    g += f'<path d="M-62 40 L-56 -84 Q-90 -110 -96 -150 L-70 -158 Q-50 -128 -34 -108 L48 -108 L56 40Z" fill="{skin}"/>'
+    g += f'<g id="{i}-fing">'
+    for k, (fx, fy, fl, fa) in enumerate([(-44, -104, 128, -10), (-14, -112, 156, -3), (16, -112, 148, 3), (44, -104, 118, 10)]):
+        g += f'<g transform="translate({fx},{fy}) rotate({fa})"><rect x="-14" y="{-fl}" width="28" height="{fl + 6}" rx="14" fill="{skin}"/><path d="M-9 {-fl * .45:.0f} L9 {-fl * .45:.0f} M-9 {-fl * .75:.0f} L9 {-fl * .75:.0f}" stroke="{dk}" stroke-width="2.4" opacity=".55"/></g>'
+    g += '</g>'
+    g += f'<g id="{i}-thumb" transform="translate(-60,-60) rotate(-48)"><rect x="-15" y="-112" width="30" height="124" rx="15" fill="{skin}"/><path d="M-10 -58 L10 -58" stroke="{dk}" stroke-width="2.4" opacity=".55"/></g>'
+    g += f'<path d="M-44 -30 Q0 -6 48 -30" stroke="{dk}" stroke-width="3" fill="none" opacity=".5"/><path d="M-30 -62 Q-4 -40 -4 -8" stroke="{dk}" stroke-width="3" fill="none" opacity=".45"/>'
+    g += f'<path d="M-62 40 L-58 100 L58 100 L56 40Z" fill="{skin}"/><path d="M-62 40 L-58 100 L58 100 L56 40Z" fill="#000" opacity=".08"/>'
+    return g + '</g></g>'
