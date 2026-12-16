@@ -832,9 +832,9 @@ def s19():
 def s20():
     p = "s20"; d = DUR[p]
     s = BG_VOID(p, 20, 8, 1060, 1800, "dark", "#050309", "#170a08") + glowc(p, 540, 1380, 560, "#ffb060", .3, 0, "gl")
-    s += calendario("cl", 540, 840, 1.45, (0, 0)) + candela("c1", p, 540, 1700, 1.3, True, 80, "#efe3c0", True, 220)
+    s += calendario("cl", 540, 700, .94, (0, 0)) + candela("c1", p, 540, 1700, 1.3, True, 80, "#efe3c0", True, 220)
     html, css, jn = NOMBRE(p, "EL DÍA PROMETIDO", 292, 104, "#ffd27a", .5, None)
-    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + CFLICK("c1", d, 80, 7) + PULSE(f".{p}-gl", d, .6, .8) + jn
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + CFLICK("c1", d, 80, 7) + PULSE(f".{p}-gl", d, .6, .8) + jn
     js += FT("#cl-ci", {"strokeDashoffset": 196}, {"strokeDashoffset": 0, "duration": .5, "ease": "power2.out", "immediateRender": False}, round(max(.4, T(p, 6, 9, -.1)), 3))
     return wrap(p, s, js, html, css)
 
@@ -1000,7 +1000,7 @@ def s35():
 # ---------------------------------------------------------------- 36 · la deuda desapareció
 def s36():
     p = "s36"; d = DUR[p]
-    s = BG_VOID(p, 36, 12, 1060, 1800, "amber", "#1a0c08", "#2a140a") + glowc(p, 540, 880, 640, "#ffb347", .45, 0, "gl") + papel_deuda("pd", 540, 880, 1.5, -3)
+    s = BG_VOID(p, 36, 12, 1060, 1800, "amber", "#1a0c08", "#2a140a") + glowc(p, 540, 790, 640, "#ffb347", .45, 0, "gl") + papel_deuda("pd", 540, 790, 1.15, -3)
     ks, kj = CHISPAS(p, 540, 880, T(p, 12, 2, -.1), 12, 360, "sp", 1.0, 4, "#ffd27a")
     s += ks + f'<rect id="{p}-fl" width="1080" height="1920" fill="#ffd27a" opacity="0"/>'
     html, css, jn = NOMBRE(p, "DESAPARECIÓ", 292, 130, "#ffd27a", max(.3, T(p, 12, 2, -.2)), d - .45)
@@ -1031,7 +1031,7 @@ def ROOM(p, pal="amber", lit=True, wall="#4a2e1c", floor="#2a1a10", win="#1a1430
 # ---------------------------------------------------------------- 38 · hasta un lunes en que pensó
 def s38():
     p = "s38"; d = DUR[p]
-    s = ROOM(p) + glowc(p, 240, 1380, 460, "#ffb347", .35, 0, "gl") + calendario("cl", 300, 720, .55, (0, 0)) + WARM(.1)
+    s = ROOM(p) + glowc(p, 240, 1380, 460, "#ffb347", .35, 0, "gl") + calendario("cl", 300, 720, .55, (0, 0)).replace("<g transform", "<g data-layout-ignore transform", 1) + WARM(.1)
     html, css, jn = NOMBRE(p, "UN LUNES", 292, 150, "#ffd27a", .55, d - .5)
     js = CAM(p, 1.0, 1.14, 0, 0, 0, -30) + FLK(f".{p}-gl", d, .55, 1.0, .16, 3) + jn + FT("#bd-cov", {"y": 0}, {"y": -4, "duration": 1.0, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d))}, 0)
     for k in range(3): js += CFLICK(f"al{k + 1}", d, 70, 2 + k)
@@ -1105,7 +1105,7 @@ def s45():
     p = "s45"; d = DUR[p]
     s = defs(p, "amber") + cuarto(p, "#4a2e1c", "#2a1a10", "#f8c890", (780, 420, 220, 300)) + glowc(p, 890, 570, 420, "#ffe0b0", .7, 0, "dw") + glowc(p, 130, 1500, 360, "#ffb347", .4, 1, "gl")
     s += mesita_vela("mv", p, 130, 1700, 1.2, True) + cama("bd", p, 520, 1700, 1.1, "abuela", "#5a2a3a", "#d8ccb0", "#3a2412", True, 1)
-    s += f'<g id="{p}-gh" opacity=".5">' + anima("a1", p, 930, 1700, .95, 1, "front", None, False, False, True, True, False, 0, False) + '</g>' + WARM(.12)
+    s += f'<g id="{p}-gh" opacity=".5">' + anima("a1", p, 880, 1700, .95, 1, "front", None, False, False, True, True, False, 0, False) + '</g>' + WARM(.12)
     js = CAM(p, 1.12, 1.0, 0, 0, 0, 0, "sine.inOut") + FLK("#mv-lg", d, .5, .9, .16, 4) + FLK(f".{p}-gl", d, .55, 1.0, .16, 5) + AFL("a1", d, .3) + AIDLE("a1", d, True, True, 3.2)
     js += FT("#bd-cov", {"y": 0}, {"y": -4, "duration": 1.3, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.3))}, 0) + FT(f"#{p}-gh", {"opacity": .2}, {"opacity": .55, "duration": 1.4, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.4))}, 0)
     return wrap(p, s, js)

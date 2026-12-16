@@ -8,7 +8,7 @@ def ROOM(p, pal="amber", lit=True, wall="#4a2e1c", floor="#2a1a10", win="#1a1430
 # ---------------------------------------------------------------- 38 · hasta un lunes en que pensó
 def s38():
     p = "s38"; d = DUR[p]
-    s = ROOM(p) + glowc(p, 240, 1380, 460, "#ffb347", .35, 0, "gl") + calendario("cl", 300, 720, .55, (0, 0)) + WARM(.1)
+    s = ROOM(p) + glowc(p, 240, 1380, 460, "#ffb347", .35, 0, "gl") + calendario("cl", 300, 720, .55, (0, 0)).replace("<g transform", "<g data-layout-ignore transform", 1) + WARM(.1)
     html, css, jn = NOMBRE(p, "UN LUNES", 292, 150, "#ffd27a", .55, d - .5)
     js = CAM(p, 1.0, 1.14, 0, 0, 0, -30) + FLK(f".{p}-gl", d, .55, 1.0, .16, 3) + jn + FT("#bd-cov", {"y": 0}, {"y": -4, "duration": 1.0, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d))}, 0)
     for k in range(3): js += CFLICK(f"al{k + 1}", d, 70, 2 + k)
@@ -82,7 +82,7 @@ def s45():
     p = "s45"; d = DUR[p]
     s = defs(p, "amber") + cuarto(p, "#4a2e1c", "#2a1a10", "#f8c890", (780, 420, 220, 300)) + glowc(p, 890, 570, 420, "#ffe0b0", .7, 0, "dw") + glowc(p, 130, 1500, 360, "#ffb347", .4, 1, "gl")
     s += mesita_vela("mv", p, 130, 1700, 1.2, True) + cama("bd", p, 520, 1700, 1.1, "abuela", "#5a2a3a", "#d8ccb0", "#3a2412", True, 1)
-    s += f'<g id="{p}-gh" opacity=".5">' + anima("a1", p, 930, 1700, .95, 1, "front", None, False, False, True, True, False, 0, False) + '</g>' + WARM(.12)
+    s += f'<g id="{p}-gh" opacity=".5">' + anima("a1", p, 880, 1700, .95, 1, "front", None, False, False, True, True, False, 0, False) + '</g>' + WARM(.12)
     js = CAM(p, 1.12, 1.0, 0, 0, 0, 0, "sine.inOut") + FLK("#mv-lg", d, .5, .9, .16, 4) + FLK(f".{p}-gl", d, .55, 1.0, .16, 5) + AFL("a1", d, .3) + AIDLE("a1", d, True, True, 3.2)
     js += FT("#bd-cov", {"y": 0}, {"y": -4, "duration": 1.3, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.3))}, 0) + FT(f"#{p}-gh", {"opacity": .2}, {"opacity": .55, "duration": 1.4, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 1.4))}, 0)
     return wrap(p, s, js)

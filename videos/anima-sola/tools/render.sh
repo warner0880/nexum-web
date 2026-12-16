@@ -15,6 +15,13 @@ CRF="${CRF:-20}"
 WORKERS="${WORKERS:-}"
 CLI="${HF_CLI:-/home/user/nexum-web/.agents/skills/hyperframes/scripts/plugin-cli.mjs}"
 mkdir -p renders
+# ep. 15: el caché «warmCheck» del CLI deja procesos Chromium vivos un rato tras `check`/`snapshot`; en el ep. 14 compitieron con el render 4K (37 min en vez de ≈ 28).
+# Aquí se espera (hasta 90 s) a que se vayan solos y, si siguen, se avisa con su número (no se matan: pueden ser de otra tarea).
+for _ in $(seq 1 18); do
+  n=$(pgrep -fc "chrom" || true); [ "${n:-0}" -le 0 ] && break
+  echo "render: esperando a que terminen $n procesos Chromium previos…"; sleep 5
+done
+n=$(pgrep -fc "chrom" || true); [ "${n:-0}" -gt 0 ] && echo "render: AVISO — siguen $n procesos Chromium previos (pueden ralentizar el render 4K)"
 ARGS=(render -o "renders/${NAME}-tiktok.mp4" --resolution "$RES" --crf "$CRF" --skill hyperframes)
 [ -n "$WORKERS" ] && ARGS+=(--workers "$WORKERS")
 echo "render: $NAME · $RES · CRF $CRF · workers ${WORKERS:-auto}"

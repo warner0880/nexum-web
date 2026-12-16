@@ -116,7 +116,7 @@ def s35():
 # ---------------------------------------------------------------- 36 · la deuda desapareció
 def s36():
     p = "s36"; d = DUR[p]
-    s = BG_VOID(p, 36, 12, 1060, 1800, "amber", "#1a0c08", "#2a140a") + glowc(p, 540, 880, 640, "#ffb347", .45, 0, "gl") + papel_deuda("pd", 540, 880, 1.5, -3)
+    s = BG_VOID(p, 36, 12, 1060, 1800, "amber", "#1a0c08", "#2a140a") + glowc(p, 540, 790, 640, "#ffb347", .45, 0, "gl") + papel_deuda("pd", 540, 790, 1.15, -3)
     ks, kj = CHISPAS(p, 540, 880, T(p, 12, 2, -.1), 12, 360, "sp", 1.0, 4, "#ffd27a")
     s += ks + f'<rect id="{p}-fl" width="1080" height="1920" fill="#ffd27a" opacity="0"/>'
     html, css, jn = NOMBRE(p, "DESAPARECIÓ", 292, 130, "#ffd27a", max(.3, T(p, 12, 2, -.2)), d - .45)

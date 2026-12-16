@@ -80,9 +80,9 @@ def s19():
 def s20():
     p = "s20"; d = DUR[p]
     s = BG_VOID(p, 20, 8, 1060, 1800, "dark", "#050309", "#170a08") + glowc(p, 540, 1380, 560, "#ffb060", .3, 0, "gl")
-    s += calendario("cl", 540, 840, 1.45, (0, 0)) + candela("c1", p, 540, 1700, 1.3, True, 80, "#efe3c0", True, 220)
+    s += calendario("cl", 540, 700, .94, (0, 0)) + candela("c1", p, 540, 1700, 1.3, True, 80, "#efe3c0", True, 220)
     html, css, jn = NOMBRE(p, "EL DÍA PROMETIDO", 292, 104, "#ffd27a", .5, None)
-    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + CFLICK("c1", d, 80, 7) + PULSE(f".{p}-gl", d, .6, .8) + jn
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + CFLICK("c1", d, 80, 7) + PULSE(f".{p}-gl", d, .6, .8) + jn
     js += FT("#cl-ci", {"strokeDashoffset": 196}, {"strokeDashoffset": 0, "duration": .5, "ease": "power2.out", "immediateRender": False}, round(max(.4, T(p, 6, 9, -.1)), 3))
     return wrap(p, s, js, html, css)
 
