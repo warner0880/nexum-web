@@ -260,7 +260,7 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
         if hairstyle == "long":
             g += f'<g id="{i}-hairb" transform="translate(0,-268)"><path d="M-54 -26 Q-74 70 -54 190 Q0 206 54 190 Q74 70 54 -26Z" fill="{hair}"/><path d="M-30 20 Q-40 100 -30 180" stroke="#fff" stroke-opacity=".08" stroke-width="10" fill="none"/></g>'
         elif hairstyle == "braid":      # dos trenzas sobre los hombros
-            br = "".join(f'<ellipse cx="{sx*58}" cy="{40 + k*26}" rx="{15 - k*0.9:.1f}" ry="15" fill="{hair}" transform="rotate({sx*(4 + k)} {sx*58} {40 + k*26})"/>' for sx in (-1, 1) for k in range(6))
+            br = "".join(f'<ellipse cx="{sx*58}" cy="{40 + k*26}" rx="{15 - k*0.9:.1f}" ry="15" fill="{hair}" stroke="#fff" stroke-opacity=".16" stroke-width="2.2" transform="rotate({sx*(4 + k)} {sx*58} {40 + k*26})"/>' for sx in (-1, 1) for k in range(6))
             g += f'<g id="{i}-hairb" transform="translate(0,-268)"><path d="M-48 -20 Q-62 20 -56 44 L56 44 Q62 20 48 -20Z" fill="{hair}"/>{br}<circle cx="-62" cy="188" r="9" fill="#e0457b"/><circle cx="62" cy="188" r="9" fill="#e0457b"/></g>'
         else:
             g += f'<g id="{i}-hairb"></g>'
@@ -331,7 +331,7 @@ def person(i, p, x, y, s=1.0, kind="man", face="front", state="calm", hat=True, 
     elif face == "side":
         g += f'<g id="{i}-eyes"><ellipse cx="26" cy="-2" rx="11" ry="14" fill="#fbf8f2"/><circle cx="30" cy="-2" r="6" fill="#1a1410"/><circle cx="32" cy="-5" r="2" fill="#fff"/></g><path d="M20 -26 Q30 -30 38 -26" stroke="#2a1c14" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="45" cy="10" rx="6" ry="5" fill="{skin}"/><path d="M26 28 Q34 32 40 28" stroke="#6a2a22" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
     # pelo
-    hc = "#f1f1f1" if old else hair
+    hc = "#f1f1f1" if (old and hair == "#1a1410") else hair
     if face == "back":
         g += f'<ellipse id="{i}-hairf" cx="0" cy="-2" rx="47" ry="50" fill="{hc}"/>'
     elif not hat:
@@ -3514,3 +3514,185 @@ def palma(i, x, y, s=1.0, rot=0, skin="#c98f6a", dk="#a06a48", flip=1, curl=0.0)
     g += f'<path d="M-44 -30 Q0 -6 48 -30" stroke="{dk}" stroke-width="3" fill="none" opacity=".5"/><path d="M-30 -62 Q-4 -40 -4 -8" stroke="{dk}" stroke-width="3" fill="none" opacity=".45"/>'
     g += f'<path d="M-62 40 L-58 100 L58 100 L56 40Z" fill="{skin}"/><path d="M-62 40 L-58 100 L58 100 L56 40Z" fill="#000" opacity=".08"/>'
     return g + '</g></g>'
+
+
+# ======================================================================= KEREPAKUPAI MERÚ / SALTO ÁNGEL (episodio 17)
+# Kit del tepuy y la cascada más alta: tepuy de cima plana con paredes verticales, salto (cinta de agua que se deshace en neblina), bruma,
+# churuata pemón, avioneta de 1933, espíritu, mapa de Venezuela, regla de altura, y paletas «tepui_*».
+PAL["tepui_dia"] = dict(sky=("#5da6dc", "#b4dbea", "#fff0d2"), ground="#4a8a3a", tint=None)
+PAL["tepui_alba"] = dict(sky=("#5a86c4", "#eab4a2", "#ffe0aa"), ground="#4a6a3a", tint="dawn")
+PAL["tepui_noche"] = dict(sky=("#03061a", "#0a1a44", "#1d3566"), ground="#07101c", tint="night")
+TPC = {   # colores por paleta: roca (clara, oscura), reborde, bruma, suelo (alto, bajo), palmas (tronco, abanico), niebla
+    "tepui_dia":   dict(rock=("#a2663f", "#4d2c22"), rim="#e8ac78", haze="#8fb0c8", gnd=("#6fa23e", "#2c5e26"), palm=("#25502a", "#68b45e"), fog="#f6f8f2", cap="#ffffff", sub="#d8f0ea"),
+    "tepui_alba":  dict(rock=("#b8663c", "#4a2a2c"), rim="#ffd08a", haze="#d9a8a8", gnd=("#86a246", "#305c2a"), palm=("#2a4a28", "#8aaa56"), fog="#fff0e0", cap="#fff3e4", sub="#ffe6c8"),
+    "tepui_noche": dict(rock=("#27355e", "#0b1330"), rim="#6f8fd0", haze="#2a3c70", gnd=("#0f2238", "#050c16"), palm=("#05101a", "#2a5a58"), fog="#9fb4e0", cap="#c8d8ff", sub="#bcd2ff"),
+    "amber":       dict(rock=("#7a4420", "#2e180c"), rim="#f0a85a", haze="#a06a38", gnd=("#4a2c16", "#120a06"), palm=("#1a0e08", "#8a5a2a"), fog="#f0d0a0", cap="#ffe8c8", sub="#ffe0b0"),
+    "dusk":        dict(rock=("#7a4a54", "#2e1c2c"), rim="#ffb07a", haze="#b88a9a", gnd=("#5a4a3a", "#1a1218"), palm=("#1c1424", "#a86a5a"), fog="#f2c8a0", cap="#ffe0c8", sub="#ffd8b8"),
+}
+TPC["dawn"] = TPC["tepui_alba"]; TPC["day"] = TPC["tepui_dia"]; TPC["night"] = TPC["tepui_noche"]
+
+def bruma(p, cx, cy, rx, ry, op=.5, k=0, cls="br", col="#ffffff"):
+    """nube/bruma suave y elíptica (gradiente radial sin bordes duros): clase .{p}-{cls}"""
+    gid = f"{p}-bm{k}"
+    return (f'<radialGradient id="{gid}"><stop offset="0" stop-color="{col}" stop-opacity=".95"/><stop offset=".55" stop-color="{col}" stop-opacity=".4"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>'
+            f'<ellipse class="{p}-{cls}" cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#{gid})" opacity="{op}"/>')
+
+def tepui(p, cx, base, w, h, rock=("#a2663f", "#4d2c22"), rim="#e8ac78", cls="tp", seed=3, green="#2d6a35", green2="#4f9a4a", talus=("#3e6a30", "#1e3a1c"), notch=None, strata=True, lit=True):
+    """tepuy: montaña de cima plana con paredes verticales y quebradas (columnas, estrías oscuras, estratos, matas en las repisas), vegetación en la cima y talud de selva en la base.
+    (cx, base) = centro y pie; w = ancho en la base; h = altura total. notch = x del borde por donde cae el agua (hendidura en el labio). Grupo .{p}-{cls}"""
+    r = R(seed); a = w * .40; b = w * .50; yt = base - h; yc = base - h * .22; gid = f"{p}-{cls}g"; n = max(3, int((yc - yt) / 90))
+    lw_ = [(cx - a + (r.randint(-12, 12) if 0 < k < n else 0), yt + (yc - yt) * k / n) for k in range(n + 1)]
+    rw_ = [(cx + a + (r.randint(-12, 12) if 0 < k < n else 0), yt + (yc - yt) * k / n) for k in range(n + 1)]
+    tp = [(cx - a, yt)]; x = cx - a
+    while x < cx + a - 30:
+        x += r.randint(34, 70); tp.append((min(x, cx + a), yt + r.randint(-7, 7)))
+    wall = ("M" + " L".join(f"{px:.0f} {py:.0f}" for px, py in lw_) + f" L{cx - b:.0f} {base} L{cx + b:.0f} {base} L" + " L".join(f"{px:.0f} {py:.0f}" for px, py in reversed(rw_)) + " L" + " L".join(f"{px:.0f} {py:.0f}" for px, py in reversed(tp)) + "Z")
+    o = (f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{rock[0]}"/><stop offset=".5" stop-color="{rock[0]}"/><stop offset="1" stop-color="{rock[1]}"/></linearGradient>'
+         f'<linearGradient id="{gid}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".65" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>'
+         f'<linearGradient id="{gid}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{talus[0]}"/><stop offset="1" stop-color="{talus[1]}"/></linearGradient>'
+         f'<clipPath id="{gid}c"><path d="{wall}"/></clipPath></defs><g class="{p}-{cls}"><path d="{wall}" fill="url(#{gid})"/><g clip-path="url(#{gid}c)">')
+    xs = sorted(r.uniform(cx - a, cx + a) for _ in range(9))                      # columnas: bandas verticales de tono alterno
+    for k in range(len(xs) - 1):
+        if k % 2 == 0: o += f'<rect x="{xs[k]:.0f}" y="{yt}" width="{xs[k + 1] - xs[k]:.0f}" height="{base - yt}" fill="#000" opacity="{r.uniform(.05, .12):.2f}"/>'
+        else: o += f'<rect x="{xs[k]:.0f}" y="{yt}" width="{xs[k + 1] - xs[k]:.0f}" height="{base - yt}" fill="{rim}" opacity="{r.uniform(.03, .08):.2f}"/>'
+    for k in range(34):                                                              # estrías verticales (agua y erosión)
+        xx = r.uniform(cx - a, cx + a); y0 = yt + r.randint(0, 120); y1 = r.randint(int(y0 + 200), int(base)); ww = r.uniform(2, 9)
+        o += f'<path d="M{xx:.0f} {y0} L{xx + r.randint(-8, 8):.0f} {y1}" stroke="#000" stroke-opacity="{r.uniform(.1, .28):.2f}" stroke-width="{ww:.1f}" stroke-linecap="round"/>'
+    for k in range(16):                                                              # vetas claras
+        xx = r.uniform(cx - a, cx - a * .05); y0 = yt + r.randint(0, 200); y1 = y0 + r.randint(160, 520)
+        o += f'<path d="M{xx:.0f} {y0} L{xx + r.randint(-6, 6):.0f} {y1}" stroke="{rim}" stroke-opacity="{r.uniform(.08, .22):.2f}" stroke-width="{r.uniform(2, 6):.1f}" stroke-linecap="round"/>'
+    if strata:
+        for k in range(6):
+            yy = yt + (k + 1) * (yc - yt) / 7 + r.randint(-14, 14)
+            o += f'<path d="M{cx - b} {yy:.0f} Q{cx} {yy + r.randint(-14, 14):.0f} {cx + b} {yy + r.randint(-10, 10):.0f}" stroke="#000" stroke-opacity=".12" stroke-width="{r.randint(5, 12)}" fill="none"/>'
+    for k in range(7):                                                               # repisas con matas
+        xx = r.uniform(cx - a + 30, cx + a - 30); yy = yt + r.uniform(.15, .85) * (yc - yt); ww = r.randint(50, 120)
+        o += f'<path d="M{xx - ww / 2:.0f} {yy:.0f} L{xx + ww / 2:.0f} {yy:.0f}" stroke="#000" stroke-opacity=".3" stroke-width="6" stroke-linecap="round"/>' + "".join(f'<ellipse cx="{xx - ww / 2 + q * ww / 4:.0f}" cy="{yy - 6:.0f}" rx="{r.randint(10, 18)}" ry="{r.randint(7, 12)}" fill="{green}" opacity=".85"/>' for q in range(5))
+    o += f'<rect x="{cx - b}" y="{yt}" width="{2 * b}" height="{base - yt}" fill="url(#{gid}v)"/><rect x="{cx - a - 20}" y="{yt}" width="{2 * a + 40}" height="26" fill="#000" opacity=".22"/></g>'
+    if lit: o += f'<path d="M{lw_[-1][0]:.0f} {lw_[-1][1]:.0f} L' + " L".join(f"{px:.0f} {py:.0f}" for px, py in reversed(lw_)) + f' L{tp[1][0]:.0f} {tp[1][1]:.0f}" stroke="{rim}" stroke-width="5" fill="none" opacity=".5" stroke-linejoin="round"/>'
+    if notch is not None: o += f'<path d="M{notch - 22:.0f} {yt - 4} L{notch - 10:.0f} {yt + 20} L{notch + 10:.0f} {yt + 20} L{notch + 22:.0f} {yt - 4}Z" fill="#000" opacity=".4"/>'
+    for k in range(int((2 * a) / 26)):                                               # vegetación de la cima
+        xx = cx - a + 12 + k * 26 + r.randint(-6, 6); rr = r.randint(10, 22)
+        o += f'<ellipse cx="{xx}" cy="{yt - 2}" rx="{rr * 1.3:.0f}" ry="{rr}" fill="{green if k % 3 else green2}"/>'
+    # talud de selva: cuerpo con degradado + copas redondeadas en el borde superior (sin línea recta)
+    ty = yc - h * .02
+    o += f'<path d="M{cx - b - 60:.0f} {base + 14} L{cx - a + 10:.0f} {ty + 40:.0f} L{cx + a - 10:.0f} {ty + 40:.0f} L{cx + b + 60:.0f} {base + 14}Z" fill="url(#{gid}t)"/>'
+    xx = cx - a - 24
+    while xx < cx + a + 24:
+        rr = r.randint(26, 46); yy = ty + r.randint(0, 36) + max(0, abs(xx - cx) - a) * .9
+        o += f'<ellipse cx="{xx:.0f}" cy="{yy:.0f}" rx="{rr * 1.25:.0f}" ry="{rr}" fill="{"#2a5a32" if r.random() < .5 else "#1f4a2c"}"/><ellipse cx="{xx - rr * .2:.0f}" cy="{yy - rr * .3:.0f}" rx="{rr * .8:.0f}" ry="{rr * .5:.0f}" fill="{green2}" opacity=".35"/>'
+        xx += r.randint(34, 60)
+    for k in range(int(w / 28)):                                                     # copas del talud (más abajo)
+        xx = cx - b - 50 + k * 30 + r.randint(-8, 8); yy = ty + r.randint(30, int(base - ty)); rr = r.randint(18, 36)
+        o += f'<ellipse cx="{xx}" cy="{yy}" rx="{rr * 1.2:.0f}" ry="{rr}" fill="{"#2d6a35" if k % 2 else "#1f4a2c"}" opacity=".92"/>'
+    return o + '</g>'
+
+def salto(p, x, y0, y1, w=30, cls="sa", col="#f4fbfa", fade=(.5, .95), mist=True, k=0):
+    """el salto: cinta de agua que arranca fina en el labio (y0) y se ensancha hasta y1; las rayas blancas bajan con CASC(p,d,per,cls) (o suben con CASCUP);
+    fade=(a,b): la cinta es opaca hasta la fracción a de su altura y se deshace del todo en b (neblina, no llega al suelo: b=1.0 y a=1.0 = cae entera).
+    Clases: .{p}-{cls} (rayas), .{p}-{cls}m (bruma donde se deshace), .{p}-{cls}t (espuma en el labio)"""
+    h = y1 - y0; cid = f"{p}-sc{k}"; mid = f"{p}-sm{k}"; tw = w * .45
+    path = f"M{x - tw / 2:.0f} {y0} L{x + tw / 2:.0f} {y0} L{x + w / 2:.0f} {y1} L{x - w / 2:.0f} {y1}Z"
+    o = (f'<defs><clipPath id="{cid}"><path d="{path}"/></clipPath><linearGradient id="{mid}g" x1="0" y1="{y0}" x2="0" y2="{y1}" gradientUnits="userSpaceOnUse">'
+         f'<stop offset="0" stop-color="#fff"/><stop offset="{fade[0]}" stop-color="#fff"/><stop offset="{fade[1]}" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+         f'<mask id="{mid}" maskUnits="userSpaceOnUse" x="{x - w}" y="{y0 - 10}" width="{w * 2}" height="{h + 20}"><rect x="{x - w}" y="{y0 - 10}" width="{w * 2}" height="{h + 20}" fill="url(#{mid}g)"/></mask></defs>')
+    o += f'<g mask="url(#{mid})"><path d="{path}" fill="{col}" opacity=".5"/><g clip-path="url(#{cid})" class="{p}-{cls}">'
+    sw = max(3, w * .17)
+    for kk in range(-1, int(h / 64) + 2):
+        for q, dx in enumerate((-.3, .02, .3)):
+            o += f'<rect class="fs" x="{x + dx * w - sw / 2:.0f}" y="{y0 + kk * 64 + q * 21}" width="{sw:.1f}" height="34" rx="{sw / 2:.1f}" fill="#fff" opacity="{.55 + .15 * q:.2f}"/>'
+    o += '</g></g>'
+    o += f'<ellipse class="{p}-{cls}t" cx="{x}" cy="{y0 + 4}" rx="{w * .55:.0f}" ry="{max(6, w * .22):.0f}" fill="#fff" opacity=".6" filter="url(#{p}-soft)"/>'
+    if mist:
+        ym = y0 + h * (fade[1] if fade[1] < 1 else 1.0) - h * .04
+        o += bruma(p, x, ym, w * 3.4, w * 1.5, .6, 40 + k, f"{cls}m", col) + bruma(p, x - w * .9, ym - w * .4, w * 2.2, w * 1.0, .45, 50 + k, f"{cls}m", col)
+    return o
+
+def nubes_cima(p, cx, y, w, n=5, seed=4, cls="nc", col="#ffffff", op=.7):
+    """nubes que coronan una cima: elipses suaves y anchas a lo largo del borde; clase .{p}-{cls} (se desplazan con PAR)"""
+    r = R(seed); o = ""
+    for k in range(n):
+        o += bruma(p, cx + r.randint(int(-w * .5), int(w * .5)), y + r.randint(-26, 30), r.randint(int(w * .22), int(w * .4)), r.randint(34, 62), op * r.uniform(.6, 1), 60 + k, cls, col)
+    return o
+
+def churuata(p, x, y, s=1.0, lit=False, cls="chu", roof="#9a7440", roof2="#6a4a24", wall="#6a4a2e", door="#1a0e08"):
+    """churuata pemón: casa redonda con techo cónico de palma que baja casi hasta el suelo y paredes bajas de barro; (x,y) = pie del centro"""
+    r = R(int(x) % 97)
+    g = f'<g transform="translate({x},{y}) scale({s})"><g class="{p}-{cls}"><ellipse cx="0" cy="8" rx="230" ry="18" fill="#000" opacity=".28"/>'
+    g += f'<path d="M-170 -4 L-170 -78 L170 -78 L170 -4Z" fill="{wall}"/><path d="M-170 -78 L170 -78 L170 -64 L-170 -64Z" fill="#000" opacity=".16"/>'
+    if lit: g += f'<circle cx="0" cy="-60" r="150" fill="url(#{p}-lamp)" opacity=".5"/>'
+    g += f'<path d="M-62 -4 L-62 -62 Q0 -86 62 -62 L62 -4Z" fill="{door}"/>'
+    if lit: g += f'<path d="M-50 -4 L-50 -56 Q0 -76 50 -56 L50 -4Z" fill="#ffb347" opacity=".75"/>'
+    g += f'<path d="M-232 -66 Q-120 -118 -26 -330 L0 -352 L26 -330 Q120 -118 232 -66 Q150 -48 0 -52 Q-150 -48 -232 -66Z" fill="{roof}"/>'
+    g += f'<path d="M-232 -66 Q-150 -48 0 -52 Q150 -48 232 -66 L226 -52 Q150 -34 0 -38 Q-150 -34 -226 -52Z" fill="{roof2}"/>'
+    for k in range(26):
+        a = -1 + 2 * k / 25; xe = a * 226
+        g += f'<path d="M{a * 18:.0f} -330 Q{a * 120:.0f} {-190 + abs(a) * 40:.0f} {xe:.0f} -56" stroke="{roof2}" stroke-width="{r.randint(2, 4)}" stroke-opacity="{r.uniform(.3, .6):.2f}" fill="none"/>'
+    g += f'<path d="M0 -352 L2 -392 L-4 -392Z" fill="{roof2}"/><path d="M-26 -330 Q0 -344 26 -330" stroke="{roof2}" stroke-width="6" fill="none"/>'
+    return g + '</g></g>'
+
+def avioneta(i, p, x, y, s=1.0, flip=1, tint=None, body="#d8452c", wing="#efe3c0", prop=True):
+    """avioneta monomotor de ala alta (años 30), vista de costado, mirando a la derecha (≈ 400 px de largo a s=1): hélice {i}-prop (anímala con PROP), piloto {i}-pil.
+    Rig: {i}-pos > {i}. Con flip=-1 mira a la izquierda."""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s * flip},{s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
+    g += '<ellipse cx="0" cy="96" rx="150" ry="10" fill="#000" opacity=".16"/>'
+    g += f'<path d="M-186 -32 L-228 -108 L-196 -112 L-150 -44Z" fill="{body}"/><path d="M-196 -18 L-250 -24 L-246 -4 L-176 0Z" fill="{wing}"/>'              # cola: deriva y estabilizador
+    g += f'<path d="M176 -4 C168 -48 60 -66 -40 -56 L-190 -26 L-190 -2 C-150 22 30 36 122 28 C158 22 174 12 176 -4Z" fill="{body}"/>'                     # fuselaje
+    g += f'<path d="M-190 -2 C-150 22 30 36 122 28 C158 22 174 12 176 -4 C150 8 20 18 -190 -12Z" fill="#000" opacity=".16"/><path d="M-60 -26 L130 -22 L132 -12 L-60 -14Z" fill="{wing}" opacity=".9"/>'
+    g += f'<path d="M-6 -58 C10 -86 56 -86 74 -58Z" fill="#9fd4ec" opacity=".85"/><path d="M-6 -58 C10 -86 56 -86 74 -58" stroke="#2a1c14" stroke-width="3" fill="none"/>'          # cabina
+    g += f'<g id="{i}-pil"><circle cx="34" cy="-70" r="13" fill="#c98f6a"/><path d="M20 -74 Q34 -92 48 -74 L48 -68 L20 -68Z" fill="#5a3a22"/><rect x="22" y="-76" width="24" height="6" rx="3" fill="#c9a24a"/></g>'
+    g += f'<rect x="-50" y="-80" width="160" height="16" rx="8" fill="{wing}"/><path d="M-40 -64 L100 -64" stroke="#000" stroke-opacity=".18" stroke-width="3"/>'   # ala alta
+    g += f'<rect x="-46" y="-80" width="152" height="5" rx="2.5" fill="#fff" opacity=".55"/><path d="M-14 -64 L12 -26 M62 -64 L50 -26" stroke="#2a1c14" stroke-width="5" stroke-linecap="round"/>'
+    g += '<path d="M52 24 L40 70 M70 24 L82 70" stroke="#2a1c14" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="78" r="20" fill="#1a1410"/><circle cx="82" cy="78" r="20" fill="#1a1410"/><circle cx="40" cy="78" r="8" fill="#6a6a70"/><circle cx="82" cy="78" r="8" fill="#6a6a70"/>'
+    g += '<circle cx="-186" cy="2" r="9" fill="#1a1410"/>'
+    g += f'<path d="M172 -2 L194 -10 L194 8Z" fill="#6a6a70"/>'
+    if prop: g += f'<g id="{i}-prop"><ellipse cx="196" cy="-1" rx="7" ry="64" fill="#2a2a30" opacity=".85"/><ellipse cx="196" cy="-1" rx="22" ry="64" fill="#9aa0aa" opacity=".18"/></g>'
+    return g + '</g></g>'
+
+def espiritu(i, p, x, y, s=1.0, col="#bfeeff", core="#ffffff", arms="calm", op=.92, eyes=True):
+    """espíritu: figura humana luminosa y translúcida (cabeza, capa que se deshace en jirones, sin piernas) con halo suave. arms: calm | up (trepando). (x,y)= donde se disuelve;
+    ≈ 330 px de alto. Rig: {i}-pos > {i} (-body -aL -aR -eyes -halo -wisp)"""
+    g = (f'<defs><linearGradient id="{i}-gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{core}"/><stop offset=".45" stop-color="{col}"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></linearGradient></defs>'
+         f'<g id="{i}-pos" transform="translate({x},{y}) scale({s})"><g id="{i}"><circle id="{i}-halo" cx="0" cy="-170" r="230" fill="url(#{p}-aura)"/><g id="{i}-body" opacity="{op}">')
+    g += f'<g id="{i}-wisp"><path d="M-24 -20 C-34 10 -18 30 -26 56 M0 -10 C8 20 -6 40 2 70 M24 -20 C34 10 18 30 26 52" stroke="{col}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".55"/></g>'
+    g += f'<path d="M-52 -128 C-60 -90 -50 -40 -32 4 C-18 -10 -8 8 0 -8 C8 8 18 -10 32 4 C50 -40 60 -90 52 -128 C40 -148 -40 -148 -52 -128Z" fill="url(#{i}-gr)"/>'
+    g += f'<ellipse cx="0" cy="-96" rx="18" ry="38" fill="{core}" opacity=".55"/><circle cx="0" cy="-186" r="34" fill="url(#{i}-gr)"/><circle cx="0" cy="-188" r="22" fill="{core}" opacity=".7"/></g>'
+    for sg, nm in ((-1, "aL"), (1, "aR")):
+        d_ = f"M0 0 Q{sg * 34} -46 {sg * 22} -104" if arms == "up" else f"M0 0 Q{sg * 30} 30 {sg * 20} 78"
+        tip = (sg * 22, -104) if arms == "up" else (sg * 20, 78)
+        g += (f'<g transform="translate({sg * 48},-122)"><g id="{i}-{nm}"><path d="{d_}" stroke="{col}" stroke-width="15" fill="none" stroke-linecap="round" opacity="{op}"/>'
+              f'<path d="{d_}" stroke="{core}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".6"/><circle cx="{tip[0]}" cy="{tip[1]}" r="9" fill="{core}" opacity=".8"/></g></g>')
+    if eyes: g += f'<g id="{i}-eyes"><ellipse cx="-11" cy="-190" rx="4.2" ry="7" fill="#2a4a6a"/><ellipse cx="11" cy="-190" rx="4.2" ry="7" fill="#2a4a6a"/></g>'
+    return g + '</g></g>'
+
+MAP_VE = [(-71.35, 11.85), (-70.9, 11.7), (-70.2, 11.45), (-70.05, 12.2), (-69.75, 11.7), (-69.2, 11.45), (-68.5, 11.0), (-68.0, 10.5), (-67.0, 10.5), (-66.1, 10.6), (-65.0, 10.2), (-64.1, 10.65),
+          (-63.3, 10.6), (-62.6, 10.7), (-61.9, 10.55), (-62.2, 10.1), (-62.4, 9.85), (-61.6, 9.1), (-60.9, 8.65), (-60.1, 8.55), (-60.3, 8.0), (-60.7, 7.5), (-60.6, 6.8), (-60.9, 6.3), (-60.7, 5.25),
+          (-61.4, 4.5), (-62.7, 4.05), (-64.0, 4.1), (-64.7, 4.2), (-64.4, 3.5), (-64.0, 2.55), (-63.4, 2.4), (-64.1, 1.8), (-65.1, 1.1), (-66.3, 0.75), (-66.9, 1.3), (-67.3, 1.85), (-67.1, 2.4), (-67.8, 2.8),
+          (-67.6, 3.4), (-67.4, 3.9), (-67.8, 4.6), (-67.6, 5.6), (-67.5, 6.2), (-69.4, 6.1), (-70.1, 6.95), (-71.2, 7.05), (-72.1, 7.1), (-72.4, 7.9), (-72.0, 8.8), (-72.7, 9.5), (-72.9, 10.3), (-72.35, 11.15), (-71.97, 11.55)]
+def mapa_ve(p, cx, cy, k=62, pin=(-62.85, 6.25), cls="mp", land="#17404a", rim="#6fcfc0"):
+    """silueta estilizada de Venezuela centrada en (cx,cy) = (lon -66.4, lat 6.5), k px por grado; lago de Maracaibo, alfiler en pin (Canaima: clase .{p}-pin) y anillos .{p}-pr"""
+    f = lambda lo, la: (cx + (lo + 66.4) * k, cy - (la - 6.5) * k)
+    pts = " ".join("%.0f,%.0f" % f(lo, la) for lo, la in MAP_VE); px, py = f(*pin); lx, ly = f(-71.55, 9.85)
+    g = f'<g class="{p}-{cls}"><polygon points="{pts}" fill="{land}" stroke="{rim}" stroke-width="6" stroke-linejoin="round"/><polygon points="{pts}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="16" stroke-linejoin="round"/>'
+    g += f'<ellipse cx="{lx:.0f}" cy="{ly:.0f}" rx="{k * .5:.0f}" ry="{k * .85:.0f}" fill="#0b1c2a" stroke="{rim}" stroke-width="3" stroke-opacity=".6"/>'
+    for gx in range(-5, 6): g += f'<path d="M{cx + gx * 90} {cy - 420} L{cx + gx * 90} {cy + 420}" stroke="{rim}" stroke-opacity=".08" stroke-width="2"/>'
+    for gy in range(-5, 6): g += f'<path d="M{cx - 460} {cy + gy * 90} L{cx + 460} {cy + gy * 90}" stroke="{rim}" stroke-opacity=".08" stroke-width="2"/>'
+    g += f'<ellipse cx="{px:.0f}" cy="{py + 8:.0f}" rx="28" ry="16" fill="#2a8f8a" opacity=".9"/></g>'
+    g += "".join(f'<circle class="{p}-pr" cx="{px:.0f}" cy="{py:.0f}" r="26" fill="none" stroke="#ffcf6e" stroke-width="4" vector-effect="non-scaling-stroke" opacity="0"/>' for _ in range(3))
+    g += f'<g class="{p}-pin"><circle cx="{px:.0f}" cy="{py:.0f}" r="22" fill="#ffcf6e" opacity=".35"/><circle cx="{px:.0f}" cy="{py:.0f}" r="11" fill="#ffcf6e" stroke="#fff" stroke-width="3"/></g>'
+    return g, (px, py)
+
+def regla(p, x, y0, y1, cls="rg", col="#ffe08a", ticks=10):
+    """regla vertical de altura: línea con puntas y marcas cada y1-y0 / ticks; clase .{p}-{cls} (se dibuja con scaleY desde y0)"""
+    g = f'<g class="{p}-{cls}"><path d="M{x} {y0} L{x} {y1}" stroke="{col}" stroke-width="5" stroke-linecap="round"/>'
+    g += f'<path d="M{x - 24} {y0} L{x + 24} {y0} M{x - 24} {y1} L{x + 24} {y1}" stroke="{col}" stroke-width="6" stroke-linecap="round"/>'
+    for k in range(1, ticks): g += f'<path d="M{x - (18 if k == ticks // 2 else 11)} {y0 + (y1 - y0) * k / ticks:.0f} L{x + (18 if k == ticks // 2 else 11)} {y0 + (y1 - y0) * k / ticks:.0f}" stroke="{col}" stroke-width="3.5" stroke-linecap="round"/>'
+    return g + '</g>'
+
+def viento(p, y0, y1, n=7, seed=4, cls="wn", col="#ffffff", op=.5, x0=-100, x1=1180):
+    """rayas de viento horizontales (clase .{p}-{cls}; muévelas con PAR/FT en x)"""
+    r = R(seed); o = ""
+    for k in range(n):
+        yy = y0 + (y1 - y0) * (k + r.uniform(0, .8)) / n; xx = r.randint(x0, x1 - 400); ll = r.randint(160, 380)
+        o += f'<path class="{p}-{cls}" d="M{xx} {yy:.0f} q{ll * .3:.0f} -14 {ll * .6:.0f} 0 t{ll * .4:.0f} 0" stroke="{col}" stroke-opacity="{op}" stroke-width="{r.randint(3, 6)}" fill="none" stroke-linecap="round"/>'
+    return o
