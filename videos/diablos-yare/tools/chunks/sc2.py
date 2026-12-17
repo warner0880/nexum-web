@@ -41,7 +41,7 @@ def s16():
     s = f'<clipPath id="{p}-arch"><path d="{arch}"/></clipPath><g clip-path="url(#{p}-arch)">' + BG_YARE(p, "fiesta", 16, 1080, (540, 900, 60), None, scr=0) + diablos_fila(p, 1520, 5, 21, .95, "dz", 200, 880, .1, False, "up", False, 8) + '</g>'
     s += f'<path d="M0 0H1080V1920H0Z {arch}" fill="#2a1a12" fill-rule="evenodd"/><path d="{arch}" fill="none" stroke="#6a4426" stroke-width="26"/><path d="M190 1560 L890 1560 L1080 1920 L0 1920Z" fill="#3a2412"/><path d="M200 1566 L880 1566 L1010 1920 L70 1920Z" fill="#ffe9b0" opacity=".26"/>'
     s += scrim(p, 740, 1130, .5, "#101830")
-    js = CAMAT(p, 540, 1150, 1.0, 1.16, 540, 1150) + DZJS(p, d, "dz", 10, .3) + FT(f".{p}-cl", {"x": -40}, {"x": 40, "duration": d, "ease": "none"}, 0)
+    js = CAMAT(p, 540, 1150, 1.0, 1.16, 540, 1150) + BGYJS(p, d, True, 4) + DZJS(p, d, "dz", 10, .3) + FT(f".{p}-cl", {"x": -40}, {"x": 40, "duration": d, "ease": "none"}, 0)
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 17 · antes de bailar, piden permiso al párroco
