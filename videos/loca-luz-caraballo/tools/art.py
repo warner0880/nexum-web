@@ -3696,3 +3696,55 @@ def viento(p, y0, y1, n=7, seed=4, cls="wn", col="#ffffff", op=.5, x0=-100, x1=1
         yy = y0 + (y1 - y0) * (k + r.uniform(0, .8)) / n; xx = r.randint(x0, x1 - 400); ll = r.randint(160, 380)
         o += f'<path class="{p}-{cls}" d="M{xx} {yy:.0f} q{ll * .3:.0f} -14 {ll * .6:.0f} 0 t{ll * .4:.0f} 0" stroke="{col}" stroke-opacity="{op}" stroke-width="{r.randint(3, 6)}" fill="none" stroke-linecap="round"/>'
     return o
+
+
+# ======================================================================= LA LOCA LUZ CARABALLO (episodio 18, terror trágico)
+# Kit: estatua de Apartaderos (brazo en alto), pliego del poema con pluma, columna de patriotas con bandera, soldados del rey (hext/bext), ruana gris.
+def estatua(i, p, x, y, s=1.0, tint=None, stone="#8d96a1", lite="#c3cbd4", dk="#586270"):
+    """estatua de piedra sobre pedestal (≈ 440 px a s=1, pies de pedestal en (0,0)): mujer con ruana, el brazo derecho en alto señalando. ids {i}-pos > {i} > {i}-arm (pivota en el hombro: svgOrigin '0 0')"""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}"><ellipse cx="0" cy="8" rx="200" ry="16" fill="#000" opacity=".35"/>'
+    g += (f'<rect x="-128" y="-168" width="256" height="168" fill="{dk}"/><rect x="-128" y="-168" width="96" height="168" fill="{stone}" opacity=".5"/>'
+          f'<rect x="-152" y="-198" width="304" height="34" fill="{stone}"/><rect x="-152" y="-198" width="304" height="9" fill="{lite}" opacity=".6"/>'
+          f'<rect x="-68" y="-132" width="136" height="64" rx="4" fill="#2a323c"/><path d="M-50 -114 L50 -114 M-50 -98 L50 -98 M-50 -82 L28 -82" stroke="{lite}" stroke-width="4" opacity=".55" stroke-linecap="round"/>')
+    g += (f'<path d="M-74 -198 C-70 -250 -66 -300 -60 -352 L60 -352 C66 -300 70 -250 74 -198Z" fill="{stone}"/><path d="M14 -352 L60 -352 C66 -300 70 -250 74 -198 L30 -198 C34 -250 28 -300 14 -352Z" fill="{dk}" opacity=".55"/>'
+          f'<path d="M-30 -202 Q-26 -272 -34 -342 M10 -202 Q12 -272 6 -342" stroke="{dk}" stroke-width="5" fill="none" opacity=".5"/>')
+    g += (f'<path d="M-84 -304 C-100 -274 -104 -242 -98 -216" stroke="{stone}" stroke-width="24" fill="none" stroke-linecap="round"/>'
+          f'<path d="M-100 -322 Q0 -396 100 -322 L90 -262 Q0 -236 -90 -262Z" fill="{lite}"/><path d="M-100 -322 Q0 -396 100 -322" stroke="#fff" stroke-opacity=".3" stroke-width="5" fill="none"/>'
+          f'<path d="M-90 -262 Q0 -236 90 -262 L92 -250 Q0 -224 -92 -250Z" fill="{dk}" opacity=".6"/>')
+    g += (f'<path d="M-30 -390 Q-84 -380 -98 -300 Q-62 -312 -34 -346Z" fill="{dk}"/><ellipse cx="0" cy="-398" rx="36" ry="42" fill="{stone}"/><ellipse cx="-11" cy="-406" rx="15" ry="25" fill="{lite}" opacity=".35"/>'
+          f'<path d="M-37 -402 Q-42 -446 0 -448 Q42 -446 37 -402 Q12 -424 -37 -402Z" fill="{dk}"/>')
+    g += (f'<g transform="translate(84,-324)"><g id="{i}-arm"><path d="M0 0 L84 -50 L170 -92" stroke="{stone}" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+          f'<path d="M0 0 L84 -50" stroke="{lite}" stroke-width="8" fill="none" opacity=".45" stroke-linecap="round"/><ellipse cx="182" cy="-100" rx="22" ry="13" fill="{stone}" transform="rotate(-28 182 -100)"/>'
+          f'<path d="M198 -108 L238 -124" stroke="{stone}" stroke-width="9" stroke-linecap="round"/></g></g>')
+    return g + '</g></g>'
+
+def pliego(p, cx, cy, w=520, h=700, n=9, cls="ln", rot=-3, seed=2, ink="#2a1c14", paper="#efe3c0", top=96):
+    """hoja con renglones escritos a mano que se dibujan con strokeDashoffset (1→0): clase .{p}-{cls}"""
+    r = R(seed); g = f'<g transform="translate({cx},{cy}) rotate({rot})"><rect x="{-w/2 + 12}" y="{-h/2 + 16}" width="{w}" height="{h}" rx="6" fill="#000" opacity=".32"/><rect x="{-w/2}" y="{-h/2}" width="{w}" height="{h}" rx="6" fill="{paper}"/>'
+    g += f'<rect x="{-w/2}" y="{-h/2}" width="{w}" height="{h}" rx="6" fill="none" stroke="#a8884e" stroke-width="3" opacity=".5"/>'
+    for k in range(n):
+        y0 = -h / 2 + top + k * (h - top - 70) / n; ln = r.randint(int(w * .52), int(w * .84)); x0 = -w / 2 + 48 + (0 if k % 4 else 36)
+        d = f"M{x0:.0f} {y0:.0f} " + " ".join(f"q{ln / 14:.0f} {r.choice([-13, 13])} {ln / 7:.0f} 0" for _ in range(7))
+        g += f'<path class="{p}-{cls}" d="{d}" stroke="{ink}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>'
+    return g + '</g>'
+
+def pluma(cls, x, y, s=1.0, rot=0):
+    """pluma de escribir (clase `cls` en el grupo exterior; la punta está en (x,y))"""
+    return (f'<g class="{cls}" transform="translate({x},{y}) rotate({rot}) scale({s})"><path d="M0 0 L-8 -34 L8 -34Z" fill="#2a1c14"/><path d="M-6 -34 Q-60 -120 -22 -250 Q10 -200 6 -150 Q2 -90 6 -34Z" fill="#f4eedd"/>'
+            f'<path d="M0 -34 Q-18 -130 -14 -230" stroke="#bdb39a" stroke-width="3" fill="none"/><path d="M-20 -80 L-32 -88 M-18 -120 L-34 -130 M-14 -164 L-28 -176" stroke="#bdb39a" stroke-width="2.5" stroke-linecap="round"/></g>')
+
+def marcha(p, x0, y, n=7, sc=.5, col="#0a0f18", cls="mc", dx=64, flag=True, rim="#2a3a5a"):
+    """columna de hombres en silueta que marchan: cada uno = <g translate><g class=".{p}-{cls}"> (anima la clase con y: rebote); fusiles con punta y, si flag, una bandera tricolor al frente (.{p}-flg ondea)"""
+    g = ""
+    for k in range(n):
+        xx = x0 + k * dx; bob = (k % 3) * 6
+        g += (f'<g transform="translate({xx},{y - bob}) scale({sc})"><g class="{p}-{cls}"><ellipse cx="0" cy="4" rx="40" ry="8" fill="#000" opacity=".3"/>'
+              f'<path d="M-18 0 L-12 -100 L-4 -100 L0 -60 L4 -100 L12 -100 L18 0Z" fill="{col}"/><path d="M-26 -100 Q0 -118 26 -100 L22 -200 Q0 -212 -22 -200Z" fill="{col}"/>'
+              f'<circle cx="0" cy="-232" r="24" fill="{col}"/><path d="M-30 -246 Q0 -290 30 -246 L22 -238 L-22 -238Z" fill="{col}"/>'
+              f'<path d="M34 -2 L26 -270" stroke="{col}" stroke-width="7" stroke-linecap="round"/><path d="M26 -270 L24 -296" stroke="{rim}" stroke-width="4" stroke-linecap="round"/>'
+              f'<path d="M-26 -190 Q0 -176 26 -190" stroke="{rim}" stroke-width="3" fill="none" opacity=".7"/></g></g>')
+    if flag:
+        fx = x0 + (n - 1) * dx + 70
+        g += (f'<g transform="translate({fx},{y}) scale({sc})"><g class="{p}-{cls}"><path d="M0 0 L0 -430" stroke="#2a1c14" stroke-width="8" stroke-linecap="round"/>'
+              f'<g class="{p}-flg"><path d="M4 -428 L150 -420 L150 -380 L4 -388Z" fill="#f2c14e"/><path d="M4 -388 L150 -380 L150 -340 L4 -348Z" fill="#2a5fb0"/><path d="M4 -348 L150 -340 L150 -300 L4 -308Z" fill="#c4302b"/></g></g></g>')
+    return g

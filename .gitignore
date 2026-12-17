@@ -208,3 +208,13 @@ videos/kerepakupai-meru/renders/snap*/
 videos/kerepakupai-meru/renders/final/
 videos/kerepakupai-meru/renders/final_chk/
 videos/kerepakupai-meru/renders/*.log
+videos/loca-luz-caraballo/.hyperframes/
+videos/loca-luz-caraballo/node_modules/
+videos/loca-luz-caraballo/renders/*.mp4
+videos/loca-luz-caraballo/renders/work-*/
+videos/loca-luz-caraballo/renders/.*hf-transaction-*/
+videos/loca-luz-caraballo/assets/audio/el/master.wav
+videos/loca-luz-caraballo/renders/snap*/
+videos/loca-luz-caraballo/renders/final/
+videos/loca-luz-caraballo/renders/final_chk/
+videos/loca-luz-caraballo/renders/*.log
