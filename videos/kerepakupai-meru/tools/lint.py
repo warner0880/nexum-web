@@ -21,6 +21,10 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
       PADRE (locales), no de la escena. Si el origen coincide con la traslación acumulada de los ancestros (≈ el ancla del grupo en la escena)
       casi seguro debía ser "0 0" (en el ep. 10 un «puff» con svgOrigin "770 1470" dentro de un grupo trasladado a (770,1470) dibujó una mancha
       amarilla gigante).
+  W9  (ep. 17) cámara `#sNN-cam` que se sale del encuadre: con zoom z (origen 540,1190) el desplazamiento debe cumplir |x| ≤ 540·(z−1) y
+      −730·(z−1) ≤ y ≤ 1190·(z−1); si no, queda una franja negra (ep. 16, s07: x 0→−40 con z 1,0→1,16). `CAMAT()` ya lo recorta solo.
+  W10 (ep. 17) tween de x/y sobre un `<g id=… transform="translate(tx,ty)">` con valores muy lejos de esa traslación: GSAP pisa el translate y el grupo salta
+      (ep. 12 el cacique dormido, ep. 16 la moneda de s28). Envuélvelo en un <g> exterior sin transform (o usa MV/MOVE).
 Devuelve la lista de problemas; build.py imprime y, si hay errores E*, termina con código 2 (salvo --force)."""
 import glob, os, re
 from html.parser import HTMLParser
@@ -85,6 +89,41 @@ def _w7(html, tweens, sid, issues):
                     issues.append(("W", sid, "W7", "%s: svgOrigin \"%d %d\" parece estar en coordenadas de escena, pero el elemento vive dentro de un grupo trasladado a (%d,%d): svgOrigin va en coordenadas del padre (¿\"0 0\"?)" % (t, ox, oy, tx, ty)))
 
 
+def _num(txt, key):
+    m = re.search(r'"%s":\s*(-?[0-9.]+)' % key, txt or "")
+    return float(m.group(1)) if m else None
+
+
+def _w9(html, tweens, sid, issues):
+    """W9: cámara fuera del encuadre (franja negra). Revisa los dos extremos de cada tween de escala sobre #sNN-cam."""
+    for kind, sel, a, b, pos in tweens:
+        if sel.strip('"') != "#%s-cam" % sid: continue
+        for part in (a, b):
+            z = _num(part, "scale")
+            if z is None or z <= 1.0001: continue
+            x, y = _num(part, "x") or 0.0, _num(part, "y") or 0.0
+            if abs(x) > 540 * (z - 1) + 3 or y > 1190 * (z - 1) + 3 or y < -730 * (z - 1) - 3:
+                issues.append(("W", sid, "W9", "cámara z=%.2f con x=%d y=%d se sale del encuadre (|x| ≤ %d, %d ≤ y ≤ %d): usa CAMAT() o ajusta" % (z, x, y, 540 * (z - 1), -730 * (z - 1), 1190 * (z - 1))))
+                return
+
+
+def _w10(html, tweens, sid, issues):
+    """W10: tween de x/y sobre un <g transform=translate(tx,ty)> con valores lejos de esa traslación (GSAP pisa el translate y el grupo salta)."""
+    seen = set()
+    for kind, sel, a, b, pos in tweens:
+        sel = sel.strip('"')
+        if not sel.startswith("#") or sel.endswith("-cam") or sel in seen: continue
+        el = sel[1:]
+        if el.endswith("-mv") or el.endswith("-sc"): continue
+        m = re.search(r'<g id="%s" transform="translate\(\s*(-?[0-9.]+)[ ,]+(-?[0-9.]+)\s*\)' % re.escape(el), html)
+        if not m: continue
+        tx, ty = float(m.group(1)), float(m.group(2))
+        for part in (a, b):
+            x, y = _num(part, "x"), _num(part, "y")
+            if (x is not None and abs(tx) > 250 and abs(x - tx) > 250 and abs(x) < abs(tx) * .5) or (y is not None and abs(ty) > 250 and abs(y - ty) > 250 and abs(y) < abs(ty) * .5):
+                seen.add(sel); issues.append(("W", sid, "W10", "%s lleva translate(%d,%d) y se le tweenea x/y cerca de 0: GSAP pisa el translate (envuélvelo en un <g> sin transform)" % (sel, tx, ty))); break
+
+
 def _title_times(html, sid):
     """(entrada, salida) del título de la escena: entrada = primer tween con opacity 0 de partida sobre #sid-t / #sid-w* / #sid-title / #sid-lab;
     salida = primer tween que lleva ese contenedor a opacity 0 (None si nunca se apaga). (None, None) si la escena no tiene título."""
@@ -136,6 +175,8 @@ def run(folder="compositions", durs=None):
             if not any(("-cam" in t) for t in targets) and kind != "set": motion += 1
         if motion < 4: issues.append(("W", sid, "W1", "escena casi estática (%d tweens)" % motion))
         _w7(html, tweens, sid, issues)
+        _w9(html, tweens, sid, issues)
+        _w10(html, tweens, sid, issues)
         # títulos de dos líneas: line-height efectivo (último declarado) y nº de <span> del contenedor
         for cid in set(re.findall(r'<div id="([\w-]+)">\s*<span', html)):
             body = re.search(r'<div id="%s">(.*?)</div>' % re.escape(cid), html, re.S)
