@@ -22,7 +22,7 @@ def s02():
 # ---------------------------------------------------------------- 3 · y terminan de rodillas
 def s03():
     p = "s03"; d = DUR[p]
-    s = BG_YARE(p, "fiesta", 3, 1080, None, (540, 1130, .8), scr=.5)
+    s = BG_YARE(p, "fiesta", 3, 1080, None, (540, 1130, .8), scr=.62) + scrim(p, 230, 480, .5, "#101830")
     s += diablos_fila(p, 1440, 6, 7, .8, "kn", 0, 1080, .1, True, "up", False, 10) + arrodillado(f"{p}a", p, 540, 1830, 1.55, 1, None, mask=0, bow=0)
     html, css, jn = NOMBRE(p, "DE RODILLAS", 292, 130, "#ffcf6e", T(p, 0, 15, -.1), d - .5)
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + BGYJS(p, d, False) + FT(f".{p}-kn", {"opacity": 0, "y": -40}, {"opacity": 1, "y": 0, "duration": .35, "ease": "bounce.out", "stagger": .1, "immediateRender": False}, T(p, 0, 14, 0))

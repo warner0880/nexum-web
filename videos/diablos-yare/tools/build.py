@@ -1402,7 +1402,7 @@ def s02():
 # ---------------------------------------------------------------- 3 · y terminan de rodillas
 def s03():
     p = "s03"; d = DUR[p]
-    s = BG_YARE(p, "fiesta", 3, 1080, None, (540, 1130, .8), scr=.5)
+    s = BG_YARE(p, "fiesta", 3, 1080, None, (540, 1130, .8), scr=.62) + scrim(p, 230, 480, .5, "#101830")
     s += diablos_fila(p, 1440, 6, 7, .8, "kn", 0, 1080, .1, True, "up", False, 10) + arrodillado(f"{p}a", p, 540, 1830, 1.55, 1, None, mask=0, bow=0)
     html, css, jn = NOMBRE(p, "DE RODILLAS", 292, 130, "#ffcf6e", T(p, 0, 15, -.1), d - .5)
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + BGYJS(p, d, False) + FT(f".{p}-kn", {"opacity": 0, "y": -40}, {"opacity": 1, "y": 0, "duration": .35, "ease": "bounce.out", "stagger": .1, "immediateRender": False}, T(p, 0, 14, 0))
@@ -1705,7 +1705,7 @@ def s32():
 # ---------------------------------------------------------------- 33 · frente a la iglesia, el diablo más grande
 def s33():
     p = "s33"; d = DUR[p]
-    s = BG_YARE(p, "amber", 33, 1080, None, (540, 1120, .86), scr=.3) + glowc(p, 540, 1500, 520, "#ffcf7a", .4, 1, "gl")
+    s = BG_YARE(p, "amber", 33, 1080, None, (540, 1120, .86), scr=.55) + glowc(p, 540, 1500, 520, "#ffcf7a", .4, 1, "gl")
     s += diablos_fila(p, 1480, 7, 33, .68, "dza", 20, 1060, .1, False, "up", False, 8)
     s += MV(f"{p}b", danzante(f"{p}b", p, 0, 0, 1.0, "front", "calm", 1, "amber", mi=1, nh=7))
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + BGYJS(p, d, True, 3) + DZJS(p, d, "dza", 10, .34) + FLK(f".{p}-gl", d, .6, 1.0, .14, 33)
@@ -1715,7 +1715,7 @@ def s33():
 # ---------------------------------------------------------------- 34 · se tiró al suelo, boca abajo
 def s34():
     p = "s34"; d = DUR[p]
-    s = BG_YARE(p, "amber", 33, 1080, None, (540, 1120, .86), scr=.3) + diablos_fila(p, 1480, 7, 33, .68, "dza", 20, 1060, .1, False, "up", False, 8)
+    s = BG_YARE(p, "amber", 33, 1080, None, (540, 1120, .86), scr=.55) + diablos_fila(p, 1480, 7, 33, .68, "dza", 20, 1060, .1, False, "up", False, 8)
     s += f'<g id="{p}-fall">' + MV(f"{p}b", danzante(f"{p}b", p, 0, 0, 1.0, "front", "calm", 1, "amber", mi=1, nh=7)) + '</g>'
     s += f'<g id="{p}-pr" opacity="0">' + MV(f"{p}d", prono(f"{p}dd", p, 0, 0, 1.0, 1, "amber", 1)) + '</g>'
     s += "".join(glowc(p, 540 + dx, 1800, 110, "#c8a070", .55, 30 + k, f"dust{k}") for k, dx in enumerate((-250, 0, 250)))
@@ -1808,7 +1808,7 @@ def s42():
 # ---------------------------------------------------------------- 43 · bailaba por él (el diablo grande baila, el niño ríe frente a la iglesia)
 def s43():
     p = "s43"; d = DUR[p]
-    s = BG_YARE(p, "amber", 43, 1080, None, (540, 1120, .86), scr=.3) + glowc(p, 540, 1500, 560, "#ffcf7a", .5, 1, "gl")
+    s = BG_YARE(p, "amber", 43, 1080, None, (540, 1120, .86), scr=.55) + glowc(p, 540, 1500, 560, "#ffcf7a", .5, 1, "gl")
     s += MV(f"{p}b", danzante(f"{p}b", p, 0, 0, 1.0, "front", "calm", 1, "amber", mi=1, nh=7)) + MV(f"{p}n", NINO(f"{p}n", p, 0, 0, 1.0, "amber", "laugh"))
     hs, hj = HEARTS(p, 5, 300, 800, 1250, .2, d - .3, 43)
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + BGYJS(p, d, True, 3) + FLK(f".{p}-gl", d, .6, 1.0, .14, 45) + hj
