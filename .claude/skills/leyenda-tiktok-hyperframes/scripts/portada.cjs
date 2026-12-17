@@ -8,6 +8,7 @@
  * --sub    subtítulo dorado bajo el título       --ep  número de episodio
  * --set    id=transform (repetible): coloca la figura sin GSAP (translate en `{i}-mv`, scale en `{i}-sc`)
  * --show   id (repetible): muestra (opacity 1) un elemento que la escena revela con GSAP (ep. 16: la Virgen de s07 nace con opacity 0)
+ * --hidecls  clase (repetible, ep. 19): oculta todos los elementos con esa clase (banderines `.ban`, nubes… que no tienen id y estorban al título)
  * --hide   id (repetible): oculta TODOS los elementos con ese id (opacity 0; ignora degradados con el mismo id, ep. 14)   --size  tamaño del título (196)   --scale 1|2  (2 = PNG 2160x3840)
  * Para ver la portada: Read del PNG. La fuente Oswald la cachea HyperFrames en ~/.cache/hyperframes/fonts/oswald (woff2). */
 const { chromium } = require('playwright');
@@ -35,10 +36,11 @@ const tmp = path.join(os.tmpdir(), 'portada-' + process.pid + '.html'); fs.write
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: SCALE });
   await pg.goto('file://' + tmp); await pg.evaluate(() => document.fonts.ready);
-  await pg.evaluate(([sets, hides, shows]) => {
+  await pg.evaluate(([sets, hides, shows, hidecls]) => {
     sets.forEach(s => { const [id, tr] = [s.slice(0, s.indexOf('=')), s.slice(s.indexOf('=') + 1)]; const es = document.querySelectorAll('[id="' + id + '"]'); if (es.length) es.forEach(e => e.setAttribute('transform', tr)); else console.log('sin id', id); });
     shows.forEach(id => { document.querySelectorAll('[id="' + id + '"]').forEach(e => { const t = e.tagName.toLowerCase(); if (t !== 'radialgradient' && t !== 'lineargradient') e.setAttribute('opacity', '1'); }); });
     hides.forEach(id => { document.querySelectorAll('[id="' + id + '"]').forEach(e => { if (e.tagName.toLowerCase() !== 'radialgradient' && e.tagName.toLowerCase() !== 'lineargradient') e.setAttribute('opacity', '0'); }); });
-  }, [get('set'), get('hide'), get('show')]);
+    hidecls.forEach(c => document.querySelectorAll('.' + c).forEach(e => e.setAttribute('opacity', '0')));
+  }, [get('set'), get('hide'), get('show'), get('hidecls')]);
   await pg.waitForTimeout(400); fs.mkdirSync(path.dirname(out), { recursive: true }); await pg.screenshot({ path: out }); await b.close(); fs.unlinkSync(tmp); console.log('portada:', out);
 })();
