@@ -198,3 +198,13 @@ videos/virgen-coromoto/renders/snap*/
 videos/virgen-coromoto/renders/final/
 videos/virgen-coromoto/renders/final_chk/
 videos/virgen-coromoto/renders/*.log
+videos/kerepakupai-meru/.hyperframes/
+videos/kerepakupai-meru/node_modules/
+videos/kerepakupai-meru/renders/*.mp4
+videos/kerepakupai-meru/renders/work-*/
+videos/kerepakupai-meru/renders/.*hf-transaction-*/
+videos/kerepakupai-meru/assets/audio/el/master.wav
+videos/kerepakupai-meru/renders/snap*/
+videos/kerepakupai-meru/renders/final/
+videos/kerepakupai-meru/renders/final_chk/
+videos/kerepakupai-meru/renders/*.log
