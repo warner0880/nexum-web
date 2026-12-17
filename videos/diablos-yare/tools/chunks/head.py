@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera index.html y compositions/*.html de 'La Loca Luz Caraballo' (9:16, episodio 18, sexto de Venezuela, registro TERROR trágico: ~99 s, con minihistoria; se renderiza en FHD 1080x1920 con tools/render.sh).  Uso: python3 tools/build.py [--audio] [--force]"""
+"""Genera index.html y compositions/*.html de 'Los Diablos Danzantes de Yare' (9:16, episodio 19, séptimo de Venezuela, registro NO TERROR: ~99,6 s, con minihistoria; se renderiza en FHD 1080x1920 con tools/render.sh).  Uso: python3 tools/build.py [--audio] [--force]"""
 import json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
@@ -14,7 +14,7 @@ for i, d in enumerate(D):
     starts.append(round(t, 3)); t += d + 0.42 + GAP.get(i, 0)
 EL = json.load(open("tools/el.json")) if os.path.exists("tools/el.json") else None   # narración continua importada (el_import.py)
 if EL: starts = EL["starts"]
-END = round(starts[-1] + D[-1] + 4.8, 2)     # cola de 4,8 s (ep. 18: la voz dura 93,9 s; la tarjeta final queda ≈ 98,8 s)
+END = round(starts[-1] + D[-1] + 4.8, 2)     # cola de 4,8 s (ep. 19: la voz dura 94,76 s; la tarjeta final queda ≈ 99,6 s)
 def at(l, f=0.0): return starts[l] + D[l] * f
 
 
@@ -23,24 +23,22 @@ def W(l, k): return round(WORDS[l][k][1] / D[l], 4)          # fracción de la l
 def F(l, k, off=0.0): return round((WORDS[l][k][1] + off) / D[l], 4)   # ... con un desfase en segundos
 def AFT(l, off): return round(1 + off / D[l], 4)                 # fracción de la línea l que cae 'off' s después de que termina
 def wk(l, w): return next(k for k, x in enumerate(LINES[l].split()) if x.lower().strip('.,…¿?:;').startswith(w))   # índice de la palabra que empieza por w (primera coincidencia)
-SCENE_DEF = [("s01",0,0),("s02",0,W(0,11)),                                  # gancho: en el páramo una mujer te pregunta por sus hijos · piensa bien qué respondes
-             ("s03",1,0),("s04",1,W(1,7)),("s05",1,W(1,11)),               # los páramos de Mérida (mapa) · entre Timotes y Apartaderos · vivió Luz Caraballo
-             ("s06",2,0),("s07",2,W(2,9)),("s08",2,W(2,12)),               # su marido y sus hijos se fueron · a la guerra de independencia · ella se quedó esperando
-             ("s09",3,0),("s10",3,W(3,7)),("s11",3,W(3,10)),               # llegaron los soldados del rey · persiguiendo a Bolívar · «¿Por dónde se fue?»
-             ("s12",4,0),("s13",4,W(4,4)),                                  # Luz levantó el brazo · y señaló el camino equivocado
-             ("s14",5,0),("s15",5,W(5,3)),                                  # Bolívar se salvó · pero a ella nadie le devolvió a los suyos
-             ("s16",6,0),("s17",6,W(6,3)),("s18",6,W(6,6)),               # esperó tanto · perdió la razón · la gente empezó a llamarla «la loca»
-             ("s19",7,0),("s20",7,W(7,6)),("s21",7,W(7,10)),               # aún camina el páramo · de Chachopo a Apartaderos · llamando a sus hijos entre la niebla
-             ("s22",8,0),("s23",8,W(8,3)),                                  # si te acercas · te mira como si buscara en tu cara la de ellos
-             ("s24",9,0),("s25",9,W(9,8)),("s26",9,W(9,14)),               # el poeta Andrés Eloy Blanco la volvió poema · en Apartaderos una estatua · alza el brazo señalando el horizonte
-             ("s27",10,0),("s28",10,W(10,4)),                               # nadie sabe si existió · pero en el páramo todavía se oye su voz
-             ("s29",11,0),("s30",11,W(11,6)),("s31",11,W(11,10)),         # MINIHISTORIA · un arriero cruzaba el páramo · cayó la niebla
-             ("s32",12,0),("s33",12,W(12,6)),("s34",12,W(12,15)),         # una voz llamaba nombres de hombre · de la niebla salió una anciana · «¿Ha visto a mis hijos?»
-             ("s35",13,0),("s36",13,W(13,6)),                               # «No, señora.» ella lo miró largo · «¿Y a usted alguien lo espera?»
-             ("s37",14,0),("s38",14,W(14,2)),("s39",14,W(14,6)),         # «Mi madre.» · «Entonces vuelva…» · que a mí ya no me espera nadie
-             ("s40",15,0),("s41",15,W(15,5)),("s42",15,W(15,13)),         # al amanecer lo hallaron vivo · envuelto en una ruana que no era suya · todavía tibia
-             ("s43",16,0),                                                  # ¿quién te espera en casa?
-             ("s44",17,0)]                                                  # cierre: Sígueme
+SCENE_DEF = [("s01",0,0),("s02",0,W(0,6)),("s03",0,W(0,14)),                # gancho: máscara · los diablos salen a bailar por las calles · y terminan de rodillas
+             ("s04",1,0),("s05",1,W(1,6)),                                  # jueves de Corpus Christi · en San Francisco de Yare, Miranda (mapa)
+             ("s06",2,0),("s07",2,W(2,4)),("s08",2,W(2,7)),("s09",2,W(2,10)),   # hombres de rojo · máscaras de cuernos · cruces y rosarios · maracas y tambores
+             ("s10",3,0),("s11",3,W(3,3)),("s12",3,W(3,11)),               # los promeseros · le pidió un favor al Santísimo · baila para cumplir su promesa
+             ("s13",4,0),("s14",4,W(4,10)),("s15",4,W(4,18)),("s16",4,W(4,22)),   # promesa por la lluvia · cura sin fieles · «Si no hay creyentes…» · vendrán los diablos
+             ("s17",5,0),("s18",5,W(5,7)),                                  # piden permiso al párroco · los rocía con agua bendita
+             ("s19",6,0),("s20",6,W(6,4)),("s21",6,W(6,10)),("s22",6,W(6,16)),   # bailan hasta la iglesia · el sacerdote muestra el Santísimo · uno a uno · se arrodillan
+             ("s23",7,0),("s24",7,W(7,8)),                                  # se postran boca abajo · el bien venciendo al mal
+             ("s25",8,0),("s26",8,W(8,10)),                                 # siempre de frente al Santísimo · la espalda a la gente
+             ("s27",9,0),("s28",9,W(9,8)),                                  # 2012 UNESCO · patrimonio de la humanidad
+             ("s29",10,0),("s30",10,W(10,4)),("s31",10,W(10,12)),("s32",10,W(10,16)),   # MINIHISTORIA · el niño que les temía · siguió a su padre · lo perdió entre las máscaras
+             ("s33",11,0),("s34",11,W(11,8)),("s35",11,W(11,14)),("s36",11,W(11,18)),("s37",11,W(11,20)),   # frente a la iglesia · el más grande se tiró · el niño vio · sus manos · las de su padre
+             ("s38",12,0),("s39",12,W(12,4)),("s40",12,W(12,9)),("s41",12,W(12,15)),   # su madre le contó · cuando naciste · tu papá prometió · si te quedabas
+             ("s42",13,0),("s43",13,W(13,6)),                               # el diablo más temido de Yare · bailaba por él
+             ("s44",14,0),                                                  # ¿quién prometió algo por ti?
+             ("s45",15,0)]                                                  # cierre: Sígueme
 ST, DUR = {}, {}
 for k, (sid, l, f) in enumerate(SCENE_DEF):
     ST[sid] = 0.0 if k == 0 else round(at(l, f) - 0.3, 3)
