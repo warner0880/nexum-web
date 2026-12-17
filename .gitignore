@@ -218,3 +218,13 @@ videos/loca-luz-caraballo/renders/snap*/
 videos/loca-luz-caraballo/renders/final/
 videos/loca-luz-caraballo/renders/final_chk/
 videos/loca-luz-caraballo/renders/*.log
+videos/diablos-yare/.hyperframes/
+videos/diablos-yare/node_modules/
+videos/diablos-yare/renders/*.mp4
+videos/diablos-yare/renders/work-*/
+videos/diablos-yare/renders/.*hf-transaction-*/
+videos/diablos-yare/assets/audio/el/master.wav
+videos/diablos-yare/renders/snap*/
+videos/diablos-yare/renders/final/
+videos/diablos-yare/renders/final_chk/
+videos/diablos-yare/renders/*.log
