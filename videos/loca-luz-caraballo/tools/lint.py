@@ -25,6 +25,9 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
       −730·(z−1) ≤ y ≤ 1190·(z−1); si no, queda una franja negra (ep. 16, s07: x 0→−40 con z 1,0→1,16). `CAMAT()` ya lo recorta solo.
   W10 (ep. 17) tween de x/y sobre un `<g id=… transform="translate(tx,ty)">` con valores muy lejos de esa traslación: GSAP pisa el translate y el grupo salta
       (ep. 12 el cacique dormido, ep. 16 la moneda de s28). Envuélvelo en un <g> exterior sin transform (o usa MV/MOVE).
+  W11 (ep. 18) trazo que se dibuja con `pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"`: el extremo redondo del guion de longitud 0 deja un punto visible
+      (el `check` avisa `svg_round_cap_hidden_dash`; en la hoja del poeta quedaban puntitos tras borrar los renglones). Usa `stroke-dasharray="1 1.2"` con
+      `stroke-dashoffset="1.1"` (y anima 1,1→0; para borrar, −1,1 y `opacity:0`).
 Devuelve la lista de problemas; build.py imprime y, si hay errores E*, termina con código 2 (salvo --force)."""
 import glob, os, re
 from html.parser import HTMLParser
@@ -238,6 +241,9 @@ def run(folder="compositions", durs=None):
             lum = (int(fill.group(1)[0:2], 16) * .299 + int(fill.group(1)[2:4], 16) * .587 + int(fill.group(1)[4:6], 16) * .114) / 255
             if 6 <= r_ <= 45 and 830 <= cy <= 1030 and lum > .78 and op >= .6:
                 issues.append(("W", sid, "W8", "pieza clara (r=%g, y=%d, relleno #%s) bajo los subtítulos: muévela o atenúala" % (r_, cy, fill.group(1)))); break
+        # W11: trazo oculto con dasharray 1 / dashoffset 1 (pathLength=1): su extremo redondo pinta un punto
+        if re.search(r'<path\b[^>]*pathLength="1"[^>]*stroke-dasharray="1"[^>]*stroke-dashoffset="1"', html) or re.search(r'<path\b[^>]*stroke-dasharray="1"[^>]*stroke-dashoffset="1"[^>]*pathLength="1"', html):
+            issues.append(("W", sid, "W11", "trazo oculto con stroke-dasharray=1/dashoffset=1: el extremo redondo pinta un punto; usa dasharray «1 1.2» y dashoffset 1.1"))
         # zona segura de texto fijo
         for m in re.finditer(r'(#[\w-]+)\s*\{[^}]*position:\s*absolute[^}]*top:\s*(-?\d+)px[^}]*font-size:\s*(\d+)px', html):
             sel, top, fs = m.group(1), int(m.group(2)), int(m.group(3))
