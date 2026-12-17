@@ -1157,14 +1157,14 @@ def cenit_diablos(p, cx, cy, n_cols=4, n_rows=3, dx=190, dy=250, seed=3, cls="cz
 # =========================================================== EP. 19 (2.ª parte): custodia, iglesia de Yare, pueblo en fiesta, sacerdote, familia
 def custodia(i, x=0, y=0, s=1.0, rays=True, glow=True, p=None, gold="#f2c14e", dk="#b5873a"):
     """custodia (ostensorio): sol de oro con hostia blanca, tallo y base; el sol = (0,0). Rayos {i}-rays (giran), brillo {i}-gl, hostia {i}-host"""
-    g = f'<g id="{i}" transform="translate({x},{y}) scale({s})">'
+    g = f'<g id="{i}-w"><g id="{i}" transform="translate({x},{y}) scale({s})">'
     if glow and p: g += f'<circle id="{i}-gl" cx="0" cy="0" r="300" fill="url(#{p}-gold)" opacity=".75"/>'
     if rays:
         g += f'<g id="{i}-rays">' + "".join(f'<path transform="rotate({k * 15})" d="M-{6 if k % 2 else 9} -70 L0 -{150 if k % 2 == 0 else 112} L{6 if k % 2 else 9} -70Z" fill="{gold}" stroke="{dk}" stroke-width="2"/>' for k in range(24)) + '</g>'
     g += (f'<circle r="72" fill="{gold}" stroke="{dk}" stroke-width="5"/><circle r="60" fill="none" stroke="#fff3c0" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>'
           f'<circle id="{i}-host" r="42" fill="#fffdf4"/><circle r="42" fill="none" stroke="{dk}" stroke-width="4"/><path d="M-4 -26 h8 v14 h14 v8 h-14 v26 h-8 v-26 h-14 v-8 h14z" fill="{gold}" opacity=".85"/>'
           f'<rect x="-9" y="70" width="18" height="86" rx="5" fill="{gold}" stroke="{dk}" stroke-width="3"/><ellipse cx="0" cy="104" rx="22" ry="12" fill="{gold}" stroke="{dk}" stroke-width="3"/>'
-          f'<path d="M-44 190 Q0 152 44 190 L52 202 Q0 208 -52 202Z" fill="{gold}" stroke="{dk}" stroke-width="3"/><circle cx="0" cy="-76" r="0" fill="{gold}"/></g>')
+          f'<path d="M-44 190 Q0 152 44 190 L52 202 Q0 208 -52 202Z" fill="{gold}" stroke="{dk}" stroke-width="3"/><circle cx="0" cy="-76" r="0" fill="{gold}"/></g></g>')
     return g
 
 def _tile(x0, y0, x1, y1, col, dk, n=7):
@@ -1336,6 +1336,164 @@ def globo_patrimonio(p, cx, cy, r=250, cls="gp"):
 def cruz_svg(x, y, s=1.0, col="#fff3d6", st="#2a0e0a", cls=None):
     c = f' class="{cls}"' if cls else ""
     return f'<g{c} transform="translate({x},{y}) scale({s})"><path d="M-14 -70 h28 v36 h36 v28 h-36 v100 h-28 v-100 h-36 v-28 h36z" fill="{col}" stroke="{st}" stroke-width="4" stroke-linejoin="round"/></g>'
+
+
+# =========================================================== EP. 19 (3.ª parte): ayudantes de escena
+def MAR(p, d, per=.14, deg=16):
+    """maracas en las manos de un diablo con los brazos en alto (para person(hold=...)); devuelve (svg, js). Brazos en alto: ARMS(i, 158, -158)"""
+    hold = "".join(f'<g class="{p}-mar{k}"><g transform="translate({sx * 93},-312) rotate({sx * 14}) scale(.56)">{maraca(0, 0, 1.0, 0)}</g></g>' for k, sx in ((0, -1), (1, 1)))
+    js = "".join(FT(f".{p}-mar{k}", {"rotation": -deg, "svgOrigin": f"{sx * 93} -312"}, {"rotation": deg, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per))}, 0) for k, sx in ((0, -1), (1, 1)))
+    return hold, js
+
+def ARMSUP(i): return ARMS(i, 158, -158)
+
+def KNEELSEQ(p, k0, x, y, s, n, t0, gap=.3, mi0=0, cls="ks"):
+    """n diablos de pie que se arrodillan uno a uno (cada hueco = de pie .{p}-{cls}s{k} → arrodillado .{p}-{cls}k{k}); x = lista de posiciones"""
+    svg = ""; js = ""
+    for k in range(n):
+        svg += f'<g transform="translate({x[k]},{y}) scale({s})"><g class="{p}-{cls}s{k}">{_dz_mini((mi0 + k) % 5, arms="up")}</g><g class="{p}-{cls}k{k}" opacity="0">{_dz_mini((mi0 + k) % 5, kneel=True)}</g></g>'
+        ta = round(t0 + k * gap, 3)
+        js += TO(f".{p}-{cls}s{k}", {"opacity": 0, "duration": .08}, ta) + FT(f".{p}-{cls}k{k}", {"opacity": 0, "y": -50}, {"opacity": 1, "y": 0, "duration": .3, "ease": "bounce.out", "immediateRender": False}, ta)
+    return svg, js
+
+def adoquines(p, x0, y0, x1, y1, size=84, seed=3, cols=("#c8b68e", "#b6a47c", "#a89570"), hl="#efe3c4", base="#8a7a5c"):
+    """suelo empedrado visto desde arriba (cenital): rejilla de adoquines redondeados"""
+    r = R(seed); o = f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" fill="{base}"/>'; yy = y0; row = 0
+    while yy < y1:
+        xx = x0 - (size / 2 if row % 2 else 0)
+        while xx < x1:
+            w = size * r.uniform(.86, 1.0); h = size * r.uniform(.78, .92)
+            o += f'<rect x="{xx + 3:.0f}" y="{yy + 3:.0f}" width="{w - 6:.0f}" height="{h - 6:.0f}" rx="{size * .22:.0f}" fill="{r.choice(cols)}"/><path d="M{xx + 10:.0f} {yy + 12:.0f} Q{xx + w / 2:.0f} {yy + 4:.0f} {xx + w - 12:.0f} {yy + 12:.0f}" stroke="{hl}" stroke-opacity=".4" stroke-width="3" fill="none" stroke-linecap="round"/>'
+            xx += size
+        yy += size * .86; row += 1
+    return o
+
+def LLUVIA(p, n=44, seed=4, col="#cfe6ff", cls="rn"):
+    """gotas de lluvia diagonales (cada una = <g transform><g class=p-cls>)"""
+    r = R(seed); o = ""
+    for k in range(n): o += f'<g transform="translate({r.randint(-60, 1100)},{r.randint(-120, 1700)})"><g class="{p}-{cls}" opacity="0"><path d="M0 0 L-9 46" stroke="{col}" stroke-width="4" stroke-linecap="round" opacity=".8"/></g></g>'
+    return o
+
+def LLUVIAJS(p, t0, d, cls="rn", per=.8, fall=1900):
+    n = max(1, int((d - t0) / per))
+    return (FT(f".{p}-{cls}", {"opacity": 0, "y": -140}, {"opacity": 1, "duration": .01, "immediateRender": True}, t0)
+            + FT(f".{p}-{cls}", {"y": -140, "x": 40}, {"y": fall, "x": -160, "duration": per, "ease": "none", "repeat": n, "stagger": {"each": .02, "from": "random"}}, t0))
+
+def GLOWBOX(p, cx, cy, r, col="#ffd27a", op=.5, k=0, cls="gl"): return glowc(p, cx, cy, r, col, op, k, cls)
+# =========================================================== ESCENAS 1–12 · el gancho, el jueves de Corpus en Yare, el traje y la máscara, los promeseros
+# ---------------------------------------------------------------- 1 · la máscara en primer plano (gancho)
+def s01():
+    p = "s01"; d = DUR[p]
+    s = BG_YARE(p, "fiesta", 1, 1080, (900, 700, 56), (540, 1130, .78), scr=.45) + glowc(p, 540, 1350, 560, "#ffd27a", .55, 1, "gl")
+    s += MV(f"{p}m", mascara(f"{p}mm", 0, 0, 1.0, 0))
+    html, css = TITLE2(p, "LOS DIABLOS", "QUE SE ARRODILLAN", 292, 100, "#f6f1de", "#ffcf6e")
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 10) + BGYJS(p, d) + MOVE(f"{p}m", 540, 540, 0, .55, 1390, 1390, .7, 1.4, "back.out(1.5)") + MOVE(f"{p}m", 540, 540, .55, d, 1390, 1390, 1.4, 1.52, "none", False)
+    js += SWAY(f"#{p}mm", 3, d, "0 0") + FLK(f".{p}-gl", d, .6, 1.0, .14, 1) + TIN(f"#{p}-t", .15, d - .5)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 2 · los diablos salen a bailar por las calles
+def s02():
+    p = "s02"; d = DUR[p]
+    s = BG_YARE(p, "fiesta", 2, 1080, (170, 690, 56), None, scr=.5)
+    s += diablos_fila(p, 1380, 8, 5, .62, "dz", -10, 1090, .12, False, "up", False, 10) + diablos_fila(p, 1540, 6, 6, .86, "dza", 0, 1080, .12, False, "up", False, 12)
+    s += MV(f"{p}a", danzante(f"{p}a", p, 0, 0, 1.0, "front", "calm", 1, None, 0)) + MV(f"{p}b", danzante(f"{p}b", p, 0, 0, 1.0, "front", "calm", 1, None, 1))
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 20) + BGYJS(p, d) + DZJS(p, d, "dz", 12, .32) + DZJS(p, d, "dza", 14, .36, .1)
+    js += MOVE(f"{p}a", 250, 330, 0, d, 1800, 1800, 1.25, 1.25) + LEGS(f"{p}a", d, .5, 16, 0, bob=8) + MOVE(f"{p}b", 830, 760, 0, d, 1810, 1810, 1.3, 1.3) + LEGS(f"{p}b", d, .46, 16, .1, bob=8)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 3 · y terminan de rodillas
+def s03():
+    p = "s03"; d = DUR[p]
+    s = BG_YARE(p, "fiesta", 3, 1080, None, (540, 1130, .8), scr=.5)
+    s += diablos_fila(p, 1440, 6, 7, .8, "kn", 0, 1080, .1, True, "up", False, 10) + arrodillado(f"{p}a", p, 540, 1830, 1.55, 1, None, mask=0, bow=0)
+    html, css, jn = NOMBRE(p, "DE RODILLAS", 292, 130, "#ffcf6e", T(p, 0, 15, -.1), d - .5)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + BGYJS(p, d, False) + FT(f".{p}-kn", {"opacity": 0, "y": -40}, {"opacity": 1, "y": 0, "duration": .35, "ease": "bounce.out", "stagger": .1, "immediateRender": False}, T(p, 0, 14, 0))
+    js += FT(f"#{p}a-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 16, "duration": .7, "ease": "power2.inOut", "immediateRender": False}, T(p, 0, 16, 0)) + jn
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 4 · el jueves de Corpus Christi (la custodia)
+def s04():
+    p = "s04"; d = DUR[p]
+    s = BG_YARE(p, "fiesta", 4, 1080, (170, 700, 56), (540, 1130, .78), scr=.35) + glowc(p, 540, 1400, 560, "#ffd27a", .6, 2, "gl") + custodia(f"{p}c", 540, 1400, 1.7, True, True, p)
+    html, css = TITLE2(p, "JUEVES DE", "CORPUS CHRISTI", 292, 104, "#f6f1de", "#ffe08a")
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + BGYJS(p, d) + FT(f"#{p}c-rays", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 30, "duration": d, "ease": "none"}, 0) + FLK(f".{p}-gl", d, .7, 1.0, .14, 4)
+    js += FT(f"#{p}c-w", {"opacity": 0, "scale": .8, "svgOrigin": "540 1400"}, {"opacity": 1, "scale": 1, "duration": .5, "ease": "back.out(1.5)", "immediateRender": False}, .1) + TIN(f"#{p}-t", .2, d - .5)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 5 · en San Francisco de Yare, Miranda (mapa)
+def s05():
+    p = "s05"; d = DUR[p]
+    s = defs(p, "night") + sky(p, "night") + stars(p, 5, 60, 900) + glowc(p, 540, 1420, 700, "#2a8f8a", .3, 0, "mg")
+    m, (px, py) = mapa_ve(p, 540, 1420, 70, pin=(-66.85, 10.18))
+    s += m + f'<g class="{p}-pm">{mascara(f"{p}pm", px, py - 62, .2, 0)}</g>'
+    html, css = TITLE2(p, "SAN FRANCISCO", "DE YARE", 292, 104, "#f6f1de", "#ffe08a")
+    js = CAMAT(p, px, py, 1.0, 1.3, px, py, 540, 1190) + PULSE(f".{p}-mg", d, .5, 1.0) + RINGS_JS(p, px, py, .25, 3, .45, 1.6, 5, .8, "pr") + TIN(f"#{p}-t", .25, d - .5)
+    js += FT(f".{p}-pin", {"scale": .2, "opacity": 0, "svgOrigin": f"{px:.0f} {py:.0f}"}, {"scale": 1, "opacity": 1, "duration": .5, "ease": "back.out(2)", "immediateRender": False}, .15)
+    js += FT(f".{p}-pm", {"scale": .2, "opacity": 0, "svgOrigin": f"{px:.0f} {py - 40:.0f}"}, {"scale": 1, "opacity": 1, "duration": .5, "ease": "back.out(2)", "immediateRender": False}, .45)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 6 · hombres de rojo
+def s06():
+    p = "s06"; d = DUR[p]
+    s = BG_YARE(p, "fiesta", 6, 1080, None, None, scr=.5)
+    s += diablos_fila(p, 1300, 10, 11, .5, "dza", -20, 1100, .12, False, "up", False, 8) + diablos_fila(p, 1490, 7, 12, .78, "dzb", -10, 1090, .12, False, "up", False, 10) + diablos_fila(p, 1780, 4, 13, 1.1, "dzc", 20, 1060, .1, False, "up", False, 12)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, 20) + BGYJS(p, d) + DZJS(p, d, "dza", 10, .3) + DZJS(p, d, "dzb", 12, .34, .05) + DZJS(p, d, "dzc", 14, .38, .1)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 7 · máscaras de cuernos (primer plano)
+def s07():
+    p = "s07"; d = DUR[p]
+    s = BG_YARE(p, "fiesta", 7, 1080, (900, 700, 56), None, scr=.4) + glowc(p, 540, 1360, 520, "#ffd27a", .5, 3, "gl") + MV(f"{p}m", mascara(f"{p}mm", 0, 0, 1.0, 1))
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, 0) + BGYJS(p, d, False) + MOVE(f"{p}m", 540, 540, 0, .4, 1400, 1400, .8, 1.5, "back.out(1.4)") + MOVE(f"{p}m", 540, 540, .4, d, 1400, 1400, 1.5, 1.6, "none", False) + SWAY(f"#{p}mm", 4, d, "0 0")
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 8 · cruces y rosarios (el pecho del diablo en primer plano)
+def s08():
+    p = "s08"; d = DUR[p]
+    s = BG_YARE(p, "fiesta", 8, 1080, None, None, scr=.4) + glowc(p, 540, 1500, 520, "#ffd27a", .4, 4, "gl")
+    s += MV(f"{p}a", danzante(f"{p}a", p, 0, 0, 1.0, "front", "calm", 1, None, 0))
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -20) + BGYJS(p, d, False) + MOVE(f"{p}a", 540, 540, 0, d, 2000, 2060, 3.2, 3.3, "none") + PBREATH(f"{p}a", d, 8)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 9 · bailan al son de maracas y tambores
+def s09():
+    p = "s09"; d = DUR[p]
+    hold, hjs = MAR(p, d)
+    s = BG_YARE(p, "fiesta", 9, 1080, (900, 700, 56), (540, 1150, .8), scr=.5) + f'<g class="{p}-tb">' + tambor(150, 1880, 1.9) + '</g><g class="{p}-tb">' + tambor(930, 1890, 1.7) + '</g>'
+    for k, (x, mi) in enumerate(((330, 0), (540, 1), (750, 2))): s += MV(f"{p}{'abc'[k]}", danzante(f"{p}{'abc'[k]}", p, 0, 0, 1.0, "front", "calm", 1, None, mi, hold=hold))
+    s += notes(p, 540, 1220, 6, "nt", "#ffe9a8", 1.2)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 10) + BGYJS(p, d) + hjs + FLOATUP(f".{p}-nt", .1, -380, 20, 2.4, .35, 10, (.6, 1.1))
+    for k, (x, y, sc) in enumerate(((290, 1780, 1.4), (540, 1830, 1.55), (790, 1780, 1.4))):
+        i = f"{p}{'abc'[k]}"; js += ARMSUP(i) + MOVE(i, x, x + (14 if k % 2 else -14), 0, d, y, y, sc, sc) + LEGS(i, d, .46, 12, k * .05, arms=(), bob=9)
+    js += FT(f".{p}-tb", {"y": 0}, {"y": -10, "duration": .23, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .23))}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 10 · se llaman promeseros (un diablo camina hacia nosotros)
+def s10():
+    p = "s10"; d = DUR[p]
+    s = BG_YARE(p, "fiesta", 10, 1080, (170, 700, 56), (540, 1130, .78), scr=.5) + MV(f"{p}a", danzante(f"{p}a", p, 0, 0, 1.0, "front", "calm", 1, None, 0))
+    html, css, jn = TITLE_ONE(p, "LOS PROMESEROS", 292, 112, "#f6f1de", T(p, 3, 2, -.1), d - .5)
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + BGYJS(p, d) + MOVE(f"{p}a", 540, 540, 0, d, 1640, 1830, .95, 1.55, "power1.out") + LEGS(f"{p}a", d, .52, 16, 0, bob=8) + jn
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 11 · cada uno le pidió un favor al Santísimo (reza arrodillado; la máscara a su lado)
+def s11():
+    p = "s11"; d = DUR[p]
+    s = BG_YARE(p, "fiesta", 11, 1080, None, None, scr=.5) + glowc(p, 540, 700, 420, "#ffd27a", .6, 5, "gl") + custodia(f"{p}c", 540, 700, .62, True, True, p)
+    s += arrodillado(f"{p}a", p, 470, 1760, 1.55, 1, None, mask=None, bow=10) + mascara(f"{p}mk", 790, 1740, .42, 0, -1)
+    html, css, jn = NOMBRE(p, "UN FAVOR", 292, 150, "#ffcf6e", T(p, 3, 8, -.15), d - .5)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + BGYJS(p, d, False) + FT(f"#{p}c-rays", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 24, "duration": d, "ease": "none"}, 0) + FLK(f".{p}-gl", d, .7, 1.0, .14, 11)
+    js += FT(f"#{p}c-w", {"opacity": 0, "y": -40}, {"opacity": 1, "y": 0, "duration": .6, "ease": "power2.out", "immediateRender": False}, .2) + FT(f"#{p}a-head", {"rotation": 10, "svgOrigin": "0 40"}, {"rotation": 4, "duration": 1.6, "ease": "sine.inOut", "yoyo": True, "repeat": 1}, 0) + jn
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 12 · y baila para cumplir su promesa
+def s12():
+    p = "s12"; d = DUR[p]
+    hold, hjs = MAR(p, d)
+    s = BG_YARE(p, "fiesta", 12, 1080, (900, 700, 56), (540, 1130, .85), scr=.5) + MV(f"{p}a", danzante(f"{p}a", p, 0, 0, 1.0, "front", "calm", 1, None, 0, hold=hold)) + notes(p, 540, 1260, 6, "nt", "#ffe9a8", 1.2)
+    html, css, jn = NOMBRE(p, "UNA PROMESA", 292, 130, "#ffcf6e", T(p, 3, 13, -.15), d - .5)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 10) + BGYJS(p, d) + hjs + ARMSUP(f"{p}a") + MOVE(f"{p}a", 520, 560, 0, d, 1790, 1790, 1.45, 1.5) + LEGS(f"{p}a", d, .46, 14, 0, arms=(), bob=10) + FLOATUP(f".{p}-nt", .1, -380, 20, 2.4, .35, 10, (.6, 1.1)) + jn
+    return wrap(p, s, js, html, css)
 # ==== FIN ESCENAS ====
 def _stub(sid):
     def f():

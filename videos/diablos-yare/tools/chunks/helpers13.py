@@ -3,14 +3,14 @@
 # =========================================================== EP. 19 (2.ª parte): custodia, iglesia de Yare, pueblo en fiesta, sacerdote, familia
 def custodia(i, x=0, y=0, s=1.0, rays=True, glow=True, p=None, gold="#f2c14e", dk="#b5873a"):
     """custodia (ostensorio): sol de oro con hostia blanca, tallo y base; el sol = (0,0). Rayos {i}-rays (giran), brillo {i}-gl, hostia {i}-host"""
-    g = f'<g id="{i}" transform="translate({x},{y}) scale({s})">'
+    g = f'<g id="{i}-w"><g id="{i}" transform="translate({x},{y}) scale({s})">'
     if glow and p: g += f'<circle id="{i}-gl" cx="0" cy="0" r="300" fill="url(#{p}-gold)" opacity=".75"/>'
     if rays:
         g += f'<g id="{i}-rays">' + "".join(f'<path transform="rotate({k * 15})" d="M-{6 if k % 2 else 9} -70 L0 -{150 if k % 2 == 0 else 112} L{6 if k % 2 else 9} -70Z" fill="{gold}" stroke="{dk}" stroke-width="2"/>' for k in range(24)) + '</g>'
     g += (f'<circle r="72" fill="{gold}" stroke="{dk}" stroke-width="5"/><circle r="60" fill="none" stroke="#fff3c0" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>'
           f'<circle id="{i}-host" r="42" fill="#fffdf4"/><circle r="42" fill="none" stroke="{dk}" stroke-width="4"/><path d="M-4 -26 h8 v14 h14 v8 h-14 v26 h-8 v-26 h-14 v-8 h14z" fill="{gold}" opacity=".85"/>'
           f'<rect x="-9" y="70" width="18" height="86" rx="5" fill="{gold}" stroke="{dk}" stroke-width="3"/><ellipse cx="0" cy="104" rx="22" ry="12" fill="{gold}" stroke="{dk}" stroke-width="3"/>'
-          f'<path d="M-44 190 Q0 152 44 190 L52 202 Q0 208 -52 202Z" fill="{gold}" stroke="{dk}" stroke-width="3"/><circle cx="0" cy="-76" r="0" fill="{gold}"/></g>')
+          f'<path d="M-44 190 Q0 152 44 190 L52 202 Q0 208 -52 202Z" fill="{gold}" stroke="{dk}" stroke-width="3"/><circle cx="0" cy="-76" r="0" fill="{gold}"/></g></g>')
     return g
 
 def _tile(x0, y0, x1, y1, col, dk, n=7):
