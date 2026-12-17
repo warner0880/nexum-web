@@ -116,13 +116,11 @@ def gotas_agua(p, x, y, n=12, seed=3, cls="gw", spread=180, rise=140, col="#bfe4
         o += f'<g transform="translate({x + r.randint(-14, 14)},{y})"><g class="{p}-{cls}" opacity="0"><path d="M0 -10 Q8 2 0 10 Q-8 2 0 -10Z" fill="{col}" stroke="#fff" stroke-width="1.5"/></g></g>'
     return o
 
-def GOTASJS(p, t0, n=12, seed=3, cls="gw", spread=190, rise=150, fall=260, dur=1.1, stagger=.07):
-    r = R(seed); js = ""
-    for k in range(n):
-        dx = r.randint(-spread, spread); js += FT(f".{p}-{cls}:nth-child(1)", {"opacity": 0}, {"opacity": 0, "duration": .01}, 0) if False else ""
-    return (FT(f".{p}-{cls}", {"opacity": 0, "x": 0, "y": 0}, {"opacity": 1, "duration": .12, "ease": "none", "stagger": stagger, "immediateRender": True}, t0)
-            + FT(f".{p}-{cls}", {"x": 0, "y": 0}, {"x": spread * .7, "y": fall, "duration": dur, "ease": "power1.in", "stagger": stagger, "immediateRender": False}, t0)
-            + TO(f".{p}-{cls}", {"opacity": 0, "duration": .2, "stagger": stagger}, round(t0 + dur - .1, 3)))
+def GOTASJS(p, t0, cls="gw", dx=-190, dy=240, dur=1.0, stagger=.07):
+    """vuelo de las gotas de gotas_agua(): salen de golpe, caen hacia (dx,dy) y se desvanecen"""
+    return (FT(f".{p}-{cls}", {"opacity": 0, "x": 0, "y": 0}, {"opacity": 1, "duration": .1, "ease": "none", "stagger": stagger, "immediateRender": True}, round(t0, 3))
+            + FT(f".{p}-{cls}", {"x": 0, "y": 0}, {"x": dx, "y": dy, "duration": dur, "ease": "power1.in", "stagger": stagger, "immediateRender": False}, round(t0, 3))
+            + TO(f".{p}-{cls}", {"opacity": 0, "duration": .2, "stagger": stagger}, round(t0 + dur - .15, 3)))
 
 def NINO(i, p, x, y, s=1.0, tint=None, state="calm", flip=1, face="front"):
     return person(i, p, x, y, s * .62, "kid", face, state, hat=False, skin="#c18a68", hair="#1a1410", shirt="#e8c25a", pants="#3a4a6a", skirt=None, tint=tint, flip=flip, kidk=True)
