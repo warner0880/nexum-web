@@ -43,9 +43,9 @@ def s25():
 def s26():
     p = "s26"; d = DUR[p]
     s = BGP(p, "dawn", 26, 1180, None, (880, 1150, 90), fogs=(1170, 1290), fog_op=.2) + rays(p, 880, 1150, 7, "#fff3c9", .14, 80, 1800) + scrim(p, 740, 1130, .5, "#2a3a48")
-    s += estatua(f"{p}e", p, 300, 2010, 1.5, "dawn")
+    s += estatua(f"{p}e", p, 380, 2010, 1.5, "dawn")
     html, css, jn = NOMBRE(p, "EL HORIZONTE", 292, 130, "#ffe08a", T(p, 9, 18, -.1), d - .4)
-    js = CAMAT(p, 700, 1350, 1.12, 1.32, 780, 1300) + BGPJS(p, d) + jn
+    js = CAMAT(p, 450, 1400, 1.12, 1.32, 560, 1350) + BGPJS(p, d) + jn
     return wrap(p, s, js, html, css)
 
 # ---------------------------------------------------------------- 27 · nadie sabe si existió (la hoja que se borra y la pregunta)
