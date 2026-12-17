@@ -962,14 +962,14 @@ def RUTA(p, pts, cls="ru", col="#ffd27a", w=9, dot=True):
     (x0, y0), (x1, y1), (x2, y2) = pts
     d_ = f"M{x0} {y0} Q{x1} {y1} {x2} {y2}"
     svg = (f'<path d="{d_}" fill="none" stroke="{col}" stroke-opacity=".28" stroke-width="{w}" stroke-linecap="round" stroke-dasharray="2 26"/>'
-           f'<path class="{p}-{cls}" d="{d_}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>')
+           f'<path class="{p}-{cls}" d="{d_}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1.2" stroke-dashoffset="1.1"/>')
     P = [((1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2) for t in [k / 10 for k in range(11)]]
     if dot: svg += f'<g id="{p}-dot">{glowc(p, x0, y0, 70, col, .8, 50, "dg")}<circle cx="{x0}" cy="{y0}" r="15" fill="#fff6d0"/></g>'
     return svg, P
 
 def RUTAJS(p, P, t0, d, cls="ru"):
     kfx = [{"x": round(x - P[0][0], 1), "y": round(y - P[0][1], 1), "duration": d / 10, "ease": "none"} for x, y in P[1:]]
-    return (FT(f".{p}-{cls}", {"strokeDashoffset": 1}, {"strokeDashoffset": 0, "duration": d, "ease": "none", "immediateRender": False}, t0)
+    return (FT(f".{p}-{cls}", {"strokeDashoffset": 1.1}, {"strokeDashoffset": 0, "duration": d, "ease": "none", "immediateRender": False}, t0)
             + FT(f"#{p}-dot", {"opacity": 0}, {"opacity": 1, "duration": .2, "ease": "none", "immediateRender": False}, t0) + TO(f"#{p}-dot", {"keyframes": kfx}, t0))
 
 def MULEWALK(i, d, per=.8, amp=16, t0=0.0):
@@ -1251,7 +1251,7 @@ def s24():
     js = CAM(p, 1.0, 1.08, 0, 0, 0, 20) + PERS(f"{p}a", d, .8, 3.4, (1.6,), 3) + CFLICK(f"{p}c", d, 70, 3) + FLK(f".{p}-dg", d, .6, 1.0, .14, 4) + jn
     js += FT(f"#{p}a-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -75, "duration": .4, "ease": "power2.out", "immediateRender": False}, .1)
     js += FT(f".{p}-pt", {"opacity": 0}, {"opacity": 1, "duration": .5, "ease": "power1.out"}, .1)
-    js += FT(f".{p}-ln", {"strokeDashoffset": 1}, {"strokeDashoffset": 0, "duration": .5, "stagger": .4, "ease": "none", "immediateRender": False}, .5)
+    js += FT(f".{p}-ln", {"strokeDashoffset": 1.1}, {"strokeDashoffset": 0, "duration": .5, "stagger": .4, "ease": "none", "immediateRender": False}, .5)
     js += FT(f".{p}-pw", {"x": 0, "y": 0}, {"x": 40, "y": -6, "duration": .2, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .2))}, .3)
     return wrap(p, s, js, html, css)
 
@@ -1280,8 +1280,8 @@ def s27():
     s += pliego(p, 540, 1440, 640, 720, 6, "ln", 0, 5, top=150) + f'<text id="{p}-q" x="540" y="1600" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="420" fill="#8a1c1c" opacity="0">?</text>'
     html, css, jn = NOMBRE(p, "¿EXISTIÓ?", 292, 150, "#ff9a8a", T(p, 10, 3, -.2), d - .3)
     js = CAM(p, 1.0, 1.06, 0, 0, 0, 20) + BGPJS(p, d) + jn
-    js += FT(f".{p}-ln", {"strokeDashoffset": 1}, {"strokeDashoffset": 0, "duration": .35, "stagger": .1, "ease": "none", "immediateRender": False}, .1)
-    js += TO(f".{p}-ln", {"strokeDashoffset": -1, "duration": .5, "stagger": .12, "ease": "power1.in"}, round(T(p, 10, 1, 0), 3))
+    js += FT(f".{p}-ln", {"strokeDashoffset": 1.1}, {"strokeDashoffset": 0, "duration": .35, "stagger": .1, "ease": "none", "immediateRender": False}, .1)
+    js += TO(f".{p}-ln", {"strokeDashoffset": -1.1, "opacity": 0, "duration": .5, "stagger": .12, "ease": "power1.in"}, round(T(p, 10, 1, 0), 3))
     js += FT(f"#{p}-q", {"opacity": 0, "scale": .8, "svgOrigin": "540 1440"}, {"opacity": .9, "scale": 1, "duration": .6, "ease": "power2.out", "immediateRender": False}, round(T(p, 10, 3, -.3), 3))
     return wrap(p, s, js, html, css)
 
@@ -1378,8 +1378,8 @@ def s36():
     p = "s36"; d = DUR[p]
     s = BGP(p, "night", 36, 1180, None, stars_n=70, fogs=(1150, 1290), fog_op=.45) + HAZE(p, 1000, 1940, .45)
     s += LOCA(f"{p}b", p, 540, 1900, 2.35, "front", "sad", "night") + glowc(p, 540, 1300, 360, "#cfd8ee", .22, 2, "ag")
-    g1, j1 = GLOBOTXT(p, "ga", "¿Y A USTED…?", 540, 520, T(p, 13, 6, -.05), T(p, 13, 9, -.3), 58)
-    g2, j2 = GLOBOTXT(p, "gb", "¿ALGUIEN LO ESPERA?", 540, 520, T(p, 13, 9, -.05), None, 54)
+    g1, j1 = GLOBOTXT(p, "ga", "¿Y A USTED…?", 540, 520, T(p, 13, 6, -.5), T(p, 13, 9, -.2), 58)
+    g2, j2 = GLOBOTXT(p, "gb", "¿ALGUIEN LO ESPERA?", 540, 520, T(p, 13, 9, 0), None, 54)
     js = CAM(p, 1.0, 1.1, 0, 0, 0, 10) + BGPJS(p, d) + PERS(f"{p}b", d, 1.2, 3.4, (1.4,), 2) + LLAMAR(f"{p}b", T(p, 13, 6, 0), d - T(p, 13, 6, 0), .42) + j1 + j2
     return wrap(p, s + g1 + g2, js)
 

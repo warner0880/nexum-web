@@ -25,8 +25,8 @@ def s36():
     p = "s36"; d = DUR[p]
     s = BGP(p, "night", 36, 1180, None, stars_n=70, fogs=(1150, 1290), fog_op=.45) + HAZE(p, 1000, 1940, .45)
     s += LOCA(f"{p}b", p, 540, 1900, 2.35, "front", "sad", "night") + glowc(p, 540, 1300, 360, "#cfd8ee", .22, 2, "ag")
-    g1, j1 = GLOBOTXT(p, "ga", "¿Y A USTED…?", 540, 520, T(p, 13, 6, -.05), T(p, 13, 9, -.3), 58)
-    g2, j2 = GLOBOTXT(p, "gb", "¿ALGUIEN LO ESPERA?", 540, 520, T(p, 13, 9, -.05), None, 54)
+    g1, j1 = GLOBOTXT(p, "ga", "¿Y A USTED…?", 540, 520, T(p, 13, 6, -.5), T(p, 13, 9, -.2), 58)
+    g2, j2 = GLOBOTXT(p, "gb", "¿ALGUIEN LO ESPERA?", 540, 520, T(p, 13, 9, 0), None, 54)
     js = CAM(p, 1.0, 1.1, 0, 0, 0, 10) + BGPJS(p, d) + PERS(f"{p}b", d, 1.2, 3.4, (1.4,), 2) + LLAMAR(f"{p}b", T(p, 13, 6, 0), d - T(p, 13, 6, 0), .42) + j1 + j2
     return wrap(p, s + g1 + g2, js)
 

@@ -3719,13 +3719,13 @@ def estatua(i, p, x, y, s=1.0, tint=None, stone="#8d96a1", lite="#c3cbd4", dk="#
     return g + '</g></g>'
 
 def pliego(p, cx, cy, w=520, h=700, n=9, cls="ln", rot=-3, seed=2, ink="#2a1c14", paper="#efe3c0", top=96):
-    """hoja con renglones escritos a mano que se dibujan con strokeDashoffset (1→0): clase .{p}-{cls}"""
+    """hoja con renglones escritos a mano que se dibujan con strokeDashoffset (1,1→0; trazo «1 1.2» para que el extremo redondo no pinte un punto): clase .{p}-{cls}"""
     r = R(seed); g = f'<g transform="translate({cx},{cy}) rotate({rot})"><rect x="{-w/2 + 12}" y="{-h/2 + 16}" width="{w}" height="{h}" rx="6" fill="#000" opacity=".32"/><rect x="{-w/2}" y="{-h/2}" width="{w}" height="{h}" rx="6" fill="{paper}"/>'
     g += f'<rect x="{-w/2}" y="{-h/2}" width="{w}" height="{h}" rx="6" fill="none" stroke="#a8884e" stroke-width="3" opacity=".5"/>'
     for k in range(n):
         y0 = -h / 2 + top + k * (h - top - 70) / n; ln = r.randint(int(w * .52), int(w * .84)); x0 = -w / 2 + 48 + (0 if k % 4 else 36)
         d = f"M{x0:.0f} {y0:.0f} " + " ".join(f"q{ln / 14:.0f} {r.choice([-13, 13])} {ln / 7:.0f} 0" for _ in range(7))
-        g += f'<path class="{p}-{cls}" d="{d}" stroke="{ink}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>'
+        g += f'<path class="{p}-{cls}" d="{d}" stroke="{ink}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1.2" stroke-dashoffset="1.1"/>'
     return g + '</g>'
 
 def pluma(cls, x, y, s=1.0, rot=0):

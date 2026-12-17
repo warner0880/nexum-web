@@ -26,7 +26,7 @@ def s24():
     js = CAM(p, 1.0, 1.08, 0, 0, 0, 20) + PERS(f"{p}a", d, .8, 3.4, (1.6,), 3) + CFLICK(f"{p}c", d, 70, 3) + FLK(f".{p}-dg", d, .6, 1.0, .14, 4) + jn
     js += FT(f"#{p}a-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -75, "duration": .4, "ease": "power2.out", "immediateRender": False}, .1)
     js += FT(f".{p}-pt", {"opacity": 0}, {"opacity": 1, "duration": .5, "ease": "power1.out"}, .1)
-    js += FT(f".{p}-ln", {"strokeDashoffset": 1}, {"strokeDashoffset": 0, "duration": .5, "stagger": .4, "ease": "none", "immediateRender": False}, .5)
+    js += FT(f".{p}-ln", {"strokeDashoffset": 1.1}, {"strokeDashoffset": 0, "duration": .5, "stagger": .4, "ease": "none", "immediateRender": False}, .5)
     js += FT(f".{p}-pw", {"x": 0, "y": 0}, {"x": 40, "y": -6, "duration": .2, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .2))}, .3)
     return wrap(p, s, js, html, css)
 
@@ -55,8 +55,8 @@ def s27():
     s += pliego(p, 540, 1440, 640, 720, 6, "ln", 0, 5, top=150) + f'<text id="{p}-q" x="540" y="1600" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="420" fill="#8a1c1c" opacity="0">?</text>'
     html, css, jn = NOMBRE(p, "¿EXISTIÓ?", 292, 150, "#ff9a8a", T(p, 10, 3, -.2), d - .3)
     js = CAM(p, 1.0, 1.06, 0, 0, 0, 20) + BGPJS(p, d) + jn
-    js += FT(f".{p}-ln", {"strokeDashoffset": 1}, {"strokeDashoffset": 0, "duration": .35, "stagger": .1, "ease": "none", "immediateRender": False}, .1)
-    js += TO(f".{p}-ln", {"strokeDashoffset": -1, "duration": .5, "stagger": .12, "ease": "power1.in"}, round(T(p, 10, 1, 0), 3))
+    js += FT(f".{p}-ln", {"strokeDashoffset": 1.1}, {"strokeDashoffset": 0, "duration": .35, "stagger": .1, "ease": "none", "immediateRender": False}, .1)
+    js += TO(f".{p}-ln", {"strokeDashoffset": -1.1, "opacity": 0, "duration": .5, "stagger": .12, "ease": "power1.in"}, round(T(p, 10, 1, 0), 3))
     js += FT(f"#{p}-q", {"opacity": 0, "scale": .8, "svgOrigin": "540 1440"}, {"opacity": .9, "scale": 1, "duration": .6, "ease": "power2.out", "immediateRender": False}, round(T(p, 10, 3, -.3), 3))
     return wrap(p, s, js, html, css)
 
