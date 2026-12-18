@@ -33,7 +33,7 @@ def s15():
 # ---------------------------------------------------------------- 16 · murió ahí mismo, con el hacha en alto
 def s16():
     p = "s16"; d = DUR[p]
-    s = BG_MONTE(p, 16, "monte", 1300, (540, 820, 120), .9, 80, edge=False) + glowc(p, 540, 900, 520, "#cfe0ff", .3, 4, "gl")
+    s = BG_MONTE(p, 16, "monte", 1300, (540, 820, 120), .9, 80, edge=False) + glowc(p, 540, 900, 520, "#cfe0ff", .3, 4, "gl") + scrim(p, 740, 1130, .4)
     s += MV(f"{p}h", HAC(f"{p}h", p, 0, 0, 1.0, face="back", state="calm", axe=180, tint="sil")) + VAHO(p, 540, 1830, 5, 3, "#cfe0ff", .28, "vh", (70, 110))
     js = CAMAT(p, 540, 1300, 1.0, 1.3, 540, 1150, 540, 1080) + MONTEJS(p, d) + PLACE(f"{p}h", 540, 1800, 1.5) + AXPOSE(f"{p}h", -165) + VAHOJS(p, d, 260, "vh", 2.4) + PULSE(f".{p}-gl", d, .6, 1.2)
     return wrap(p, s, js)

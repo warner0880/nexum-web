@@ -176,6 +176,6 @@ def s48():
     js += FT(f"#{p}-badge", {"opacity": 0, "scale": .85, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .9, "ease": "power2.out"}, .2)
     js += FT(f"#{p}-top", {"opacity": 0, "y": 16}, {"opacity": 1, "y": 0, "duration": .6, "ease": "power2.out"}, .7) + FT(f"#{p}-name", {"opacity": 0, "y": 24}, {"opacity": 1, "y": 0, "duration": .8, "ease": "power2.out"}, .9)
     js += FT(f".{p}-ebw", {"opacity": 0}, {"opacity": 1, "duration": 1.2, "ease": "power1.in", "immediateRender": False}, 2.6)
-    js += FT(f"#{p}-ax", {"rotation": 0, "svgOrigin": "1000 1580"}, {"rotation": 1.6, "duration": .14, "yoyo": True, "repeat": 3, "ease": "sine.inOut", "immediateRender": False}, .9)
+    js += FT(f"#{p}-ax", {"rotation": 0, "svgOrigin": "1000 1580"}, {"rotation": 1.6, "duration": .14, "yoyo": True, "repeat": 3, "ease": "sine.inOut", "immediateRender": False}, .12)
     js += TO(f"#{p}-black", {"opacity": 1, "duration": 2.0, "ease": "power1.in"}, round(d - 2.0, 3))
     return wrap(p, s, js, html, css, fade=False)
