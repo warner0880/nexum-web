@@ -228,3 +228,13 @@ videos/diablos-yare/renders/snap*/
 videos/diablos-yare/renders/final/
 videos/diablos-yare/renders/final_chk/
 videos/diablos-yare/renders/*.log
+videos/hachador-perdido/.hyperframes/
+videos/hachador-perdido/node_modules/
+videos/hachador-perdido/renders/*.mp4
+videos/hachador-perdido/renders/work-*/
+videos/hachador-perdido/renders/.*hf-transaction-*/
+videos/hachador-perdido/assets/audio/el/master.wav
+videos/hachador-perdido/renders/snap*/
+videos/hachador-perdido/renders/final/
+videos/hachador-perdido/renders/final_chk/
+videos/hachador-perdido/renders/*.log
