@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Genera index.html y compositions/*.html de 'La Llorona' (9:16).  Uso: python3 tools/build.py [--audio]"""
-import json, math, os, sys
+"""Genera index.html y compositions/*.html de 'El Hachador Perdido' (9:16, episodio 20, octavo de Venezuela, registro TERROR: ~100,4 s, con minihistoria; se renderiza en FHD 1080x1920 con tools/render.sh). """
+import json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 from art import *
@@ -8,20 +8,38 @@ from art import *
 V = json.load(open("tools/voice.json", encoding="utf-8"))
 LINES = [v["text"] for v in V]; D = [v["dur"] for v in V]
 WORDS = json.load(open("tools/words.json", encoding="utf-8")) if os.path.exists("tools/words.json") else None
-GAP = {0: .55, 6: .35, 7: .9, 14: .55, 15: .6, 18: .5}      # silencio extra tras la línea (índice base 0)
+GAP = {}      # silencio extra tras la línea (solo respaldo Piper; con ElevenLabs los tiempos vienen de la narración)
 starts, t = [], 0.5
 for i, d in enumerate(D):
     starts.append(round(t, 3)); t += d + 0.42 + GAP.get(i, 0)
 EL = json.load(open("tools/el.json")) if os.path.exists("tools/el.json") else None   # narración continua importada (el_import.py)
 if EL: starts = EL["starts"]
-END = round(starts[-1] + D[-1] + 3.6, 2)
+END = round(starts[-1] + D[-1] + 4.4, 2)     # cola de 4,4 s (ep. 20: la voz dura 95,97 s; la tarjeta final queda ≈ 100,4 s)
 def at(l, f=0.0): return starts[l] + D[l] * f
 
+
 # ------------------------------------------------------------ escenas: (id, línea, fracción)
-SCENE_DEF = [("s01",0,0),("s02",0,.55),("s03",1,0),("s04",1,.5),("s05",2,0),("s06",3,0),("s07",3,.55),("s08",4,0),("s09",4,.55),
-             ("s10",5,0),("s11",6,0),("s12",6,.62),("s13",7,0),("s14",8,0),("s15",9,0),("s16",10,0),("s17",10,.55),("s18",11,0),
-             ("s19",12,0),("s20",12,.6),("s21",13,0),("s22",14,0),("s23",15,0),("s24",15,.5),("s25",16,0),("s26",17,0),("s27",17,.55),
-             ("s28",18,0),("s29",19,0)]
+def W(l, k): return round(WORDS[l][k][1] / D[l], 4)          # fracción de la línea l donde arranca la palabra k
+def F(l, k, off=0.0): return round((WORDS[l][k][1] + off) / D[l], 4)   # ... con un desfase en segundos
+def AFT(l, off): return round(1 + off / D[l], 4)                 # fracción de la línea l que cae 'off' s después de que termina
+def wk(l, w): return next(k for k, x in enumerate(LINES[l].split()) if x.lower().strip('.,…¿?:;').startswith(w))   # índice de la palabra que empieza por w (primera coincidencia)
+SCENE_DEF = [("s01",0,0),("s02",0,W(0,4)),("s03",0,W(0,10)),                # gancho: el monte en la niebla · el hacha clavada que suena · ojos de brasa y «NO VAYAS A VER»
+             ("s04",1,0),("s05",1,W(1,7)),                                  # los llanos de Venezuela · el hachador que no creía en nada
+             ("s06",2,0),("s07",2,W(2,5)),("s08",2,W(2,11)),                # los abuelos · Viernes Santo (la cruz) · herir el cuerpo de Dios
+             ("s09",3,0),("s10",3,W(3,4)),("s11",3,W(3,12)),("s12",3,W(3,17)),   # él se reía · toma el hacha y va al monte · busca tronco · su propio ataúd
+             ("s13",4,0),("s14",4,W(4,4)),("s15",4,W(4,7)),                 # el árbol enorme · levanta el hacha · nunca bajó el golpe
+             ("s16",5,0),                                                   # murió ahí mismo, con el hacha en alto
+             ("s17",6,0),("s18",6,W(6,8)),("s19",6,W(6,10)),("s20",6,W(6,14)),   # su alma vaga por el llano · alto, calvo · ojos de brasa · manos planas, de rana
+             ("s21",7,0),("s22",7,W(7,5)),("s23",7,W(7,11)),                # no se anuncia con pasos · golpes de hacha · secos, largos, lejanos
+             ("s24",8,0),("s25",8,W(8,8)),("s26",8,W(8,10)),("s27",8,W(8,13)),("s28",8,W(8,18)),("s29",8,W(8,21)),   # busca al que entra al monte · ambición · hambre · lo alcanza · paliza · muerte
+             ("s30",9,0),("s31",9,W(9,6)),("s32",9,W(9,13)),("s33",9,W(9,15)),   # castigo · guardián · todos coinciden · el hacha sigue sonando
+             ("s34",10,0),("s35",10,W(10,3)),("s36",10,W(10,9)),("s37",10,W(10,17)),   # MINIHISTORIA · un joven de un hato de Cojedes · sale a cortar palos · «Solo un rato»
+             ("s38",11,0),("s39",11,W(11,4)),                               # el primer hachazo · desde el monte, llegó otro
+             ("s40",12,0),("s41",12,W(12,8)),                               # el segundo, y otro más cerca · suelta el hacha y corre
+             ("s42",13,0),("s43",13,W(13,9)),("s44",13,W(13,17)),           # amanece: el hacha clavada · el ataúd recién cortado · de su medida
+             ("s45",14,0),("s46",14,W(14,5)),                               # esa finca · nadie corta nada en Semana Santa
+             ("s47",15,0),                                                  # ¿qué harías si el monte te contestara?
+             ("s48",16,0)]                                                  # cierre: Sígueme
 ST, DUR = {}, {}
 for k, (sid, l, f) in enumerate(SCENE_DEF):
     ST[sid] = 0.0 if k == 0 else round(at(l, f) - 0.3, 3)
@@ -35,20 +53,6 @@ def J(o): return json.dumps(o)
 def FT(sel, a, b, pos): return f"tl.fromTo({J(sel)},{J(a)},{J(b)},{pos:.3f});\n"
 def TO(sel, b, pos): return f"tl.to({J(sel)},{J(b)},{pos:.3f});\n"
 def SET(sel, b, pos): return f"tl.set({J(sel)},{J(b)},{pos:.3f});\n"
-
-# --- (ep. 4-5) mover/escalar un rig SIN el salto de origen de GSAP: el rig va en un <g id="{i}-mv"> sin transform
-# --- MV/MOVE v2 (ep. 7): traslación en {i}-mv (sin origen) y escala en {i}-sc (svgOrigin 0 0): sin acoplamiento de origen entre x/y y scale
-# (con un solo envoltorio, las cadenas de tweens x/y/scale con svgOrigin dejaban la figura en sitios equivocados)
-def MV(i, rig):
-    """envoltorio doble sin transform: {i}-mv (x,y) > {i}-sc (scale). Dibuja el rig en (0,0) a escala 1 y muévelo con MOVE/PLACE"""
-    return f'<g id="{i}-mv"><g id="{i}-sc">{rig}</g></g>'
-
-def MOVE(i, x0, x1, t0, t1, y0=0, y1=None, s0=None, s1=None, ease="none", imm=True):
-    y1v = y0 if y1 is None else y1; du = round(max(.01, t1 - t0), 3)
-    js = FT(f"#{i}-mv", {"x": x0, "y": y0}, {"x": x1, "y": y1v, "duration": du, "ease": ease, "immediateRender": imm}, round(t0, 3))
-    if s0 is not None:
-        js += FT(f"#{i}-sc", {"scale": s0, "svgOrigin": "0 0"}, {"scale": s0 if s1 is None else s1, "duration": du, "ease": ease, "immediateRender": imm}, round(t0, 3))
-    return js
 def CAM(sid, z0=1.0, z1=1.1, x0=0, x1=0, y0=0, y1=0, ease="none", t0=0, t1=None):
     t1 = DUR[sid] if t1 is None else t1
     return FT(f"#{sid}-cam", {"scale": z0, "x": x0, "y": y0}, {"scale": z1, "x": x1, "y": y1, "duration": t1 - t0, "ease": ease}, t0)
@@ -125,7 +129,7 @@ DECOR = {}     # sid -> dict(bats=n)  (lo rellena BG_NIGHT)
 def decor_js(sid):
     c = DECOR.get(sid)
     if not c: return ""
-    d = DUR[sid]; js = FT(f".{sid}-wisp", {"x": -70}, {"x": 70, "duration": d, "ease": "none"}, 0)
+    d = DUR[sid]; js = FT(f".{sid}-wisp", {"x": -70}, {"x": 70, "duration": d, "ease": "none"}, 0) if c.get("wisp", True) else ""
     if c.get("owl"): js += OWL(sid, d)
     if c.get("shoot") is not None: js += SHOOT(sid, c["shoot"])
     js += SWAY(f".{sid}-canopy-l", 1.0, d, "-30 -30") + SWAY(f".{sid}-canopy-r", 1.0, d, "1110 -30", 0.0)
@@ -175,400 +179,1188 @@ def BG_NIGHT(p, moon_xy=(790, 760, 105), horizon=1180, mx=None, seed=3, pal="nig
         DECOR[p] = {"bats": nbats, "owl": bool(owl_xy), "shoot": shoot_t}
     return s
 
-# =========================================================== ESCENAS
+
+# =========================================================== AYUDANTES · EP. 9
+def wt(l, k): return round(starts[l] + WORDS[l][k][1], 3)                 # instante absoluto de la palabra k de la línea l
+def lw(sid, l, k): return round(wt(l, k) - ST[sid], 3)                    # ... relativo al inicio de la escena
+
+def TITLE_CSS(sel, top, size=140, color="#f6f1de"):
+    return (f'{sel} {{ position:absolute; left:0; right:0; top:{top}px; text-align:center; font-family:"Oswald",sans-serif; font-weight:700; line-height:1.02; '
+            f'letter-spacing:.05em; color:{color}; font-size:{size}px; text-shadow:0 6px 30px rgba(0,0,0,.85), 0 0 26px rgba(255,207,110,.32); }} {sel} span {{ display:block; }}')
+
+def FLOATUP(sel, t0, dy=-380, dx=0, dur=2.2, stagger=.3, rot=12, sc=(.6, 1.15)):
+    return (FT(sel, {"y": 0, "x": 0, "opacity": 0, "scale": sc[0], "rotation": -rot}, {"y": dy, "x": dx, "opacity": 1, "scale": sc[1], "rotation": rot, "duration": dur, "stagger": stagger, "ease": "sine.out", "immediateRender": False}, t0)
+            + FT(sel, {"opacity": 1}, {"opacity": 0, "duration": dur * .35, "stagger": stagger, "ease": "power1.in", "immediateRender": False}, t0 + dur * .65))
+
+
+def STEP(i, t0, t1, per=.62, amp=24, arms=("aL", "aR"), bob=7):
+    """ciclo de caminar SIN desplazamiento (el desplazamiento se anima aparte)"""
+    n = max(1, int((t1 - t0) / (per / 2)))
+    js = FT(f"#{i}-lL", {"rotation": -amp, "svgOrigin": "0 0"}, {"rotation": amp, "duration": per/2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, t0)
+    js += FT(f"#{i}-lR", {"rotation": amp, "svgOrigin": "0 0"}, {"rotation": -amp, "duration": per/2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, t0)
+    for a, s_ in (("aL", 1), ("aR", -1)):
+        if a in arms: js += FT(f"#{i}-{a}", {"rotation": s_*amp*.8, "svgOrigin": "0 0"}, {"rotation": -s_*amp*.8, "duration": per/2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, t0)
+    js += FT(f"#{i}-body", {"y": 0}, {"y": -bob, "duration": per/4, "ease": "sine.inOut", "repeat": n*2, "yoyo": True}, t0)
+    return js
+
+def GLOW(i, d, lo=.75, per=.3):
+    return FT(f"#{i}-eyes", {"opacity": lo}, {"opacity": 1, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / per)}, 0)
+
+ICON = open(os.path.join(ROOT, "assets", "brand", "icono.svg"), encoding="utf-8").read() if os.path.exists("assets/brand/icono.svg") else ""
+ICON_INNER = re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", ICON, flags=re.S)
+def BADGE(p, cx, cy, sc, bid=None):
+    bid = bid or f"{p}-badge"
+    return (f'<clipPath id="{p}-circ"><circle cx="512" cy="512" r="512"/></clipPath><g transform="translate({cx - 512*sc:.1f},{cy - 512*sc:.1f}) scale({sc})"><g id="{bid}">'
+            f'<circle cx="512" cy="512" r="540" fill="#ffd9a0" opacity=".16" filter="url(#{p}-glow)"/><g clip-path="url(#{p}-circ)">{ICON_INNER}</g>'
+            f'<circle cx="512" cy="512" r="508" fill="none" stroke="#f6f1de" stroke-opacity=".7" stroke-width="10"/></g></g>')
+
+def VEIL(col="#ff8a30", op=.14): return f'<rect width="1080" height="1920" fill="{col}" opacity="{op}"/>'
+
+def ZOOMFIG(p, fig, x, y): return f'<g transform="translate({x},{y})"><g id="{p}-sc">{fig}</g></g>'
+
+AMBER = dict(pal="amber")
+
+# ---------------------------------------------------------------- helpers propios del Sombrerón
+
+
+
+
+
+def farol_poste(p, x, y, s=1.0, lit=True):
+    o = f'<g transform="translate({x},{y}) scale({s})"><rect x="-6" y="-300" width="12" height="300" fill="#10151f"/><rect x="-26" y="-318" width="52" height="14" rx="3" fill="#10151f"/>'
+    if lit: o += f'<circle cx="0" cy="-330" r="170" fill="url(#{p}-lamp)"/><rect x="-14" y="-346" width="28" height="30" rx="5" fill="#ffd77a"/><path d="M-18 -346 L0 -366 L18 -346Z" fill="#10151f"/>'
+    else: o += '<rect x="-14" y="-346" width="28" height="30" rx="5" fill="#2a3042"/><path d="M-18 -346 L0 -366 L18 -346Z" fill="#10151f"/>'
+    return o + '</g>'
+
+
+def RAYOS(p, specs, flash_col="#d4e8ff", flash_op=.5):
+    """rayos con destello de pantalla. specs = [(t, x0, y0, x1, y1, seed)] (t relativo a la escena) -> (svg, js). Pon el svg al final para que el destello cubra el arte"""
+    svg = f'<rect id="{p}-fl" width="1080" height="1920" fill="{flash_col}" opacity="0"/>'; js = ""
+    for k, (t, x0, y0, x1, y1, sd) in enumerate(specs):
+        svg += rayo(p, k, x0, y0, x1, y1, sd)
+        js += FT(f"#{p}-ry{k}", {"opacity": 0}, {"opacity": 1, "duration": .05, "ease": "none"}, round(t, 3)) + TO(f"#{p}-ry{k}", {"opacity": .3, "duration": .06}, round(t + .07, 3))
+        js += TO(f"#{p}-ry{k}", {"opacity": 1, "duration": .04}, round(t + .14, 3)) + TO(f"#{p}-ry{k}", {"opacity": 0, "duration": .4, "ease": "power2.out"}, round(t + .2, 3))
+        js += TO(f"#{p}-fl", {"opacity": flash_op, "duration": .05}, round(t, 3)) + TO(f"#{p}-fl", {"opacity": flash_op * .3, "duration": .07}, round(t + .07, 3)) + TO(f"#{p}-fl", {"opacity": flash_op * .8, "duration": .04}, round(t + .14, 3)) + TO(f"#{p}-fl", {"opacity": 0, "duration": .55, "ease": "power2.out"}, round(t + .2, 3))
+    return svg, js
+
+def SHAKE(p, t, amp=14, n=6, dur=.05, sel=None):
+    """temblor de cámara (golpe, trueno)"""
+    js = ""
+    for k in range(n):
+        a = amp * (1 - k / n) * (1 if k % 2 == 0 else -1)
+        js += TO(sel or f"#{p}-cam", {"x": a, "y": -a * .5, "duration": dur, "ease": "none"}, round(t + k * dur, 3))
+    return js + TO(sel or f"#{p}-cam", {"x": 0, "y": 0, "duration": dur}, round(t + n * dur, 3))
+
+def PULSE(sel, d, lo=.8, per=.9): return FT(sel, {"opacity": lo}, {"opacity": 1, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per))}, 0)
+
+def TITLE2(p, a, b, top, size=150, ca="#f6f1de", cb="#ffcf6e"):
+    html = f'<div id="{p}-t"><span>{a}</span><span class="b">{b}</span></div>'
+    css = TITLE_CSS(f"#{p}-t", top, size, ca) + f' #{p}-t {{ line-height:1.18; }} #{p}-t .b {{ color:{cb}; }}'
+    return html, css
+
+def ARMS(i, aL, aR): return SET(f"#{i}-aL", {"rotation": aL, "svgOrigin": "0 0"}, 0) + SET(f"#{i}-aR", {"rotation": aR, "svgOrigin": "0 0"}, 0)
+
+def DARK(op=.4, col="#000"): return f'<rect width="1080" height="1920" fill="{col}" opacity="{op}"/>'
+
+def WARM(op=.13): return VEIL("#ff8a30", op)
+
+def TIN(sel, t=.15, out=None, dy=16):
+    js = FT(sel, {"opacity": 0, "scale": .9, "y": dy}, {"opacity": 1, "scale": 1, "y": 0, "duration": .5, "ease": "back.out(1.6)"}, round(t, 3))
+    if out is not None: js += TO(sel, {"opacity": 0, "duration": .3, "ease": "power1.in"}, round(out, 3))
+    return js
+
+def PBOX(p, cx, cy, w, h, col="#06101a", op=.5): return f'<rect x="{cx - w/2}" y="{cy - h/2}" width="{w}" height="{h}" fill="{col}" opacity="{op}"/>'
+
+def T(p, l, k, off=0.0): return round(max(.05, lw(p, l, k) + off), 3)        # instante de la palabra k de la línea l, relativo a la escena (mínimo .05)
+
+def FLK(sel, d, lo=.7, hi=1.0, per=.12, seed=1, t0=0.0):
+    """parpadeo irregular (fuego, luz de vela): opacidad pseudo-aleatoria FIJA (sin random())"""
+    r = R(seed); n = max(2, int(d / per))
+    kf = [{"opacity": round(r.uniform(lo, hi), 2), "duration": per, "ease": "none"} for _ in range(n)]
+    return TO(sel, {"keyframes": kf}, round(t0, 3))
+
+def LIGHT(p, cx, cy, r, cls="fl", op=.35):
+    """velo de luz de fuego sobre toda la escena (encima de personajes y fondo): calienta lo que toca"""
+    return f'<circle class="{p}-{cls}" cx="{cx}" cy="{cy}" r="{r}" fill="url(#{p}-fire)" opacity="{op}"/>'
+
+def EMBERS(p, d, cls="emb", rise=300, per=2.0, dx=60):
+    """brasas que suben desde su sitio y se apagan (clase .{p}-emb de brasas())"""
+    return (FT(f".{p}-{cls}", {"y": 0, "x": 0, "opacity": 0}, {"y": -rise, "x": dx, "opacity": 1, "duration": per * .45, "ease": "sine.out", "stagger": .17, "repeat": max(1, int(d / (per * .9))), "immediateRender": False}, 0)
+            + FT(f".{p}-{cls}", {"opacity": 1}, {"opacity": 0, "duration": per * .5, "ease": "power1.in", "stagger": .17, "repeat": max(1, int(d / (per * .9))), "immediateRender": False}, per * .45))
+
+def DOOR(i, t0, t1, a=.12, b=1.0, ease="power3.in", op_in=None):
+    """la puerta de finca() gira sobre su bisagra (escala X con origen en el borde izquierdo); op_in=(t, valor) aclara/oscurece el interior"""
+    js = FT(f"#{i}-door", {"scaleX": a, "transformOrigin": "0% 50%"}, {"scaleX": b, "duration": t1 - t0, "ease": ease}, round(t0, 3))
+    return js
+
+def MANO(i, p, x, y, s=1.0, state="calm", face="back", tint=None, flip=1, shirt="#a89a74", pants="#3a322c", hat=True):
+    return person(i, p, x, y, s, kind="man", face=face, state=state, hat=hat, shirt=shirt, pants=pants, flip=flip, tint=tint)
+
+def PBREATH(i, d, amp=5, per=.9): return FT(f"#{i}-body", {"y": 0}, {"y": -amp, "duration": per / 2, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / (per / 2)))}, 0)
+
+def HEARTS(p, n, x0, x1, y0, t0, d, seed=5, cls="ht"):
+    """corazones que flotan hacia arriba. -> (svg, js)"""
+    r = R(seed); svg = ""
+    for k in range(n): svg += corazon(r.randint(x0, x1), y0 + r.randint(-40, 40), r.uniform(.5, .9), "#ff6a86" if k % 2 else "#ffa0b4", f"{p}-{cls}", r.randint(-14, 14))
+    return svg, FLOATUP(f".{p}-{cls}", t0, -460, 20, d, .22, 10, (.5, 1.1))
+
+def CPJS(p, d, gr=1.6, y=1700):
+    """movimiento de fondo del campo: cirros que derivan, pasto que se mece y niebla"""
+    return FT(f".{p}-wisp", {"x": -60}, {"x": 60, "duration": d, "ease": "none"}, 0) + SWAY(f".{p}-gr", gr, d * .9, f"540 {y}") + FOG(p, 140)
+
+# --- MV/MOVE v2 (ep. 7): traslación en {i}-mv (sin origen) y escala en {i}-sc (svgOrigin 0 0)
+def MV(i, rig):
+    """envoltorio doble sin transform: {i}-mv (x,y) > {i}-sc (scale). Dibuja el rig en (0,0) a escala 1 y muévelo con MOVE/PLACE/ORBIT"""
+    return f'<g id="{i}-mv"><g id="{i}-sc">{rig}</g></g>'
+
+def MOVE(i, x0, x1, t0, t1, y0=0, y1=None, s0=None, s1=None, ease="none", imm=True):
+    y1v = y0 if y1 is None else y1; du = round(max(.01, t1 - t0), 3)
+    js = FT(f"#{i}-mv", {"x": x0, "y": y0}, {"x": x1, "y": y1v, "duration": du, "ease": ease, "immediateRender": imm}, round(t0, 3))
+    if s0 is not None:
+        js += FT(f"#{i}-sc", {"scale": s0, "svgOrigin": "0 0"}, {"scale": s0 if s1 is None else s1, "duration": du, "ease": ease, "immediateRender": imm}, round(t0, 3))
+    return js
+
+
+# =========================================================== AYUDANTES · EP. 13 (La Sayona)
+def man(i, p, x, y, s=1.0, face="front", state="calm", tint="night", hat=True, shirt="#d8d2c0", pants="#3b3029", **kw):
+    return person(i, p, x, y, s, kind="man", face=face, state=state, hat=hat, shirt=shirt, pants=pants, tint=tint, **kw)
+
+def TALK(i, d, t0=0.0, per=.28):
+    return FT(f"#{i}-head", {"y": 0}, {"y": -5, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int((d - t0) / per))}, round(t0, 3))
+
+def SWING(sel, a, b, per, d, t0=0.0, origin="0 0", ease="sine.inOut"):
+    return FT(sel, {"rotation": a, "svgOrigin": origin}, {"rotation": b, "duration": per, "ease": ease, "yoyo": True, "repeat": max(1, int((d - t0) / per)), "immediateRender": False}, round(t0, 3))
+
+def NOMBRE(p, txt, top=300, size=100, col="#ffcf6e", t=0.1, out=None):
+    """etiqueta de una línea que entra a t y sale a `out`. -> (html, css, js)"""
+    return (f'<div id="{p}-lab">{txt}</div>', TITLE_CSS(f"#{p}-lab", top, size, col), TIN(f"#{p}-lab", t, out))
+
+def CLIPR(i, y0, y1, x0=-300, x1=1400): return f'<clipPath id="{i}"><rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}"/></clipPath>'
+
+def scrim(p, y0=740, y1=1120, op=.34, col="#0c1024"):
+    """Velo oscuro suave tras la franja de subtítulos (y≈830-1030) para fondos claros (contraste de las palabras aún no dichas)."""
+    return (f'<defs><linearGradient id="{p}-scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset=".5" stop-color="{col}" stop-opacity="{op}"/>'
+            f'<stop offset="1" stop-color="{col}" stop-opacity="0"/></linearGradient></defs><rect x="0" y="{y0}" width="1080" height="{y1 - y0}" fill="url(#{p}-scr)"/>')
+
+# ---------------- el llano (de El Silbón, ep. 6)
+LLA = dict(pal="llano")
+def BG_LLANO(p, seed=3, horizon=1240, moon_xy=(800, 540, 100), pal="llano", palms=((110, .85), (990, 1.05), (330, .5)), stars_n=120, gnd=("#12243a", "#050a12"),
+             col="#06101a", rim="#2a4a66", rows=3, wisp="#7d93cf", fogy=(1200, 1330), sky_extra="", fogc="#9fb4d8"):
+    """llanura: cielo enorme, horizonte plano con moriches (.far/.mor), pasto en filas (.gr), neblina (.fogb) y cirros (.wisp). El suelo llega hasta y=1920."""
+    s = defs(p, pal) + sky(p, pal) + (stars(p, seed, stars_n, 930) if stars_n else "")
+    if moon_xy: s += moon(p, *moon_xy)
+    s += wisps(p, seed + 9, [260, 430, 610, 790], wisp, .14) + sky_extra
+    s += f'<g class="{p}-far">' + hills(p, horizon - 8, col, seed + 2, 16) + "".join(palma_moriche(p, x, horizon + 6, sc, col, rim, "mor", 620, seed + k, 9) for k, (x, sc) in enumerate(palms)) + '</g>'
+    s += (f'<defs><linearGradient id="{p}-gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{gnd[0]}"/><stop offset="1" stop-color="{gnd[1]}"/></linearGradient></defs>'
+          f'<rect y="{horizon - 4}" width="1080" height="{1930 - horizon}" fill="url(#{p}-gnd)"/>') + fog(p, list(fogy), .2, fogc)
+    for q in range(rows):
+        yy = horizon + 50 + q * 150 + q * q * 20
+        s += pasto(p, yy, seed + 20 + q, 18 + q * 4, col, rim, 40 + q * 36, 90 + q * 70, "gr")
+    return s
+
+def BG_AMB(p, seed=9, moon_xy=(860, 520, 80), palms=((100, .9), (990, 1.0), (340, .5)), horizon=1250):
+    return BG_LLANO(p, seed, horizon, moon_xy, "amber", palms, 60, ("#3a2414", "#0f0806"), "#2a1810", "#8a5a2a", 3, "#e8c8a0", (horizon - 40, horizon + 90), "", "#e8c8a0") + fireflies(p, 10, seed, 1300, 1800)
+
+def LLJS(p, d, gr=1.6, y=1700):
+    """movimiento de fondo de la llanura: cirros que derivan, moriches y pasto que se mecen, neblina"""
+    return (FT(f".{p}-wisp", {"x": -60}, {"x": 60, "duration": d, "ease": "none"}, 0) + SWAY(f".{p}-mor", 1.3, d, "0 0", 0)
+            + SWAY(f".{p}-gr", gr, d * .9, f"540 {y}") + FOG(p, 140))
+
+def WAVES(p, cx, cy, t0, n=4, side=1, cls="wv", col="#dfe9ff", w=5, gap=.55, dur=2.0, sc=7, op=.7, ang=60, r0=40):
+    """arcos de sonido (grito) que se abren desde (cx,cy) hacia la derecha (side=1) o la izquierda (side=-1). -> (svg, js). Una clase distinta por llamada"""
+    return arcos_silbido(p, cx, cy, n, cls, col, w, ang, side, r0), RINGS_JS(p, cx, cy, t0, n, gap, dur, sc, op, cls)
+
+def PLACE(i, x, y, s): return MOVE(i, x, x, 0, .01, y, y, s, s)
+
+# ---------------- la Sayona (rig de art.py: sayona())
+def SY(i, p, face="front", mode="bella", flip=1, **kw):
+    """La Sayona en un envoltorio movible (MV): dibujada en (0,0) a escala 1 (≈ 440 px de alto); colócala con MOVE/PLACE"""
+    return MV(i, sayona(i, p, 0, 0, 1.0, flip, None, face, mode, **kw))
+
+def SYIDLE(i, d, deg=2.2, per=2.4, skirt=.025):
+    """aire: el cabello se mece, el vuelo de la saya respira y la cabeza se ladea apenas (todo con origen local)"""
+    return (FT(f"#{i}-hairb", {"rotation": -deg, "svgOrigin": "0 -430"}, {"rotation": deg, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per))}, 0)
+            + FT(f"#{i}-skirt", {"scaleX": 1 - skirt, "svgOrigin": "0 -262"}, {"scaleX": 1 + skirt, "duration": per * .8, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / (per * .8)))}, 0)
+            + FT(f"#{i}-head", {"rotation": -1.6, "svgOrigin": "0 40"}, {"rotation": 1.6, "duration": per * 1.3, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / (per * 1.3)))}, 0))
+
+def FLOATBOB(i, d, amp=14, per=2.0, t0=0.0):
+    """la Sayona flota: sube y baja sin pisar el MOVE (se anima el grupo interno {i}, sin transform)"""
+    return FT(f"#{i}", {"y": 0}, {"y": -amp, "duration": per / 2, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / (per / 2)))}, round(t0, 3))
+
+def FACE_TURN(i, t0, d=.35, back=False):
+    """el rostro hermoso se funde con el espectral (back=True: al revés)"""
+    a, b = (0, 1) if not back else (1, 0)
+    return FT(f"#{i}-fb", {"opacity": 1 - a}, {"opacity": 1 - b, "duration": d, "ease": "power2.inOut", "immediateRender": False}, round(t0, 3)) + FT(f"#{i}-fm", {"opacity": a}, {"opacity": b, "duration": d, "ease": "power2.inOut", "immediateRender": False}, round(t0, 3))
+
+def GRITO(i, t0, d, rate=.13, lo=.35, hi=1.25, tilt=-7):
+    """la boca del rostro espectral se abre y cierra; la cabeza se echa atrás"""
+    return (FT(f"#{i}-mouth", {"scaleY": lo, "svgOrigin": "0 42"}, {"scaleY": hi, "duration": rate, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / rate)), "immediateRender": False}, round(t0, 3))
+            + FT(f"#{i}-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": tilt, "duration": .18, "ease": "power2.out", "immediateRender": False}, round(t0, 3)))
+
+def PUPILS(i, t0, d, per=.12):
+    return FT(f"#{i}-pul, #{i}-pur", {"scale": .8, "transformOrigin": "50% 50%"}, {"scale": 1.5, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per)), "immediateRender": False}, round(t0, 3))
+
+def CAS(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, skirt="#b3243b", **kw):
+    """Casilda antes de ser la Sayona: mujer del llano de falda roja y pelo largo"""
+    return person(i, p, x, y, s, "woman", face, state, hat=False, skin="#d9a98a", hair="#06070c", shirt="#f1e8d6", skirt=skirt, hairstyle="long", flip=flip, tint=tint, **kw)
+
+def ESPOSO(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, hat=True, **kw):
+    return person(i, p, x, y, s, "man", face, state, hat=hat, skin="#b9825a", shirt="#cdbf98", pants="#3a322c", mustache=True, flip=flip, tint=tint, **kw)
+
+def MADRE(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    return person(i, p, x, y, s, "woman", face, state, hat=False, old=True, skin="#c8987a", hair="#e8e8e8", shirt="#d8d0bc", skirt="#5a4a6a", hairstyle="bun", flip=flip, tint=tint, **kw)
+
+def HOMBRE(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, hat=True, **kw):
+    """el hombre del hato de Apure (minihistoria): sombrero de paja, camisa clara"""
+    return person(i, p, x, y, s, "man", face, state, hat=hat, skin="#b0764f", shirt="#c9b88a", pants="#3a322c", flip=flip, tint=tint, **kw)
+
+def MUJER_HOGAR(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """la esposa del hombre de Apure"""
+    return person(i, p, x, y, s, "woman", face, state, hat=False, skin="#c8987a", hair="#1a1410", shirt="#e8dcc0", skirt="#3f6a7a", hairstyle="braid", flip=flip, tint=tint, **kw)
+
+def FOGBANK(p, ys, op=.3, col="#dfe9ff", seed=3):
+    return fog(p, list(ys), op, col, "fogb", seed)
+
+def GREEN_MIST(p, cx, cy, r, op=.55, k=0, cls="gm"):
+    """vaho verde de los celos (resplandor suave)"""
+    return glowc(p, cx, cy, r, "#6fe05a", op, k, cls)
+
+def RED_FLASH(p, t, d=.5, op=.45, col="#c8201a"):
+    """destello rojo de pantalla completa (golpe)"""
+    return f'<rect id="{p}-rf" width="1080" height="1920" fill="{col}" opacity="0"/>', TO(f"#{p}-rf", {"opacity": op, "duration": .06}, round(t, 3)) + TO(f"#{p}-rf", {"opacity": 0, "duration": d, "ease": "power2.out"}, round(t + .06, 3))
+
+
+def LEGS(i, d, per=.5, amp=22, t0=0.0, arms=("aL", "aR"), bob=4):
+    """paso en el sitio (el desplazamiento lo da un MOVE aparte): piernas y brazos alternos durante d segundos"""
+    n = max(1, int((d - t0) / (per / 2)))
+    js = (FT(f"#{i}-lL", {"rotation": -amp, "svgOrigin": "0 0"}, {"rotation": amp, "duration": per / 2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, round(t0, 3))
+          + FT(f"#{i}-lR", {"rotation": amp, "svgOrigin": "0 0"}, {"rotation": -amp, "duration": per / 2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, round(t0, 3)))
+    for a, sg in (("aL", 1), ("aR", -1)):
+        if a in arms: js += FT(f"#{i}-{a}", {"rotation": sg * amp * .7, "svgOrigin": "0 0"}, {"rotation": -sg * amp * .7, "duration": per / 2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, round(t0, 3))
+    return js + FT(f"#{i}-body", {"y": 0}, {"y": -bob, "duration": per / 4, "ease": "sine.inOut", "repeat": n * 2, "yoyo": True}, round(t0, 3))
+
+def farol(p, x, y, s=1.0, k=0, cls="fa", glow=True):
+    """farol de queroseno: asa, marco oscuro, cristal ámbar y llama; el brillo es `glowc` (.{p}-{cls}). Cuelga de (x,y) = la mano"""
+    g = f'<g transform="translate({x},{y}) scale({s})">'
+    if glow: g += glowc(p, 0, 52, 190, "#ffb347", .7, k, cls)
+    g += ('<path d="M-16 6 Q0 -22 16 6" stroke="#2a1c12" stroke-width="5" fill="none"/><rect x="-22" y="4" width="44" height="9" rx="3" fill="#2a1c12"/>'
+          '<rect x="-20" y="13" width="40" height="64" rx="5" fill="#ffd27a" opacity=".92"/><path d="M-20 13 L-20 77 M20 13 L20 77 M0 13 L0 77" stroke="#2a1c12" stroke-width="3.5"/>'
+          '<path d="M0 66 Q10 50 0 28 Q-10 50 0 66Z" fill="#fff2c0"/><rect x="-24" y="77" width="48" height="9" rx="3" fill="#2a1c12"/></g>')
+    return g
+
+def espinas(p, cx, cy, r, n=22, seed=3, cls="th", col="#1c3a22", rim="#5fbf6a", w=7):
+    """aro de zarzas con espinas alrededor de (cx,cy) radio r (los celos). Clase .{p}-{cls}"""
+    rr = R(seed); g = f'<g transform="translate({cx},{cy})"><g class="{p}-{cls}"><circle r="{r}" fill="none" stroke="{col}" stroke-width="{w}" stroke-dasharray="24 9"/>'
+    for k in range(n):
+        a = 2 * math.pi * k / n + rr.uniform(-.08, .08); ca, sa = math.cos(a), math.sin(a); L = rr.uniform(26, 48); b = rr.uniform(-.5, .5)
+        x0, y0 = ca * r, sa * r; x1, y1 = ca * (r + L), sa * (r + L)
+        g += f'<path d="M{x0 - sa * 7:.0f} {y0 + ca * 7:.0f} L{x1 + sa * b * 12:.0f} {y1 - ca * b * 12:.0f} L{x0 + sa * 7:.0f} {y0 - ca * 7:.0f}Z" fill="{col}" stroke="{rim}" stroke-width="1.6" stroke-opacity=".6"/>'
+    return g + '</g></g>'
+
+
+# =========================================================== AYUDANTES · EP. 14 (María Lionza, no terror)
+SEL = {
+    "selva":       dict(mt=[("#5f9c7c", 300, "#c8e8b8"), ("#3a7a52", 200, "#8cc880")], hill="#2f6a44", copa=("#14391f", "#6ab25a"), gnd=("#2a6a3a", "#0f2e1a"), fern=("#0f3a1e", "#5fa85a"), wisp="#fff3c9", fog="#f3f0c0"),
+    "selva_noche": dict(mt=[("#0f2f2a", 300, "#2f6a5a"), ("#0a2420", 200, "#245a48")], hill="#081c18", copa=("#020c09", "#1f5a44"), gnd=("#06130d", "#020805"), fern=("#04120c", "#2a7a54"), wisp="#7ad0b0", fog="#9fd8c0"),
+    "amber":       dict(mt=[("#2a1810", 300, "#8a5a2a"), ("#1f110b", 200, "#6a4018")], hill="#1a0e08", copa=("#120a06", "#6a4018"), gnd=("#2a180e", "#0a0504"), fern=("#150b07", "#8a5a2a"), wisp="#e8c8a0", fog="#e8c8a0"),
+    "dawn":        dict(mt=[("#4a7a8a", 300, "#f6d9b0"), ("#2f6a5a", 200, "#c9d8a0")], hill="#24533f", copa=("#14352a", "#8ac08a"), gnd=("#27543a", "#0f2a1a"), fern=("#10331f", "#6aaa6a"), wisp="#fff0d0", fog="#f6e8d0"),
+    "dusk":        dict(mt=[("#5a3a5a", 300, "#f2b08a"), ("#3a2a44", 200, "#c97a6a")], hill="#2a1c30", copa=("#1c1424", "#a86a5a"), gnd=("#3a2a3a", "#120a14"), fern=("#150e1a", "#9a5a5a"), wisp="#ffd8b0", fog="#f2c8a0"),
+}
+def BGS(p, pal="selva", seed=3, hz=1160, sun_xy=None, moon_xy=None, stars_n=0, rays_on=False, canopy=True, ferns=True, fogs=True, ff=0, mts=True, gnd_y=None):
+    """selva en capas (cielo, sol/luna, cirros, 2 cordilleras .mt0/.mt1, colinas, copas .copas, suelo, helechos .fern, niebla .fogb). El suelo llega hasta y=1920."""
+    c = SEL[pal]; s = defs(p, pal) + sky(p, pal) + (stars(p, seed, stars_n, 800) if stars_n else "")
+    if sun_xy: s += sun(p, *sun_xy)
+    if moon_xy: s += moon(p, *moon_xy)
+    if rays_on and sun_xy: s += rays(p, sun_xy[0], sun_xy[1], 7, "#fff3c9", .14, 80, 1800)
+    s += wisps(p, seed + 9, [300, 470, 640], c["wisp"], .14)
+    if mts: s += mountains(p, hz - 20, c["mt"])
+    s += hills(p, hz, c["hill"], seed + 2, 60)
+    if canopy: s += copas(p, hz + 20, seed + 5, c["copa"][0], c["copa"][1], 14, 70, 150)
+    gy = gnd_y or hz + 70
+    s += (f'<defs><linearGradient id="{p}-gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["gnd"][0]}"/><stop offset="1" stop-color="{c["gnd"][1]}"/></linearGradient></defs>'
+          f'<rect y="{gy}" width="1080" height="{1940 - gy}" fill="url(#{p}-gnd)"/>')
+    if fogs: s += fog(p, [hz - 20, hz + 90], .22, c["fog"])
+    if ferns: s += helechos(p, hz + 130, seed + 6, 10, c["fern"][0], c["fern"][1], hmin=90, hmax=210)
+    if ff: s += fireflies(p, ff, seed, hz + 80, 1700)
+    return s
+
+def SJS(p, d, ferns=True, canopy=True, fogs=True, mts=True, par=14):
+    """vida de fondo de BGS: cirros que derivan, cordilleras en parallax, copas y helechos que se mecen, niebla"""
+    js = FT(f".{p}-wisp", {"x": -60}, {"x": 60, "duration": d, "ease": "none"}, 0)
+    if mts: js += PAR(p, "mt0", -par, par, d) + PAR(p, "mt1", par, -par, d)
+    if canopy: js += SWAY(f".{p}-copas", .5, d, "540 1300")
+    if ferns: js += SWAY(f".{p}-fern", 2.2, d * .9, "540 1500")
+    if fogs: js += FOG(p, 140)
+    return js
+
+def CASC(p, d, per=.7, cls="fall"):
+    """agua que cae: las rayas de cascada() bajan un paso (64 px) por ciclo; la bruma respira"""
+    return FT(f".{p}-{cls} .fs", {"y": 0}, {"y": 64, "duration": per, "ease": "none", "repeat": max(1, int(d / per) + 1)}, 0) + PULSE(f".{p}-{cls}m", d, .4, .8)
+
+def ANAWAVE(i, d, amp=14, per=1.1, stag=.05):
+    """la anaconda ondula: cada segmento sube y baja con un desfase (onda que viaja); la lengua sale a ratos"""
+    return (FT(f".{i}-sg", {"y": -amp}, {"y": amp, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per)), "stagger": stag}, 0)
+            + FT(f"#{i}-tg", {"scaleX": .2, "svgOrigin": "138 8"}, {"scaleX": 1, "duration": .22, "ease": "power1.out", "yoyo": True, "repeat": max(1, int(d / .9)), "repeatDelay": .55, "immediateRender": False}, .3))
+
+def DANTAWALK(i, x0, x1, t0, t1, per=.9, amp=17, bob=6):
+    """danta caminando: traslada {i}-pos (x absoluta) y alterna las patas (pivote en la cadera); {i}-body sube y baja"""
+    n = max(1, int((t1 - t0) / (per / 2)))
+    js = FT(f"#{i}-pos", {"x": x0}, {"x": x1, "duration": t1 - t0, "ease": "none"}, round(t0, 3))
+    for sel, a in ((f"#{i}-lf", -amp), (f"#{i}-lb2", -amp), (f"#{i}-lb", amp), (f"#{i}-lf2", amp)):
+        js += FT(sel, {"rotation": a, "svgOrigin": "0 0"}, {"rotation": -a, "duration": per / 2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, round(t0, 3))
+    js += FT(f"#{i}-body", {"y": 0}, {"y": -bob, "duration": per / 4, "ease": "sine.inOut", "repeat": n * 2, "yoyo": True}, round(t0, 3))
+    js += FT(f"#{i}-head", {"rotation": -3, "svgOrigin": "0 0"}, {"rotation": 4, "duration": per / 2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, round(t0, 3))
+    return js
+
+def DANTAIDLE(i, d, per=2.0):
+    return (FT(f"#{i}-head", {"rotation": -3, "svgOrigin": "0 0"}, {"rotation": 6, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per))}, 0)
+            + FT(f"#{i}-tail", {"rotation": -10, "svgOrigin": "-258 -180"}, {"rotation": 12, "duration": .8, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .8))}, 0))
+
+def GLOWPULSE(sel, d, lo=.55, hi=1.0, per=1.6): return FT(sel, {"opacity": lo}, {"opacity": hi, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per))}, 0)
+
+def LEAVES(p, n, x0, x1, y0, y1, seed=4, cls="lv", cols=("#58b65a", "#f2c14e", "#2f8a4a")):
+    """hojitas sueltas (para flotar/caer): <g class="{p}-{cls}">"""
+    r = R(seed); o = ""
+    for k in range(n):
+        o += f'<g transform="translate({r.randint(x0, x1)},{r.randint(y0, y1)})"><g class="{p}-{cls}"><path transform="rotate({r.randint(-60, 60)}) scale({r.uniform(.5, 1.1):.2f})" d="M0 0 Q8 -14 0 -30 Q-8 -14 0 0Z" fill="{cols[k % len(cols)]}"/></g></g>'
+    return o
+
+def LEAFDRIFT(p, d, dy=520, dx=90, cls="lv", per=3.2, rot=70):
+    return FT(f".{p}-{cls}", {"y": -dy * .3, "x": 0, "opacity": 0, "rotation": 0}, {"y": dy, "x": dx, "opacity": 1, "rotation": rot, "duration": per, "ease": "sine.inOut", "stagger": .35, "repeat": max(1, int(d / per)), "immediateRender": False}, 0)
+
+def VIDA(p, d): return ""
+
+
+# =========================================================== AYUDANTES · EP. 14 (2.ª parte: la ceremonia del 12 de octubre)
+def peregrinos(p, y, n, seed=3, s=1.0, col="#0b1a14", rim=None, cls="pl", x0=-30, x1=1110, var=.2, candles=2, up_all=False, flame="#ffd77a"):
+    """fila de peregrinos (siluetas con sombrero o cabello largo y un brazo en alto con una vela). Cada uno = <g class="{p}-{cls}">; llamas .{p}-pf, resplandor .{p}-pg.
+    candles = una de cada N lleva vela; up_all = todos con vela en cada mano"""
+    r = R(seed); g = ""
+    for k in range(n):
+        x = x0 + (x1 - x0) * (k + r.uniform(.15, .85)) / n; sc_ = s * r.uniform(1 - var, 1 + var * .6); yy = y + r.randint(-20, 20)
+        up = r.choice((-1, 1)); lit = up_all or (candles and k % candles == 0)
+        g += f'<g class="{p}-{cls}" transform="translate({x:.0f},{yy}) scale({sc_:.2f})">'
+        g += f'<ellipse cx="0" cy="4" rx="40" ry="8" fill="#000" opacity=".3"/><path d="M-22 -122 Q0 -138 22 -122 L34 0 L-34 0Z" fill="{col}"/><circle cx="0" cy="-150" r="17" fill="{col}"/>'
+        if k % 3 == 0: g += f'<ellipse cx="0" cy="-162" rx="30" ry="6" fill="{col}"/><path d="M-15 -164 Q0 -190 15 -164Z" fill="{col}"/>'          # sombrero
+        elif k % 3 == 1: g += f'<path d="M-17 -152 Q-30 -120 -22 -96 Q-16 -130 -8 -150Z M17 -152 Q30 -120 22 -96 Q16 -130 8 -150Z" fill="{col}"/>'          # cabello largo
+        if rim: g += f'<path d="M-22 -122 Q0 -138 22 -122" stroke="{rim}" stroke-width="3" fill="none" opacity=".7"/>'
+        arms = (up, -up) if up_all else (up,)
+        for a in arms:
+            g += f'<path d="M{a*20} -118 Q{a*46} -150 {a*52} -190" stroke="{col}" stroke-width="12" fill="none" stroke-linecap="round"/>'
+        if not up_all: g += f'<path d="M{-up*20} -112 Q{-up*34} -76 {-up*28} -48" stroke="{col}" stroke-width="12" fill="none" stroke-linecap="round"/>'
+        if lit:
+            for a in arms:
+                g += (f'<circle class="{p}-pg" cx="{a*52}" cy="-222" r="40" fill="url(#{p}-lamp)" opacity=".8"/><rect x="{a*52-5}" y="-206" width="10" height="22" rx="3" fill="#efe3c0"/>'
+                      f'<path class="{p}-pf" d="M{a*52-6} -208 C{a*52-9} -222 {a*52-1} -232 {a*52} -242 C{a*52+3} -232 {a*52+10} -222 {a*52+6} -208Z" fill="{flame}"/>')
+        g += '</g>'
+    return g
+
+def PEREGJS(p, d, cls="pl", deg=1.3, per=1.0, seed=7):
+    """balanceo de los peregrinos y parpadeo de sus velas"""
+    return (FT(f".{p}-{cls}", {"rotation": -deg, "transformOrigin": "50% 100%"}, {"rotation": deg, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per)), "stagger": .11}, 0)
+            + FT(f".{p}-pf", {"scaleY": .85, "transformOrigin": "50% 100%"}, {"scaleY": 1.15, "duration": .16, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .16)), "stagger": .05}, 0)
+            + FLK(f".{p}-pg", d, .5, .9, .13, seed))
+
+def FLAMES(i, d, per=.2, ph=0.0):
+    """parpadeo de las tres lenguas de llamas_svg(): ids {i}-f1/f2/f3 (bases en x=0, -34, 36)"""
+    js = ""
+    for k, (idn, ox, pr) in enumerate((("f1", 0, per), ("f2", -34, per * 1.3), ("f3", 36, per * .85))):
+        js += FT(f"#{i}-{idn}", {"scaleY": .86, "scaleX": 1.06, "svgOrigin": f"{ox} 0"}, {"scaleY": 1.14, "scaleX": .9, "duration": pr, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / pr)), "immediateRender": True}, round(ph + k * .05, 3))
+    return js
+
+def FGLOW(p, d, lo=.45, hi=.8, per=.14, seed=2): return FLK(f".{p}-fg", d, lo, hi, per, seed)
+
+def MANOS_TAMBOR(p, x, y, s=1.0, cls="hd"):
+    """una mano con antebrazo y manga que golpea un tambor: origen (0,0) = punto de golpe; anímala con y relativo (clase .{p}-{cls})"""
+    return (f'<g transform="translate({x},{y}) scale({s})"><g class="{p}-{cls}"><defs><linearGradient id="{p}-{cls}-slv{int(x)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9ccb0" stop-opacity="0"/><stop offset=".55" stop-color="#d9ccb0" stop-opacity=".85"/><stop offset="1" stop-color="#d9ccb0"/></linearGradient></defs><rect x="-24" y="-1500" width="48" height="1360" rx="24" fill="url(#{p}-{cls}-slv{int(x)})"/><rect x="-20" y="-160" width="40" height="130" rx="20" fill="#b9825a"/>'
+            f'<ellipse cx="0" cy="0" rx="34" ry="26" fill="#b9825a"/><path d="M-20 -6 Q0 6 20 -6" stroke="#7a4e32" stroke-width="3" fill="none" opacity=".6"/><path d="M-20 -150 L-20 -30" stroke="#fff" stroke-opacity=".12" stroke-width="5"/></g></g>')
+
+
+# =========================================================== AYUDANTES · EP. 16 (La Virgen de Coromoto y el cacique, no terror, FHD)
+SEL["alba"] = dict(mt=[("#7a8aa8", 300, "#f6d9b0"), ("#5a7a6a", 200, "#d8d8a0")], hill="#55743a", copa=("#2a4a2a", "#8aaa5a"), gnd=("#7a9444", "#33501f"), fern=("#2a4a22", "#8aaa4a"), wisp="#fff0d0", fog="#f6e8d0")
+PAL["alba"] = dict(PAL["dawn"], ground="#6a8a3a")
+SEL["dia"] = dict(mt=[("#8ab0c8", 300, "#e8f0e0"), ("#6a9a7a", 200, "#d8e8b8")], hill="#6a9a3a", copa=("#2f5a2a", "#9aca6a"), gnd=("#8aaa4a", "#3a5a24"), fern=("#2a5a22", "#9aca5a"), wisp="#ffffff", fog="#f6f0d8")
+PAL["dia"] = PAL["day"]
+
+def LLN(p, pal="alba", seed=3, hz=1180, sun_xy=None, palms=((110, 1400, 1.0), (980, 1420, .85)), grass=True):
+    """llanos de Portuguesa: cielo, sol opcional, colinas bajas, suelo, palmas moriche y pasto de primer plano"""
+    s = BGS(p, pal, seed, hz, sun_xy, rays_on=bool(sun_xy), canopy=False, ferns=False, mts=False); c = SEL[pal]
+    for k, (x, y, sc_) in enumerate(palms): s += palma_moriche(p, x, y, sc_, c["copa"][0], c["copa"][1], "mor", 560, seed + k)
+    if grass: s += pasto(p, 1935, seed + 3, 22, c["fern"][0], c["fern"][1], 70, 170)
+    return s
+def LLNJS(p, d, grass=True): return SJS(p, d, ferns=False, canopy=False, mts=False) + SWAY(f".{p}-mor", 1.3, d, "540 1500") + (SWAY(f".{p}-gr", 1.6, d, "540 1935") if grass else "")
+
+MANTA = ("#efe6d2", "#a8452f")
+def CAC(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw): return muisca(i, p, x, y, s, flip, tint, "man", face, state, MANTA, **kw)
+def ESPO(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw): return muisca(i, p, x, y, s, flip, tint, "woman", face, state, ("#e8d8b0", "#8a3a2a"), **kw)
+def ABU(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw): return person(i, p, x, y, s, "woman", face, state, hat=False, skin="#c9966e", hair="#d8d4cc", shirt="#e8dcc0", skirt="#7a4a5a", flip=flip, tint=tint, old=True, hairstyle="bun", scarf="#a8452f", **kw)
+def NIE(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw): return person(i, p, x, y, s, "man", face, state, hat=False, skin="#b07a55", hair="#16100c", shirt="#d9b45a", pants="#3a4a6a", flip=flip, tint=tint, **kw)
+def HOM(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw): return person(i, p, x, y, s, "man", face, state, hat=False, skin="#b07a55", hair="#16100c", shirt="#34496e", pants="#25252c", flip=flip, tint=tint, scarf="#a8452f", **kw)
+
+def AURA(p, cx, cy, r, col="#ffe8a0", op=.5, k=0, cls="au"): return glowc(p, cx, cy, r, col, op, k, cls)
+def ROTJS(sel, d, deg=60, t0=0): return FT(sel, {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": deg, "duration": d, "ease": "none"}, t0)
+
+def TWINK(p, pts, cls="tw", col="#fff6c0"):
+    """destellos de 4 puntas (x, y, escala) con opacidad 0; anímalos con TWJS"""
+    return "".join(f'<g transform="translate({x},{y})"><g class="{p}-{cls}" opacity="0"><path d="M0 {-22 * k:.0f} Q3 -3 {22 * k:.0f} 0 Q3 3 0 {22 * k:.0f} Q-3 3 {-22 * k:.0f} 0 Q-3 -3 0 {-22 * k:.0f}Z" fill="{col}"/></g></g>' for (x, y, k) in pts)
+def TWJS(p, d, cls="tw", t0=.15, per=1.1, each=.27):
+    return FT(f".{p}-{cls}", {"opacity": 0, "scale": .25, "svgOrigin": "0 0"}, {"opacity": 1, "scale": 1, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / (per * 2)) + 1), "stagger": each, "immediateRender": False}, t0)
+
+def CIUDAD(p, seed=5, hz=1330, pal="noche", sun_xy=None):
+    """ciudad lejos de casa: cielo nocturno o de amanecer, tres hileras de edificios con ventanas encendidas, calle mojada con reflejos y brillos desenfocados"""
+    r = R(seed); noche = pal == "noche"
+    s = defs(p, "night" if noche else "dawn") + sky(p, "night" if noche else "dawn")
+    if noche: s += stars(p, seed, 40, 700)
+    if sun_xy: s += sun(p, *sun_xy)
+    lay = [("#1a2342", 150, 420, 90, 150, hz - 20, .35), ("#121a34", 220, 560, 110, 190, hz + 10, .55), ("#0b1126", 300, 720, 130, 220, hz + 50, .8)] if noche else \
+          [("#7a6a8a", 150, 420, 90, 150, hz - 20, .2), ("#4a4468", 220, 560, 110, 190, hz + 10, .3), ("#2a2a48", 300, 720, 130, 220, hz + 50, .45)]
+    for k, (col, hmin, hmax, wmin, wmax, yb, pw) in enumerate(lay):
+        x = -40 + r.randint(-30, 0); g = f'<g class="{p}-bl{k}">'
+        while x < 1100:
+            w = r.randint(wmin, wmax); h = r.randint(hmin, hmax)
+            g += f'<rect x="{x}" y="{yb - h}" width="{w}" height="{h + 60}" fill="{col}"/><rect x="{x}" y="{yb - h}" width="{w}" height="6" fill="#fff" opacity=".07"/>'
+            for wy in range(yb - h + 24, yb - 10, 38):
+                for wx in range(x + 14, x + w - 22, 30):
+                    if r.random() < pw * (.55 if noche else .35): g += f'<rect x="{wx}" y="{wy}" width="14" height="20" fill="{r.choice(["#ffd98a", "#ffcf6e", "#ffe9b0", "#f2b05a"])}" opacity="{r.uniform(.55, .95):.2f}"/>'
+            x += w + r.randint(-6, 14)
+        s += g + '</g>'
+    s += f'<defs><linearGradient id="{p}-st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{"#1b2038" if noche else "#4a4468"}"/><stop offset="1" stop-color="{"#06080f" if noche else "#1a1a2a"}"/></linearGradient></defs><rect y="{hz + 50}" width="1080" height="{1980 - hz}" fill="url(#{p}-st)"/>'
+    for k in range(9): s += f'<ellipse cx="{r.randint(40, 1040)}" cy="{r.randint(hz + 80, 1850)}" rx="{r.randint(30, 90)}" ry="7" fill="{r.choice(["#ffd98a", "#ffcf6e", "#8ab4ff"])}" opacity="{r.uniform(.12, .3):.2f}"/>'
+    for k in range(6): s += glowc(p, r.randint(80, 1000), r.randint(hz + 30, hz + 280), r.randint(50, 110), r.choice(["#ffd27a", "#ffb870", "#9ac4ff"]), .3, k % 3, "bk")
+    return s
+def CIUDADJS(p, d): return FT(f".{p}-bl0", {"x": -14}, {"x": 14, "duration": d, "ease": "none"}, 0) + FT(f".{p}-bl2", {"x": 12}, {"x": -12, "duration": d, "ease": "none"}, 0) + PULSE(f".{p}-bk", d, .55, 1.0)
+
+def CHOZAINT(p, door=True):
+    """interior de la choza: paredes de palma, postes, techo en cono con vigas, suelo de tierra y un vano con el atardecer"""
+    s = defs(p, "dusk") + f'<defs><linearGradient id="{p}-wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f08"/><stop offset=".6" stop-color="#34200f"/><stop offset="1" stop-color="#4a2e18"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#{p}-wl)"/>'
+    r = R(31)
+    for row in range(14):
+        yy = 330 + row * 78
+        for x in range(-20, 1100, 46): s += f'<path d="M{x} {yy} l{r.randint(-8, 8)} 54" stroke="#6a4a24" stroke-width="5" stroke-linecap="round" opacity="{r.uniform(.25, .5):.2f}"/>'
+        s += f'<path d="M0 {yy + 58} L1080 {yy + 58}" stroke="#120a05" stroke-width="5" opacity=".5"/>'
+    for x in (60, 360, 720, 1020): s += f'<rect x="{x - 26}" y="240" width="52" height="1500" fill="#2a180c"/><rect x="{x - 26}" y="240" width="18" height="1500" fill="#4a2e18" opacity=".5"/>'
+    s += '<path d="M0 240 L540 -40 L1080 240 L1080 330 L540 80 L0 330Z" fill="#241408"/>' + "".join(f'<path d="M{k * 135} 330 L540 60" stroke="#3a2412" stroke-width="10" opacity=".75"/>' for k in range(9))
+    s += f'<rect y="1560" width="1080" height="400" fill="#2a1a0e"/><rect y="1560" width="1080" height="10" fill="#4a2e18"/>'
+    if door: s += f'<path d="M760 1560 L760 900 Q900 800 1040 900 L1040 1560Z" fill="#e89a5a" opacity=".9"/><path d="M760 1560 L760 900 Q900 800 1040 900 L1040 1560Z" fill="none" stroke="#2a180c" stroke-width="14"/>'
+    return s
+
+def FLASH(p, t, d=.5, col="#fff6d0", op=.8): return f'<rect class="{p}-fl" width="1080" height="1920" fill="{col}" opacity="0"/>', FT(f".{p}-fl", {"opacity": 0}, {"opacity": op, "duration": .12, "ease": "power2.out", "immediateRender": False}, t) + TO(f".{p}-fl", {"opacity": 0, "duration": d, "ease": "power1.in"}, round(t + .12, 3))
+def FLK9(sel, d, lo=.65, per=.13, seed=3): return FLK(sel, d, lo, 1.0, per, seed)
+
+def BIRDJS(p, d, n=5): return FLOCK(p, 0.2, max(3.0, d * .9), n, "flock", -340, 1500, 30, .22)
+def PERS(i, d, idle=1.2, per=3.0, blink=(1.0, 3.0), breath=3): return IDLE(i, d if False else d, idle, per) + BLINK(i, list(blink)) + PBREATH(i, d, breath)
+
+# ---- velas (de candela(); ep. 15) y utilidades de este episodio
+def CFLICK(i, d, h=70, seed=2, per=.13):
+    """vela de candela(): la llama vibra y el brillo parpadea (llama {i}-fl con base en y=-h-6; brillo {i}-lg)"""
+    return (FT(f"#{i}-fl", {"scaleY": .86, "scaleX": 1.06, "svgOrigin": f"0 {-h - 6}"}, {"scaleY": 1.16, "scaleX": .92, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per)), "immediateRender": False}, 0)
+            + FLK(f"#{i}-lg", d, .55, 1.0, per, seed))
+
+def CON(i, t, h=70, op=1.0):
+    """la vela se enciende a t"""
+    return (FT(f"#{i}-fl", {"opacity": 0, "scaleY": .1, "svgOrigin": f"0 {-h - 6}"}, {"opacity": op, "scaleY": 1, "duration": .25, "ease": "back.out(2)", "immediateRender": False}, round(t, 3))
+            + FT(f"#{i}-lg", {"opacity": 0}, {"opacity": .9, "duration": .4, "ease": "power1.out", "immediateRender": False}, round(t, 3)))
+
+def FORK(p, hz=1290, col="#8a7a58", col2="#a8956a"):
+    """bifurcación del camino vista de frente: tronco que sube desde abajo y dos ramales cónicos que se alejan hacia el horizonte (hz)"""
+    g = (f'<path d="M300 1990 L410 1660 Q300 1480 184 {hz} L214 {hz} Q430 1470 540 1600 Q650 1470 866 {hz} L896 {hz} Q780 1480 670 1660 L780 1990Z" fill="{col}"/>'
+         f'<path d="M430 1990 L470 1700 Q380 1540 214 {hz + 4} L222 {hz + 4} Q430 1520 500 1640 L540 1990Z" fill="{col2}" opacity=".28"/>'
+         f'<path d="M540 1990 L560 1700 Q610 1560 780 {hz + 4} L862 {hz + 4} Q700 1540 640 1700 L680 1990Z" fill="#000" opacity=".12"/>')
+    return g
+# =========================================================== AYUDANTES · EP. 17 (Kerepakupai Merú / Salto Ángel, no terror, FHD)
+SEL["tepui_dia"] = SEL["dia"]; SEL["tepui_alba"] = SEL["alba"]
+TP_STD = (540, 1500, 780, 1020)          # tepuy principal: centro, pie, ancho, alto  → cima en y=480 (bajo el título)
+FX_STD = 110                             # el salto cae a x = cx + FX
+
+def CAMAT(sid, px, py, z0=1.0, z1=1.12, px1=None, py1=None, qx=540, qy=960, t0=0, t1=None, ease="none"):
+    """Cámara que mantiene el punto (px,py) de la escena en (qx,qy) de la pantalla mientras hace zoom z0→z1 (y, si se da, se desplaza hacia (px1,py1)).
+    El encuadre se recorta SIEMPRE a los límites seguros (|x| ≤ 540·(z−1), −730·(z−1) ≤ y ≤ 1190·(z−1): origen 540,1190) → nunca asoma una franja negra (ep. 16, s07)."""
+    px1 = px if px1 is None else px1; py1 = py if py1 is None else py1
+    def tr(z, a, b):
+        tx = qx - 540 - (a - 540) * z; ty = qy - 1190 - (b - 1190) * z
+        lim = 540 * (z - 1); tx = max(-lim, min(lim, tx)); ty = max(-730 * (z - 1), min(1190 * (z - 1), ty))
+        return round(tx, 1), round(ty, 1)
+    x0, y0 = tr(z0, px, py); x1, y1 = tr(z1, px1, py1)
+    return CAM(sid, z0, z1, x0, x1, y0, y1, ease, t0, t1)
+
+_TEPOPT = {}
+def TEP(p, pal="tepui_dia", seed=3, tp=TP_STD, fx=FX_STD, fall=True, fade=(.45, .95), fw=34, sun_xy=None, far=True, palms=((985, 1560, 1.0),), grass=True, cap=True, churu=(), hz=1250, gnd_extra=""):
+    """El tepuy y su salto: cielo, cirros, sol opcional, dos tepuyes lejanos en bruma (.{p}-tpd/.{p}-tpd2), suelo, tepuy principal (.{p}-tp) con el salto (.{p}-sa) y su bruma (.{p}-sam),
+    nubes en la cima (.{p}-nc), lomas de primer plano, churuatas, palmas moriche (.{p}-mor) y pasto (.{p}-gr). El pie del tepuy queda oculto por las lomas."""
+    c = TPC[pal]; cx, base, w, h = tp; yt = base - h
+    _TEPOPT[p] = dict(far=far, fall=fall, cap=cap, grass=grass, palms=bool(palms))
+    s = defs(p, pal) + sky(p, pal)
+    if pal == "tepui_noche": s += stars(p, seed, 90, 800)
+    if sun_xy: s += sun(p, *sun_xy) + rays(p, sun_xy[0], sun_xy[1], 7, "#fff3c9", .14, 80, 1800)
+    s += wisps(p, seed + 9, [260, 420, 600], c["fog"], .16)
+    if far:
+        s += tepui(p, cx - 430, hz + 40, 430, 540, (c["haze"], c["haze"]), c["haze"], "tpd", seed + 8, strata=False, lit=False, green="#7a9a8a", green2="#8aaa9a", talus=(c["haze"], c["haze"]))
+        s += tepui(p, cx + 440, hz + 40, 400, 440, (c["haze"], c["haze"]), c["haze"], "tpd2", seed + 9, strata=False, lit=False, green="#7a9a8a", green2="#8aaa9a", talus=(c["haze"], c["haze"]))
+    s += (f'<defs><linearGradient id="{p}-gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["gnd"][0]}"/><stop offset="1" stop-color="{c["gnd"][1]}"/></linearGradient></defs>'
+          f'<rect y="{hz}" width="1080" height="{1940 - hz}" fill="url(#{p}-gnd)"/>')
+    s += tepui(p, cx, base, w, h, c["rock"], c["rim"], "tp", seed, notch=(cx + fx) if fall else None)
+    if fall: s += f'<g class="{p}-swg">' + salto(p, cx + fx, yt + 6, base - h * .22, fw, "sa", c["sub"], fade) + '</g>'
+    if cap: s += nubes_cima(p, cx, yt + 4, w * .8, 5, seed + 4, "nc", c["cap"], .62)
+    s += hills(p, base + 6, c["gnd"][0], seed + 2, 44) + hills(p, base + 120, c["gnd"][1], seed + 5, 30)
+    s += gnd_extra
+    for (x, y, sc_, lit) in churu: s += churuata(p, x, y, sc_, lit)
+    for k, (x, y, sc_) in enumerate(palms): s += palma_moriche(p, x, y, sc_, c["palm"][0], c["palm"][1], "mor", 560, seed + k)
+    if grass: s += pasto(p, 1935, seed + 3, 22, c["palm"][0], c["palm"][1], 70, 170)
+    return s
+
+def TEPJS(p, d, per=.7, fall=True, par=14, cap=True, gr=True):
+    """vida de TEP(): el agua baja, la bruma respira, nubes de la cima y tepuyes lejanos en parallax, cirros, palmas y pasto (solo lo que TEP dibujó en esa escena)"""
+    o = _TEPOPT.get(p, {}); js = FT(f".{p}-wisp", {"x": -60}, {"x": 60, "duration": d, "ease": "none"}, 0)
+    if o.get("far", True): js += PAR(p, "tpd", -par, par, d) + PAR(p, "tpd2", par, -par, d)
+    if fall and o.get("fall", True): js += CASC(p, d, per, "sa")
+    if cap and o.get("cap", True): js += PAR(p, "nc", -40, 40, d)
+    if o.get("palms", True): js += SWAY(f".{p}-mor", 1.3, d, "0 0", 0)
+    if gr and o.get("grass", True): js += SWAY(f".{p}-gr", 1.6, d, "540 1935")
+    return js
+
+def CASCUP(p, d, per=.7, cls="sa"):
+    """el agua SUBE: las rayas del salto suben un paso (64 px) por ciclo (la inversa de CASC)"""
+    return FT(f".{p}-{cls} .fs", {"y": 64}, {"y": 0, "duration": per, "ease": "none", "repeat": max(1, int(d / per) + 1)}, 0) + PULSE(f".{p}-{cls}m", d, .4, .8)
+
+def PROP(i, d, per=.06):
+    """hélice de la avioneta: gira (escala Y que oscila muy rápido)"""
+    return FT(f"#{i}-prop", {"scaleY": .2, "svgOrigin": "196 -1"}, {"scaleY": 1, "duration": per, "ease": "none", "yoyo": True, "repeat": max(1, int(d / per))}, 0)
+
+def MISTRISE(p, d, n=5, x0=300, x1=800, y0=1300, rise=700, rx=(120, 220), per=3.0, cls="mr2", seed=3, col="#ffffff", op=.5):
+    """neblina que sube: n nubes suaves que nacen abajo y suben pegadas a la pared, se ensanchan y se desvanecen (clase .{p}-{cls})"""
+    r = R(seed); sv = ""
+    for k in range(n): sv += bruma(p, r.randint(x0, x1), y0 + r.randint(-40, 40), r.randint(*rx), r.randint(70, 120), op, 70 + k, cls, col)
+    return sv
+
+def MISTRISEJS(p, d, rise=700, per=3.0, cls="mr2", sc=1.5, up=True):
+    sg = -1 if up else 1
+    return (FT(f".{p}-{cls}", {"y": 0, "opacity": 0, "scale": .7, "transformOrigin": "50% 50%"}, {"y": sg * rise, "opacity": .55, "scale": sc, "duration": per * .6, "ease": "sine.out", "stagger": .35, "repeat": max(1, int(d / (per * .8))), "immediateRender": False}, 0)
+            + FT(f".{p}-{cls}", {"opacity": .55}, {"opacity": 0, "duration": per * .4, "ease": "power1.in", "stagger": .35, "repeat": max(1, int(d / (per * .8))), "immediateRender": False}, per * .6))
+
+# ---------------- los pemón y los demás (colores propios; trato sobrio y respetuoso: ropa cotidiana, sin disfraces)
+PSKIN = "#b07a55"
+def PM(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """hombre pemón: camisa clara, pantalón oscuro, pelo negro, sin sombrero"""
+    return person(i, p, x, y, s, "man", face, state, hat=False, skin=PSKIN, hair="#14100c", shirt="#e6dec8", pants="#33414f", flip=flip, tint=tint, **kw)
+def PW(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """mujer pemón: vestido de colores, pelo largo negro"""
+    return person(i, p, x, y, s, "woman", face, state, hat=False, skin="#a97550", hair="#120e0b", shirt="#e8d8b0", skirt="#b8443a", hairstyle="long", flip=flip, tint=tint, **kw)
+def PN(i, p, x, y, s=1.0, boy=True, tint=None, state="calm", flip=1, face="front"):
+    """niña/niño pemón"""
+    return person(i, p, x * 1, y, s * 0.62, "kid", face, state, hat=False, skin="#a97550", hair="#120e0b", shirt="#f2c14e" if boy else "#e8d8b0", pants="#4a3a30", skirt=None if boy else "#c84a5a", tint=tint, flip=flip, kidk=True, hairstyle="braid" if not boy else "long")
+def PA(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """el abuelo: anciano de pelo blanco, camisa de lino"""
+    return person(i, p, x, y, s, "man", face, state, hat=True, old=True, skin="#9a6b48", hair="#6a6862", shirt="#d8d0b8", pants="#3a3a44", flip=flip, tint=tint, **kw)
+def PMJ(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """la mujer ya adulta (la niña de la minihistoria, años después)"""
+    return person(i, p, x, y, s, "woman", face, state, hat=False, skin="#a97550", hair="#120e0b", shirt="#f0e4c8", skirt="#2f7a6a", hairstyle="braid", flip=flip, tint=tint, **kw)
+def VIS(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """el visitante: sombrero de ala ancha, chaleco, pañuelo"""
+    return person(i, p, x, y, s, "man", face, state, hat=True, skin="#d9a98a", hair="#3a2a1a", shirt="#c8d2b0", pants="#6a5a3a", vest="#7a8a4a", scarf="#c8452f", flip=flip, tint=tint, **kw)
+def PILOTO(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """Jimmy Angel: gorro de aviador de cuero con orejeras, gafas sobre la frente y bufanda blanca"""
+    cap = ('<path d="M-47 -6 Q-52 -56 0 -62 Q52 -56 47 -6 L42 8 Q32 -14 0 -18 Q-32 -14 -42 8Z" fill="#6a4426"/>'
+           '<path d="M-47 -6 L-52 34 Q-38 38 -34 12Z M47 -6 L52 34 Q38 38 34 12Z" fill="#5a3a22"/>'
+           '<rect x="-40" y="-32" width="80" height="9" rx="4.5" fill="#3a2414"/><circle cx="-18" cy="-28" r="13" fill="#c9a24a"/><circle cx="18" cy="-28" r="13" fill="#c9a24a"/>'
+           '<circle cx="-18" cy="-28" r="9" fill="#bfe3f0" opacity=".85"/><circle cx="18" cy="-28" r="9" fill="#bfe3f0" opacity=".85"/><path d="M-22 -33 L-14 -26" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/>')
+    return person(i, p, x, y, s, "man", face, state, hat=False, skin="#d9a98a", hair="#4a3220", shirt="#8a6a42", pants="#4a3f33", scarf="#f2efe4", flip=flip, tint=tint, hext=cap if face != "back" else "", **kw)
+
+def POINT(i, t0, up=-150, side=1, dur=.5, hold=True):
+    """el brazo (aR por defecto) se alza señalando; side=1 → aR, -1 → aL"""
+    nm = "aR" if side == 1 else "aL"
+    return FT(f"#{i}-{nm}", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": up * side * -1 if False else up, "duration": dur, "ease": "power2.out", "immediateRender": False}, round(t0, 3))
+
+def TITLE_ONE(p, txt, top=292, size=140, col="#f6f1de", t=.15, out=None, sub=None):
+    """título de una línea (html, css, js) que entra a t y sale a `out`"""
+    html = f'<div id="{p}-t"><span>{txt}</span></div>'; css = TITLE_CSS(f"#{p}-t", top, size, col) + f' #{p}-t {{ line-height:1.18; }}'
+    return html, css, TIN(f"#{p}-t", t, out)
+
+def ABISMO(p, pal="tepui_dia"):
+    """vista desde el borde del tepuy hacia abajo: dos paredes de roca a los lados, un abismo verde envuelto en bruma y el salto que cae al centro"""
+    c = TPC[pal]; sky_ = PAL[pal]["sky"]
+    s = defs(p, pal) + f'<defs><linearGradient id="{p}-ab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{sky_[1]}"/><stop offset=".45" stop-color="#9fc8c0"/><stop offset=".8" stop-color="#3a7a52"/><stop offset="1" stop-color="#1e4a30"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#{p}-ab)"/>'
+    for k, (xx, yy, rr) in enumerate(((300, 1500, 280), (740, 1580, 260), (540, 1380, 320), (160, 1650, 240), (900, 1680, 230))): s += f'<ellipse class="{p}-tf" cx="{xx}" cy="{yy}" rx="{rr}" ry="{rr * .5:.0f}" fill="{"#1f5a34" if k % 2 else "#2a6a3c"}"/>'
+    s += f'<g class="{p}-wl"><path d="M-40 -40 L330 -40 L250 300 Q300 640 210 980 Q160 1400 120 1960 L-40 1960Z" fill="{c["rock"][1]}"/><path d="M330 -40 L250 300 Q300 640 210 980 Q160 1400 120 1960 L170 1960 Q230 1400 280 980 Q360 640 300 300Z" fill="{c["rock"][0]}" opacity=".55"/>'
+    s += f'<path d="M1120 -40 L760 -40 L850 300 Q800 640 880 980 Q930 1400 960 1960 L1120 1960Z" fill="{c["rock"][1]}"/><path d="M760 -40 L850 300 Q800 640 880 980 Q930 1400 960 1960 L920 1960 Q880 1400 840 980 Q740 640 800 300Z" fill="#000" opacity=".25"/></g>'
+    s += salto(p, 545, -20, 1500, 52, "sa", c["sub"], (.55, .98), True, 3)
+    s += bruma(p, 540, 1450, 520, 220, .85, 80, "abm", "#ffffff") + bruma(p, 300, 1300, 300, 140, .55, 81, "abm", "#ffffff") + bruma(p, 800, 1250, 300, 130, .5, 82, "abm", "#ffffff")
+    return s
+def ABISMOJS(p, d): return CASC(p, d, .6, "sa") + PULSE(f".{p}-abm", d, .6, 1.0) + FT(f".{p}-tf", {"x": -20}, {"x": 20, "duration": d, "ease": "sine.inOut"}, 0)
+
+def GLOBOTXT(p, cid, txt, cx, cy, t0, out=None, size=58, col="#fff7e6", w=None, h=None, ink="#2a1c14", tail=(0, 1)):
+    """globo de diálogo con texto (Oswald) que sale a t0: -> (svg, js)"""
+    w = w or int(len(txt) * size * .52 + 90); h = h or int(size * 1.9)
+    sv = f'<g id="{p}-{cid}" opacity="0">' + globo(cx, cy, w, h, "", tail, 40, col, ink, None, 36, ink) + f'<text x="{cx}" y="{cy + size * .34:.0f}" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="{size}" fill="{ink}">{txt}</text></g>'
+    js = FT(f"#{p}-{cid}", {"opacity": 0, "scale": .6, "svgOrigin": f"{cx} {cy + h / 2:.0f}"}, {"opacity": 1, "scale": 1, "duration": .35, "ease": "back.out(1.8)"}, round(t0, 3))
+    if out is not None: js += TO(f"#{p}-{cid}", {"opacity": 0, "duration": .25}, round(out, 3))
+    return sv, js
+
+
+# =========================================================== AYUDANTES · EP. 18 (La Loca Luz Caraballo, terror trágico, FHD)
+# El páramo andino de Mérida: frailejones en filas (.fr), cordilleras (.mt0/.mt1), neblina (.fogb), suelo de turba, rocas.
+PC = {
+    "night": dict(mt=[("#0b1428", 400, "#2a3a68"), ("#0f1b36", 270, "#34487a")], hill="#0b1630", gnd=("#0e1c26", "#050b10"), fr=("#0b140f", "#7aa08a"), rock=("#0a1018", "#34466a"), fog="#a8bce0", wisp="#7d93cf"),
+    "dusk":  dict(mt=[("#4a3550", 400, "#f2b08a"), ("#3a2a44", 270, "#c97a6a")], hill="#2a1c30", gnd=("#3a2a3a", "#120a14"), fr=("#1c1418", "#e0a070"), rock=("#2a1c26", "#c8805a"), fog="#f2c8a0", wisp="#ffd8b0"),
+    "dawn":  dict(mt=[("#5a7a98", 400, "#f6d9b0"), ("#3f6a7a", 270, "#e8d8a0")], hill="#2c4a4a", gnd=("#3a5a52", "#14261f"), fr=("#18281a", "#e8e0a8"), rock=("#2a3a40", "#e0c898"), fog="#f6e8d0", wisp="#fff0d0"),
+    "amber": dict(mt=[("#2a1810", 400, "#8a5a2a"), ("#1f110b", 270, "#6a4018")], hill="#1a0e08", gnd=("#2a180e", "#0a0504"), fr=("#120a06", "#c8903a"), rock=("#1a0e08", "#8a5a2a"), fog="#e8c8a0", wisp="#e8c8a0"),
+}
+
+def BGP(p, pal="night", seed=3, hz=1180, moon_xy=None, sun_xy=None, stars_n=90, fogs=(1170, 1290), fog_op=.22, rows=None, rocks=2, mts=True):
+    """páramo en capas: cielo, luna/sol, cirros, 2 cordilleras (.mt0/.mt1), colinas, suelo de turba, niebla (.fogb), frailejones en 4 filas (.fr, de lejos a cerca) y rocas.
+    rows = [(y, escala, n)]; por defecto 4 filas hasta y≈1700. El suelo llega hasta y=1940."""
+    c = PC[pal]; r = R(seed)
+    s = defs(p, pal) + sky(p, pal) + (stars(p, seed, stars_n, 820) if (pal == "night" and stars_n) else "")
+    if moon_xy: s += moon(p, *moon_xy)
+    if sun_xy: s += sun(p, *sun_xy)
+    s += wisps(p, seed + 9, [300, 470, 650], c["wisp"], .13)
+    if mts: s += mountains(p, hz - 20, c["mt"])
+    s += hills(p, hz, c["hill"], seed + 2, 54)
+    s += (f'<defs><linearGradient id="{p}-gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c["gnd"][0]}"/><stop offset="1" stop-color="{c["gnd"][1]}"/></linearGradient></defs>'
+          f'<rect y="{hz - 6}" width="1080" height="{1946 - hz}" fill="url(#{p}-gnd)"/>')
+    for q in range(5): s += f'<ellipse cx="{r.randint(60, 1020)}" cy="{hz + r.randint(40, 600)}" rx="{r.randint(120, 300)}" ry="{r.randint(10, 26)}" fill="#000" opacity="{r.uniform(.08, .2):.2f}"/>'
+    if fogs: s += fog(p, list(fogs), fog_op, c["fog"])
+    rows = rows or ((hz + 36, .5, 9), (hz + 140, .85, 7), (hz + 290, 1.3, 5), (hz + 500, 2.0, 3))
+    for k, (yy, sc_, n) in enumerate(rows):
+        for j in range(n):
+            x = (j + r.uniform(.1, .9)) * 1080 / n; z = sc_ * r.uniform(.8, 1.2)
+            s += frailejon(round(x), yy + r.randint(-14, 14), round(z, 2), c["fr"][0], c["fr"][1], f"{p}-fr", 70)
+        if k == 1 and rocks:
+            for j in range(rocks): s += boulder(r.randint(80, 1000), yy + 56, r.uniform(.4, .75), c["rock"][0], c["rock"][1])
+    return s
+
+def BGPJS(p, d, fr=1.4, par=12):
+    """vida del páramo: cirros que derivan, cordilleras en parallax, frailejones que se mecen, niebla"""
+    return (FT(f".{p}-wisp", {"x": -60}, {"x": 60, "duration": d, "ease": "none"}, 0) + PAR(p, "mt0", -par, par, d) + PAR(p, "mt1", par, -par, d)
+            + FT(f".{p}-fr", {"rotation": -fr, "transformOrigin": "50% 100%"}, {"rotation": fr, "duration": 2.6, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / 2.6)), "stagger": .13}, 0) + FOG(p, 150))
+
+def HAZE(p, y0=860, y1=1940, op=.5, col="#c8d4ec", cls="hz"):
+    """velo de neblina densa que sube desde el suelo (degradado vertical)"""
+    return (f'<defs><linearGradient id="{p}-hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset=".55" stop-color="{col}" stop-opacity="{op}"/>'
+            f'<stop offset="1" stop-color="{col}" stop-opacity="{op * .85:.2f}"/></linearGradient></defs><rect class="{p}-{cls}" y="{y0}" width="1080" height="{y1 - y0}" fill="url(#{p}-hz)"/>')
+
+def NIEBLAS(p, n=6, seed=5, y0=1000, y1=1800, op=.5, col="#d4deee", rx=(200, 380), cls="nb"):
+    """manchas de niebla suaves (bruma) repartidas a distintas alturas; anímalas con NIEBLASJS"""
+    r = R(seed); s = ""
+    for k in range(n): s += bruma(p, r.randint(60, 1020), r.randint(y0, y1), r.randint(*rx), r.randint(90, 160), op, 90 + k, cls, col)
+    return s
+def NIEBLASJS(p, d, cls="nb", amp=120): return FT(f".{p}-{cls}", {"x": -amp}, {"x": amp, "duration": d, "ease": "sine.inOut", "yoyo": True, "repeat": 1, "stagger": .2}, 0)
+
+# ---------------- los personajes (colores propios; la ruana es la prenda de los Andes)
+LSK = "#c49272"
+def LUZ(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """Luz Caraballo joven (trenzas oscuras, ruana vino con ribete dorado). Las trenzas oscuras desaparecen sobre fondo oscuro: ya llevan trazo blanco fino"""
+    return person(i, p, x, y, s, "woman", face, state, hat=False, skin=LSK, hair="#120e0c", shirt="#e8dcc0", skirt="#5a2a34", hairstyle="braid", poncho=("#8a3a3a", "#e0b050"), flip=flip, tint=tint, **kw)
+
+def LOCA(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """la Luz de la leyenda, anciana y enloquecida: pelo largo y blanco, ruana gris (ruana que luego envuelve al arriero)"""
+    return person(i, p, x, y, s, "woman", face, state, hat=False, old=True, skin="#b48a6c", hair="#d6d8de", shirt="#c8c4b8", skirt="#3c3c48", hairstyle="long", poncho=("#8b8e96", "#5a5d66"), flip=flip, tint=tint, **kw)
+
+_SHAKO = ('<rect x="-35" y="-124" width="70" height="72" rx="6" fill="#1c2a54"/><rect x="-35" y="-124" width="70" height="8" fill="#e8e0c0"/><rect x="-35" y="-60" width="70" height="9" fill="#10183a"/>'
+          '<path d="M-46 -50 L46 -50 L40 -38 L-40 -38Z" fill="#0a0f24"/><circle cx="0" cy="-90" r="10" fill="#e0b24a"/><circle cx="0" cy="-90" r="5" fill="#fff3c0" opacity=".7"/>'
+          '<path d="M24 -124 Q40 -164 22 -180" stroke="#c2302b" stroke-width="9" fill="none" stroke-linecap="round"/>')
+_BELTS = ('<path d="M-36 -226 L-16 -228 L38 -108 L18 -106Z" fill="#e8e4d4"/><path d="M36 -226 L16 -228 L-38 -108 L-18 -106Z" fill="#dcd8c6"/>'
+          '<rect x="-9" y="-176" width="18" height="16" rx="2" fill="#c9a24a"/><rect x="-54" y="-232" width="26" height="9" rx="3" fill="#c9a24a"/><rect x="28" y="-232" width="26" height="9" rx="3" fill="#c9a24a"/>')
+_FUSIL = ('<g transform="translate(78,-40)"><rect x="-4" y="-300" width="9" height="330" rx="3" fill="#4a3220"/><rect x="-3" y="-350" width="6" height="56" fill="#aab4c4"/>'
+          '<path d="M-3 -350 L0 -378 L3 -350Z" fill="#dce4f0"/><rect x="-6" y="-230" width="12" height="7" fill="#c9a24a"/></g>')
+def SOLD(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, rifle=True, **kw):
+    """soldado del rey: chaqué azul, cruzados blancos, pantalón claro y chacó con plumero; fusil con bayoneta (rifle=False lo quita)"""
+    return person(i, p, x, y, s, "man", face, state, hat=False, skin="#c28a64", hair="#2a1c14", shirt="#2a4a8a", pants="#d6d2c2", mustache=True, flip=flip, tint=tint, bext=_BELTS,
+                  hext=_SHAKO, hold=(_FUSIL if rifle else None), **kw)
+
+def ARRIERO(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, ruana=("#8a4a2a", "#e0b24a"), **kw):
+    """arriero de Timotes: sombrero, bigote, ruana (de la casa: óxido; la ajena: gris)"""
+    return person(i, p, x, y, s, "man", face, state, hat=True, skin="#b07a55", hair="#1a1410", shirt="#d8cfb4", pants="#4a3a2c", mustache=True, poncho=ruana, flip=flip, tint=tint, **kw)
+
+def POETA(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """el poeta: bigote, chaleco, pañuelo rojo; sin sombrero"""
+    return person(i, p, x, y, s, "man", face, state, hat=False, skin="#c8967a", hair="#1a1410", shirt="#ebe6d8", pants="#2a2a34", mustache=True, vest="#2f3a52", scarf="#a8452f", flip=flip, tint=tint, **kw)
+
+def PAISANO(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, hat=True, **kw):
+    """aldeano del páramo: ruana de colores"""
+    return person(i, p, x, y, s, "man", face, state, hat=hat, skin="#b88460", hair="#1a1410", shirt="#c9c0a4", pants="#3a3a46", poncho=("#5a6a8a", "#c8a050"), flip=flip, tint=tint, **kw)
+
+def PAISANA(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    return person(i, p, x, y, s, "woman", face, state, hat=False, skin="#bf8d6c", hair="#2a1c18", shirt="#e0d4b8", skirt="#7a5a3a", hairstyle="bun", poncho=("#6a4a5a", "#d8b060"), flip=flip, tint=tint, **kw)
+
+def MARIDO(i, p, x, y, s=1.0, face="back", state="calm", tint=None, flip=1, **kw):
+    return person(i, p, x, y, s, "man", face, state, hat=True, skin="#b07a55", hair="#1a1410", shirt="#cfc6a8", pants="#3a322c", mustache=True, poncho=("#5a6a58", "#c8a050"), flip=flip, tint=tint, **kw)
+
+def HIJO(i, p, x, y, s=1.0, k=0, face="back", tint=None, flip=1, state="calm"):
+    """los tres hijos de Luz (cada k, una ropa distinta)"""
+    col = ("#d9a441", "#7aa0c8", "#c8604a")[k % 3]
+    return person(i, p, x, y, s * .62, "kid", face, state, hat=False, skin="#bf8d6a", hair="#1a1410", shirt=col, pants="#4a3a30", skirt=None, tint=tint, flip=flip, kidk=True)
+
+def LYING(i, p, x, y, s=1.0, rot=-90, **kw):
+    """persona tendida: la figura de `person` girada ±90° sobre su base (x,y). Devuelve el grupo completo; pasa la figura ya construida en `fig`"""
+    fig = kw.pop("fig")
+    return f'<g transform="translate({x},{y}) rotate({rot}) scale({s})">{fig}</g>'
+
+def VAHO(p, cx, cy, n=4, seed=3, col="#fff2d8", op=.5, cls="vh", rx=(60, 110)):
+    """vaho tibio (nubecillas suaves que suben desde (cx,cy))"""
+    r = R(seed); s = ""
+    for k in range(n): s += bruma(p, cx + r.randint(-60, 60), cy + r.randint(-20, 20), r.randint(*rx), r.randint(50, 80), op, 60 + k, cls, col)
+    return s
+def VAHOJS(p, d, rise=240, cls="vh", per=2.6):
+    return (FT(f".{p}-{cls}", {"y": 0, "opacity": 0, "scale": .6, "transformOrigin": "50% 50%"}, {"y": -rise, "opacity": .75, "scale": 1.5, "duration": per * .6, "ease": "sine.out", "stagger": .4, "repeat": max(1, int(d / (per * .8))), "immediateRender": False}, 0)
+            + FT(f".{p}-{cls}", {"opacity": .75}, {"opacity": 0, "duration": per * .4, "ease": "power1.in", "stagger": .4, "repeat": max(1, int(d / (per * .8))), "immediateRender": False}, per * .6))
+
+def PASO(i, x0, x1, t0, t1, per=.7, amp=22, bob=6): return MOVE(i, x0, x1, t0, t1) + LEGS(i, t1 - t0, per, amp, t0, bob=bob)
+
+def LLAMAR(i, t0, d, rate=.34):
+    """Luz llama: la cabeza se echa un poco atrás y la boca se abre y cierra"""
+    return (FT(f"#{i}-mouth", {"scaleY": .5, "svgOrigin": "0 22"}, {"scaleY": 1.5, "duration": rate, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / rate)), "immediateRender": False}, round(t0, 3))
+            + FT(f"#{i}-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": -4, "duration": .4, "ease": "power2.out", "immediateRender": False}, round(t0, 3)))
+
+def TITLE_NOM(p, txt, top=292, size=140, col="#f6f1de", t=.15, out=None):
+    """título de una línea (html, css, js) con sombra fuerte; alias de TITLE_ONE"""
+    return TITLE_ONE(p, txt, top, size, col, t, out)
+
+def GALLOP(i, x0, x1, t0, t1, per=.44, amp=40, y=0, bob=16, tail=10, ease="none", legs=True, sc=None):
+    """galope de un caballo() envuelto en MV (i = id del caballo): desplazamiento con MOVE, patas alternas, rebote, cola y crin"""
+    n = max(1, int((t1 - t0) / (per / 2)))
+    js = MOVE(i, x0, x1, t0, t1, y, y, sc, sc, ease) if (x1 != x0 or sc) else ""
+    if legs:
+        for pair, sg in ((("lf1", "lb2"), 1), (("lf2", "lb1"), -1)):
+            for nm in pair:
+                js += FT(f"#{i}-{nm}", {"rotation": -sg * amp, "svgOrigin": "0 0"}, {"rotation": sg * amp, "duration": per / 2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, t0)
+    js += FT(f"#{i}-bob", {"y": 0}, {"y": -bob, "duration": per / 4, "ease": "sine.inOut", "repeat": n * 2 + 1, "yoyo": True}, t0)
+    js += FT(f"#{i}-tail", {"rotation": -tail, "svgOrigin": "0 0"}, {"rotation": tail, "duration": per / 2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, t0)
+    js += FT(f"#{i}-mane", {"rotation": -3, "svgOrigin": "92 -290"}, {"rotation": 4, "duration": per / 2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, t0)
+    return js
+
+def MARCHAJS(p, d, x0=-300, x1=200, t0=0.0, bob=9, per=.42, cls="mc", flag=True):
+    """la columna de marcha() avanza (el envoltorio {p}-mch, sin transform) mientras cada hombre rebota y la bandera ondea"""
+    return (FT(f"#{p}-mch", {"x": x0}, {"x": x1, "duration": d - t0, "ease": "none"}, t0)
+            + FT(f".{p}-{cls}", {"y": 0}, {"y": -bob, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per)), "stagger": .09}, t0)
+            + (FT(f".{p}-flg", {"skewY": -5, "transformOrigin": "0% 50%"}, {"skewY": 5, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .5))}, t0) if flag else ""))
+
+def SOLDS(p, specs, t0=0.0, d=1.0, dx=520, ease="power2.out"):
+    """grupo de soldados que llegan: specs = [(id, x, y, s, face)]; cada uno entra desde la derecha (dx px) con paso. -> (svg, js)"""
+    svg, js = "", ""
+    for k, (i_, x, y, s_, face) in enumerate(specs):
+        svg += MV(i_, SOLD(i_, p, 0, 0, 1.0, face, "calm", "night")); js += MOVE(i_, x + dx, x, t0 + k * .12, t0 + d, y, y, s_, s_, ease) + LEGS(i_, d, .6, 18, t0 + k * .12, bob=4)
+    return svg, js
+
+def CARITA(p, cx, cy, s=1.0, cls="ck", k=0, col="#dfeaff", op=.8):
+    """carita fantasmal de un niño: disco suave translúcido con ojos y boca redondos (clase .{p}-{cls}); halo con glowc (k distinto por color)"""
+    return (f'<g transform="translate({cx},{cy}) scale({s})"><g class="{p}-{cls}" opacity="0">{glowc(p, 0, 0, 120, col, .5, 40 + k, cls + "g")}'
+            f'<ellipse cx="0" cy="0" rx="52" ry="58" fill="{col}" opacity="{op}"/><ellipse cx="-18" cy="-6" rx="7.5" ry="12" fill="#1a2438"/><ellipse cx="18" cy="-6" rx="7.5" ry="12" fill="#1a2438"/>'
+            f'<ellipse cx="0" cy="26" rx="9" ry="12" fill="#1a2438"/></g></g>')
+
+def ESPIRAL(p, cx, cy, r=120, cls="spi", col="#dfe6ff", turns=3.2, w=7, op=.8):
+    """espiral (la razón que se pierde): trazo que gira sobre su centro (clase .{p}-{cls}; svgOrigin 0 0 dentro del grupo trasladado)"""
+    pts = []; n = 90
+    for k in range(n + 1):
+        t = k / n; a = t * turns * 2 * math.pi; rr = r * t
+        pts.append(f"{rr * math.cos(a):.1f} {rr * math.sin(a):.1f}")
+    d_ = "M" + " L".join(pts)
+    return f'<g transform="translate({cx},{cy})"><g class="{p}-{cls}"><path d="{d_}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" opacity="{op}"/></g></g>'
+
+def RUTA(p, pts, cls="ru", col="#ffd27a", w=9, dot=True):
+    """ruta punteada (curva cuadrática por 3 puntos) que se dibuja con strokeDashoffset y un punto luminoso `#{p}-dot` que la recorre. -> (svg, js, fn_puntos)"""
+    (x0, y0), (x1, y1), (x2, y2) = pts
+    d_ = f"M{x0} {y0} Q{x1} {y1} {x2} {y2}"
+    svg = (f'<path d="{d_}" fill="none" stroke="{col}" stroke-opacity=".28" stroke-width="{w}" stroke-linecap="round" stroke-dasharray="2 26"/>'
+           f'<path class="{p}-{cls}" d="{d_}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1.2" stroke-dashoffset="1.1"/>')
+    P = [((1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2) for t in [k / 10 for k in range(11)]]
+    if dot: svg += f'<g id="{p}-dot">{glowc(p, x0, y0, 70, col, .8, 50, "dg")}<circle cx="{x0}" cy="{y0}" r="15" fill="#fff6d0"/></g>'
+    return svg, P
+
+def RUTAJS(p, P, t0, d, cls="ru"):
+    kfx = [{"x": round(x - P[0][0], 1), "y": round(y - P[0][1], 1), "duration": d / 10, "ease": "none"} for x, y in P[1:]]
+    return (FT(f".{p}-{cls}", {"strokeDashoffset": 1.1}, {"strokeDashoffset": 0, "duration": d, "ease": "none", "immediateRender": False}, t0)
+            + FT(f"#{p}-dot", {"opacity": 0}, {"opacity": 1, "duration": .2, "ease": "none", "immediateRender": False}, t0) + TO(f"#{p}-dot", {"keyframes": kfx}, t0))
+
+def MULEWALK(i, d, per=.8, amp=16, t0=0.0):
+    """la mula camina en el sitio (el desplazamiento va aparte): patas alternas con pivote en la cadera (ids {i}-l-92/-60/70/100) y cuerpo que sube y baja"""
+    n = max(1, int((d - t0) / (per / 2))); js = ""
+    for lx, sg in ((-92, 1), (-60, -1), (70, -1), (100, 1)):
+        js += FT(f"#{i}-l{lx}", {"rotation": sg * amp, "svgOrigin": f"{lx} -96"}, {"rotation": -sg * amp, "duration": per / 2, "ease": "sine.inOut", "repeat": n, "yoyo": True}, round(t0, 3))
+    return js + FT(f"#{i}-body", {"y": 0}, {"y": -5, "duration": per / 4, "ease": "sine.inOut", "repeat": n * 2, "yoyo": True}, round(t0, 3))
+
+GRIS = ("#8b8e96", "#5a5d66")
+def YACE(i, p, x, y, s=1.5, ruana=GRIS, tint=None, rot=-90):
+    """el arriero tendido (cabeza a la izquierda, boca arriba) envuelto en la ruana; (x,y) = los pies"""
+    return f'<g transform="translate({x},{y}) rotate({rot}) scale({s})">{ARRIERO(i, p, 0, 0, 1.0, "front", "calm", tint, ruana=ruana)}</g>'
+# =========================================================== AYUDANTES · EP. 20 (El Hachador Perdido)
+# Kit nuevo: monte nocturno/ámbar/alba, hachador (persona con hacha en el brazo), espectro (alto, calvo, ojos de brasa, manos de rana),
+# manos de rana, rana, ataúd, silueta de hombre, astillas, troncos, cruz de Viernes Santo, herramientas en la pared, golpes y palabras de sonido.
+# Las figuras NUEVAS llevan los argumentos de estilo SOLO por nombre (tras «*»): así no se repite el fallo del ep. 19 (arrodillado(...) posicional = figura negra y calva).
+
+PAL["monte"] = dict(sky=("#02050e", "#0a1832", "#27415f"), ground="#050a10", tint="night")
+EMB, EMB2 = "#ff6a14", "#ffd27a"
+# (tronco lejano, borde lejano, tronco medio, borde medio, tronco de borde, borde, suelo, neblina)
+MT = {"monte": ("#0b1624", "#2f4a68", "#070e18", "#35567a", "#04080f", "#3f6890", "#050a10", "#9fb4d8"),
+      "amber": ("#2a1710", "#8a5a2a", "#1a0e09", "#9a6a34", "#0e0705", "#b07a3e", "#0f0806", "#e8c8a0"),
+      "dawn":  ("#2a323c", "#a89a88", "#1a2028", "#b8a890", "#10141a", "#c8b498", "#10161c", "#f0dcc0")}
+
+def BG_MONTE(p, seed=3, pal="monte", horizon=1300, moon_xy=(820, 640, 90), dens=1.0, stars_n=70, fogy=(1190, 1330), sun_xy=None, rows=2, edge=True):
+    """monte de galería: cielo + troncos lejanos (.fz0) + troncos medios (.fz1) + suelo con pasto (.gr) + neblina (.fogb) + troncos de borde (.fz2)."""
+    c = MT[pal]; r = R(seed)
+    s = defs(p, pal) + sky(p, pal) + (stars(p, seed + 1, stars_n, 700) if stars_n else "")
+    if moon_xy: s += moon(p, *moon_xy)
+    if sun_xy: s += sun(p, *sun_xy)
+    s += f'<g class="{p}-fz0">' + "".join(tronco(r.uniform(-30, 1110), 140, horizon, r.uniform(26, 46), c[0], c[1], seed + k, False, grietas=False) for k in range(int(16 * dens))) + '</g>'
+    s += f'<rect y="{horizon - 170}" width="1080" height="280" fill="{c[7]}" opacity=".13" filter="url(#{p}-blur)"/>'
+    s += f'<g class="{p}-fz1">' + "".join(tronco(r.uniform(-30, 1110), 40, horizon + 40, r.uniform(64, 104), c[2], c[3], seed + 30 + k, False, grietas=True) for k in range(int(7 * dens))) + '</g>'
+    s += f'<rect y="{horizon}" width="1080" height="{1940 - horizon}" fill="{c[6]}"/><path d="M-40 {horizon + 8} Q540 {horizon - 30} 1120 {horizon + 8} L1120 {horizon + 80} L-40 {horizon + 80}Z" fill="{c[6]}"/>'
+    s += fog(p, list(fogy), .2, c[7])
+    for q in range(rows):
+        s += pasto(p, horizon + 70 + q * 150, seed + 20 + q, 20 + q * 4, c[6], c[1], 40 + q * 30, 90 + q * 60, "gr")
+    s += f'<g class="{p}-fz2">' + (tronco(50, -40, horizon + 120, 210, c[4], c[5], seed + 60, False) + tronco(1030, -40, horizon + 140, 240, c[4], c[5], seed + 61, False) if edge else "") + '</g>'
+    return s
+
+def MONTEJS(p, d, par=10, gr=1.5):
+    return PAR(p, "fz0", -par * .5, par * .5) + PAR(p, "fz1", -par, par) + PAR(p, "fz2", -par * 1.6, par * 1.6) + FOG(p, 120) + SWAY(f".{p}-gr", gr, d * .9, "540 1700")
+
+# ---------------------------------------------------------------- el hachador (persona viva con el hacha en la mano derecha)
+def HAC(i, p, x, y, s=1.0, *, face="front", state="calm", tint=None, flip=1, axe=180, axs=.62, hat=True, shirt="#a8442c", pants="#3e3228", mustache=True, **kw):
+    """leñador llanero. `axe` = giro del hacha dentro del brazo (180 = cabeza hacia abajo, 0 = hacia arriba; None = sin hacha). El hacha {i}-ax gira con el brazo {i}-aR: usa ARMAX."""
+    ext = ""
+    if axe is not None:
+        ext = f'<g transform="translate(46,-212)"><g id="{i}-ax"><g transform="translate(0,104)">' + hacha(0, 0, axs, axe) + '</g></g></g>'
+    return person(i, p, x, y, s, kind="man", face=face, state=state, hat=hat, skin="#b07a55", hair="#16100c", shirt=shirt, pants=pants, flip=flip, tint=tint, mustache=mustache, ext=ext, **kw)
+
+def ARMAX(i, t0, a0, a1, dur, ease="power2.in", imm=False):
+    """brazo derecho + hacha a la vez (rotación sobre el hombro; −165 = hacha en alto)"""
+    return "".join(FT(f"#{i}-{n}", {"rotation": a0, "svgOrigin": "0 0"}, {"rotation": a1, "duration": dur, "ease": ease, "immediateRender": imm}, round(t0, 3)) for n in ("aR", "ax"))
+
+def AXPOSE(i, a): return "".join(SET(f"#{i}-{n}", {"rotation": a, "svgOrigin": "0 0"}, 0) for n in ("aR", "ax"))
+
+def HACHAZOS(i, times, up=-150, dn=18, tup=.45, tdn=.13, hold=.12):
+    """una serie de hachazos: sube (tup), baja de golpe (tdn) y vuelve a la pose de reposo. times = inicios"""
+    js = ""
+    for t in times:
+        js += ARMAX(i, t, 0, up, tup, "power2.out", False) + ARMAX(i, t + tup + hold, up, dn, tdn, "power3.in", False) + ARMAX(i, t + tup + hold + tdn, dn, 0, .3, "power2.out", False)
+    return js
+
+# ---------------------------------------------------------------- ojos de brasa, manos de rana, rana
+def ojos_brasa(p, cx, cy, s=1.0, *, gap=34, cls="eb", k=7, op=.9, rot=9, halo=64):
+    """par de ojos como brasas: brillo suave + dos rendijas. Brillo = .{p}-{cls} (parpadeo), todo el par = .{p}-{cls}w"""
+    o = f'<g class="{p}-{cls}w">' + "".join(glowc(p, cx + sx * gap * s, cy, halo * s, EMB, op, k, cls) for sx in (-1, 1))
+    for sx in (-1, 1):
+        o += (f'<g transform="translate({cx + sx * gap * s:.0f},{cy}) scale({s}) rotate({-sx * rot})"><path d="M-19 0 Q0 -12 19 0 Q0 10 -19 0Z" fill="{EMB2}"/>'
+              f'<path d="M-10 0 Q0 -5 10 0 Q0 4 -10 0Z" fill="#fff6d0"/></g>')
+    return o + '</g>'
+
+def mano_rana(i, x, y, s=1.0, rot=0, *, skin="#8f9c8a", dk="#4a5748", pad="#b4c2ae", flip=1):
+    """mano plana y larga de rana, dedos hacia arriba, muñeca en (x,y): palma ancha, cuatro dedos con almohadillas redondas y membrana entre ellos"""
+    fing = ((-58, 150, -21), (-20, 186, -7), (20, 186, 7), (58, 150, 21))
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s * flip},{s})"' + (f' id="{i}"' if i else "") + '>'
+    # membrana
+    for (fx0, L0, a0), (fx1, L1, a1) in zip(fing, fing[1:]):
+        b0 = (fx0, -120); d0 = (math.sin(math.radians(a0)), -math.cos(math.radians(a0))); b1 = (fx1, -120); d1 = (math.sin(math.radians(a1)), -math.cos(math.radians(a1)))
+        pts = [(b0[0] + d0[0] * L0 * .1, b0[1] + d0[1] * L0 * .1), (b0[0] + d0[0] * L0 * .64, b0[1] + d0[1] * L0 * .64), (b1[0] + d1[0] * L1 * .64, b1[1] + d1[1] * L1 * .64), (b1[0] + d1[0] * L1 * .1, b1[1] + d1[1] * L1 * .1)]
+        mx = (pts[1][0] + pts[2][0]) / 2; my = (pts[1][1] + pts[2][1]) / 2 + 20
+        g += f'<path d="M{pts[0][0]:.0f} {pts[0][1]:.0f} L{pts[1][0]:.0f} {pts[1][1]:.0f} Q{mx:.0f} {my:.0f} {pts[2][0]:.0f} {pts[2][1]:.0f} L{pts[3][0]:.0f} {pts[3][1]:.0f}Z" fill="{dk}" opacity=".55"/>'
+    # pulgar
+    g += f'<g transform="translate(-60,-60) rotate(-62)"><path d="M-14 0 L-10 -92 L10 -92 L14 0Z" fill="{skin}"/><circle cx="0" cy="-96" r="17" fill="{pad}"/><circle cx="0" cy="-96" r="7" fill="{dk}" opacity=".5"/></g>'
+    # palma
+    g += f'<path d="M-54 6 C-76 -36 -84 -92 -74 -128 L74 -128 C84 -92 76 -36 54 6 Q0 20 -54 6Z" fill="{skin}"/><path d="M26 6 C58 -40 70 -92 62 -128 L74 -128 C84 -92 76 -36 54 6Z" fill="#000" opacity=".13"/>'
+    g += f'<path d="M-30 -20 Q-4 -60 -26 -100 M12 -14 Q34 -60 16 -104" stroke="{dk}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".5"/>'
+    # dedos
+    for fx, L, a in fing:
+        g += (f'<g transform="translate({fx},-120) rotate({a})"><path d="M-17 0 L-11 {-L} L11 {-L} L17 0Z" fill="{skin}"/><path d="M5 0 L8 {-L} L11 {-L} L17 0Z" fill="#000" opacity=".12"/>'
+              f'<path d="M-8 {-L * .35:.0f} l16 0 M-8 {-L * .62:.0f} l16 0" stroke="{dk}" stroke-width="3" opacity=".5"/><circle cx="0" cy="{-L - 4}" r="21" fill="{pad}"/><circle cx="0" cy="{-L - 4}" r="9" fill="{dk}" opacity=".45"/><circle cx="-7" cy="{-L - 11}" r="5" fill="#fff" opacity=".35"/></g>')
+    return g + '</g>'
+
+def rana(x, y, s=1.0, *, flip=1, col="#3f6040", belly="#b8c8a0", cls=None, eye="#f2c14e"):
+    """rana sentada (≈ 190 px de ancho), mira a +x"""
+    g = f'<g transform="translate({x},{y}) scale({s * flip},{s})"' + (f' class="{cls}"' if cls else "") + '>'
+    g += '<ellipse cx="0" cy="4" rx="92" ry="12" fill="#000" opacity=".3"/>'
+    g += f'<path d="M-82 0 C-96 -30 -78 -86 -22 -92 C30 -98 82 -76 84 -20 C84 -4 70 2 52 2 Z" fill="{col}"/>'      # cuerpo
+    g += f'<path d="M-82 0 C-86 -20 -78 -40 -56 -46 C-40 -20 -30 -6 -30 0Z" fill="#000" opacity=".2"/>'              # muslo trasero
+    g += f'<path d="M-20 -88 C20 -104 74 -100 86 -62 C70 -66 40 -72 -6 -64Z" fill="#fff" opacity=".12"/>'
+    g += f'<path d="M30 -2 C52 -12 78 -10 90 -2 L88 4 L28 4Z" fill="{belly}" opacity=".7"/>'
+    g += f'<path d="M52 -28 Q66 -4 82 0 L96 0 L96 8 L76 8 Q58 4 46 -22Z" fill="{col}"/>'                              # pata delantera
+    for ex in (48, 70):
+        g += f'<circle cx="{ex}" cy="-96" r="17" fill="{col}"/><circle cx="{ex + 2}" cy="-97" r="10" fill="{eye}"/><ellipse cx="{ex + 2}" cy="-97" rx="3.2" ry="8" fill="#10140c"/><circle cx="{ex - 2}" cy="-102" r="2.6" fill="#fff" opacity=".8"/>'
+    g += '<path d="M54 -62 Q76 -52 92 -60" stroke="#10200f" stroke-width="3.2" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="-80" rx="6" ry="4" fill="#fff" opacity=".18"/>'
+    return g + '</g>'
+
+# ---------------------------------------------------------------- espectro del hachador (alto, calvo, ojos de brasa, manos de rana)
+ES_CLO, ES_CLO2, ES_RIM, ES_SK = "#14161d", "#1d2029", "#7a94b8", "#98a392"
+
+def _esp_head(i, p, eyes=True, mouth=True):
+    """cabeza calva y larga centrada en (0,0): ≈ 80 de ancho × 112 de alto"""
+    g = f'<g id="{i}-head">'
+    g += f'<ellipse cx="-39" cy="8" rx="8" ry="17" fill="{ES_SK}" transform="rotate(8 -39 8)"/><ellipse cx="39" cy="8" rx="8" ry="17" fill="{ES_SK}" transform="rotate(-8 39 8)"/>'
+    g += f'<path d="M-38 -10 C-40 -66 -20 -90 0 -90 C20 -90 40 -66 38 -10 C38 30 22 56 0 62 C-22 56 -38 30 -38 -10Z" fill="{ES_SK}"/>'
+    g += f'<path d="M-38 -10 C-40 -66 -20 -90 0 -90" stroke="{ES_RIM}" stroke-width="3" fill="none" opacity=".55"/>'
+    g += '<path d="M14 -86 C34 -70 40 -40 38 -10 C38 30 22 56 0 62 C16 30 20 -30 14 -86Z" fill="#000" opacity=".16"/>'
+    g += '<path d="M-24 -66 Q-8 -84 16 -82" stroke="#fff" stroke-width="6" fill="none" opacity=".28" stroke-linecap="round"/>'
+    g += '<path d="M-34 -4 Q-24 18 -14 30 M34 -4 Q24 18 14 30" stroke="#000" stroke-width="8" fill="none" opacity=".2" stroke-linecap="round"/>'          # mejillas hundidas
+    g += '<path d="M-30 -18 Q-18 -26 -6 -16 M30 -18 Q18 -26 6 -16" stroke="#000" stroke-width="9" fill="none" opacity=".4" stroke-linecap="round"/>'        # cejas
+    for sx in (-1, 1): g += f'<ellipse cx="{sx * 17}" cy="-6" rx="13" ry="9" fill="#0a0a10" transform="rotate({-sx * 12} {sx * 17} -6)"/>'
+    if eyes: g += f'<g id="{i}-eyes">' + ojos_brasa(i, 0, -6, .62, gap=27.4, cls="eb", k=9, op=.85, rot=9, halo=70) + '</g>'
+    g += '<path d="M-5 14 L-3 24 M5 14 L3 24" stroke="#000" stroke-width="3.4" opacity=".5" stroke-linecap="round"/>'
+    if mouth: g += '<path d="M-17 40 Q0 47 17 40" stroke="#1a1214" stroke-width="3.6" fill="none" stroke-linecap="round"/>' + "".join(f'<path d="M{mx} 41 l1 7" stroke="#d8d8c0" stroke-width="2.6" opacity=".8"/>' for mx in (-10, -4, 3, 9))
+    return g + '</g>'
+
+def espectro(i, p, x, y, s=1.0, *, flip=1, tint=None, face="front", eyes=True, axe=None, axs=1.2, shadow=True, arms="down"):
+    """el Hachador Perdido: ≈ 830 px de alto a s=1 (pies en (0,0), cabeza en y≈−770). Rig: {i}-pos > {i} > {i}-body {i}-head {i}-eyes {i}-aL {i}-aR {i}-ax {i}-lL {i}-lR.
+    axe = giro del hacha en la mano derecha (180 = cabeza abajo, 0 = arriba; None = sin hacha)."""
+    g = f'<g id="{i}-pos" transform="translate({x},{y}) scale({s * flip},{s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
+    if shadow: g += '<ellipse cx="0" cy="4" rx="80" ry="12" fill="#000" opacity=".4"/>'
+    leg = (f'<path d="M-15 0 Q-18 190 -11 366 L-13 380 L13 380 L11 366 Q16 190 15 0Z" fill="{ES_CLO}"/><path d="M-15 0 Q-18 190 -11 366" stroke="{ES_RIM}" stroke-width="2.4" fill="none" opacity=".5"/>'
+           f'<path d="M-13 330 l5 22 l5 -16 l6 24 l6 -20" stroke="{ES_CLO2}" stroke-width="4" fill="none"/><ellipse cx="2" cy="378" rx="25" ry="8" fill="{ES_SK}"/><path d="M-20 376 q-3 6 0 8 M-6 380 q-1 6 2 8 M8 380 q1 6 4 8" stroke="#000" stroke-width="2" opacity=".3"/>')
+    g += limb(f"{i}-lL", -22, -380, leg) + limb(f"{i}-lR", 22, -380, leg)
+    # torso
+    g += f'<g id="{i}-body"><path d="M-48 -690 Q0 -708 48 -690 L36 -396 Q0 -386 -36 -396Z" fill="{ES_CLO}"/><path d="M-48 -690 L-36 -396" stroke="{ES_RIM}" stroke-width="2.6" opacity=".5" fill="none"/>'
+    g += f'<path d="M14 -690 Q40 -690 48 -690 L36 -396 Q18 -392 10 -394Z" fill="#000" opacity=".25"/>'
+    g += f'<path d="M-20 -640 l16 6 l-8 26 Z M12 -560 l20 4 l-10 30 Z M-26 -500 l14 3 l-6 24Z" fill="{ES_SK}" opacity=".55"/><path d="M-22 -600 Q0 -590 22 -600 M-24 -570 Q0 -560 24 -570" stroke="#000" stroke-width="3.6" opacity=".25" fill="none"/>'
+    g += f'<path d="M-36 -404 Q0 -394 36 -404 L38 -388 Q0 -378 -38 -388Z" fill="#3a2a1a"/><path d="M-30 -396 q4 20 0 40 M-12 -394 q-3 24 -6 44 M10 -394 q4 24 8 40" stroke="{ES_CLO2}" stroke-width="5" fill="none"/>'
+    g += f'<rect x="-10" y="-724" width="20" height="40" rx="9" fill="{ES_SK}"/></g>'
+    # brazos largos con manos de rana
+    sleeve = f'<path d="M-16 0 Q-19 70 -14 150 L14 150 Q19 70 16 0Z" fill="{ES_CLO}"/><path d="M-14 148 l4 16 l5 -12 l5 16 l5 -14 l5 12 l4 -18Z" fill="{ES_CLO}"/>'
+    forearm = f'<path d="M-9 150 Q-12 240 -7 372 L7 372 Q12 240 9 150Z" fill="{ES_SK}"/><path d="M4 150 Q8 240 5 372 L7 372 Q12 240 9 150Z" fill="#000" opacity=".14"/>'
+    hand = mano_rana(None, 0, 372, .5, 180, skin="#8f9c8a", dk="#4a5748")
+    axe_svg = ""
+    if axe is not None: axe_svg = f'<g id="{i}-ax"><g transform="translate(0,382)">' + hacha(0, 0, axs, axe) + '</g></g>'
+    g += limb(f"{i}-aL", -50, -684, sleeve + forearm + hand) + limb(f"{i}-aR", 50, -684, sleeve + forearm + hand + axe_svg)
+    g += f'<g transform="translate(0,-770)">{_esp_head(i, p, eyes)}</g>'
+    return g + '</g></g>'
+
+def espectro_busto(i, p, x, y, s=1.0, *, eyes=True, tint=None, mouth=True):
+    """cabeza y hombros del espectro para el primer plano; cabeza centrada en (x,y)"""
+    g = f'<g transform="translate({x},{y}) scale({s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
+    g += f'<path d="M-170 300 Q-150 120 -34 84 L34 84 Q150 120 170 300Z" fill="{ES_CLO}"/><path d="M-170 300 Q-150 120 -34 84" stroke="{ES_RIM}" stroke-width="4" fill="none" opacity=".5"/>'
+    g += f'<rect x="-22" y="40" width="44" height="60" rx="14" fill="{ES_SK}"/><path d="M-80 180 l30 -20 l10 40 Z M30 190 l40 -10 l-6 36Z" fill="{ES_SK}" opacity=".5"/>'
+    g += _esp_head(i, p, eyes, mouth) + '</g></g>'
+    return g
+
+# ---------------------------------------------------------------- ataúd, silueta de hombre, astillas, troncos, cruz, herramientas
+def ataud(i, x, y, s=1.0, rot=0, *, wood="#dcb47c", edge="#a8794a", dark="#7a5530", cross=True, cls=None):
+    """ataúd de madera recién cortada visto desde arriba con un poco de grosor (≈ 150 × 380 a s=1), cabecera arriba"""
+    pts = [(-40, -190), (40, -190), (76, -70), (54, 190), (-54, 190), (-76, -70)]; off = 24
+    po = lambda dy=0: " ".join(f"{a},{b + dy}" for a, b in pts)
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({s})"' + (f' class="{cls}"' if cls else "") + f'><g id="{i}">'
+    g += f'<ellipse cx="0" cy="{190 + off + 10}" rx="104" ry="15" fill="#000" opacity=".35"/>'
+    for (a, b), (c, d) in zip(pts, pts[1:] + pts[:1]):
+        g += f'<polygon points="{a},{b} {c},{d} {c},{d + off} {a},{b + off}" fill="{dark}"/>'
+    g += f'<polygon points="{po(off)}" fill="{dark}"/><polygon points="{po()}" fill="{wood}"/>'
+    g += f'<polygon points="{po()}" fill="none" stroke="{edge}" stroke-width="5" stroke-linejoin="round"/>'
+    g += f'<polygon points="-26,-166 26,-166 56,-66 40,166 -40,166 -56,-66" fill="none" stroke="{edge}" stroke-width="3.4" stroke-linejoin="round" opacity=".8"/>'
+    g += "".join(f'<path d="M{gx} -150 Q{gx + 6} 0 {gx - 3} 160" stroke="{edge}" stroke-width="2.6" fill="none" opacity=".42"/>' for gx in (-30, -12, 8, 28))
+    g += '<path d="M-60 -60 L-44 160" stroke="#fff" stroke-width="7" opacity=".28" stroke-linecap="round"/>'
+    if cross: g += f'<path d="M0 -118 L0 -40 M-24 -92 L24 -92" stroke="{dark}" stroke-width="12" stroke-linecap="round" opacity=".8"/><path d="M0 -118 L0 -40 M-24 -92 L24 -92" stroke="{edge}" stroke-width="4" stroke-linecap="round" opacity=".9"/>'
+    g += "".join(f'<circle cx="{cx}" cy="{cy}" r="4.4" fill="{dark}"/>' for cx, cy in ((-34, -150), (34, -150), (-48, 156), (48, 156)))
+    return g + '</g></g>'
+
+def silueta_hombre(x, y, s=1.0, *, col="#ffe9a8", cls="sh", rot=0):
+    """contorno de un hombre tendido (cabeza arriba) para mostrar «su medida»: ≈ 340 de alto a s=1"""
+    d = ("M0 -170 a30 32 0 1 1 .1 0Z M-34 -126 L34 -126 Q46 -126 48 -100 L50 -20 L36 -20 L34 -80 L30 40 L30 168 L6 168 L4 40 L-4 40 L-6 168 L-30 168 L-30 40 L-34 -80 L-36 -20 L-50 -20 L-48 -100 Q-46 -126 -34 -126Z")
+    return (f'<g transform="translate({x},{y}) rotate({rot}) scale({s})" class="{cls}"><path d="{d}" fill="{col}" opacity=".16"/>'
+            f'<path d="{d}" fill="none" stroke="{col}" stroke-width="5" stroke-linejoin="round" stroke-dasharray="14 9" opacity=".95"/></g>')
+
+def astillas(p, x, y, n=14, seed=3, *, cls="ast", spread=150, col="#e8c88a", col2="#c89a5a"):
+    """astillas de madera repartidas alrededor de (x,y); clase .{p}-{cls} (CHIPS las lanza)"""
+    r = R(seed); o = ""
+    for k in range(n):
+        a = r.uniform(0, 2 * math.pi); d = r.uniform(.25, 1) * spread; px = x + math.cos(a) * d; py = y + math.sin(a) * d * .55
+        L = r.uniform(12, 30); w = r.uniform(4, 8); rot = r.uniform(0, 180)
+        o += f'<g class="{p}-{cls}" transform="translate({px:.0f},{py:.0f}) rotate({rot:.0f})"><path d="M{-L} 0 L{L} {-w * .5:.1f} L{L * .8:.0f} {w * .5:.1f}Z" fill="{col if k % 3 else col2}"/></g>'
+    return o
+
+def CHIPS(p, t, *, cls="ast", up=70, dur=.9):
+    """las astillas saltan hacia arriba y se desvanecen; ojo: el <g> trae su translate, así que se anima solo la opacidad y se mueve un <g> hijo vacío no existe → solo opacidad + escala"""
+    return FT(f".{p}-{cls}", {"opacity": 0, "scale": .4}, {"opacity": 1, "scale": 1, "duration": .12, "ease": "power2.out", "stagger": .015, "immediateRender": False}, round(t, 3)) + TO(f".{p}-{cls}", {"opacity": 0, "duration": dur, "ease": "power1.in", "stagger": .015}, round(t + .25, 3))
+
+def pila_troncos(x, y, s=1.0, *, n=(4, 3, 2), col="#5a3a24", end="#d8b27a", cls=None):
+    """pila de troncos cortados vistos de frente (por las puntas); pies en (x,y)"""
+    g = f'<g transform="translate({x},{y}) scale({s})"' + (f' class="{cls}"' if cls else "") + '><ellipse cx="0" cy="6" rx="250" ry="16" fill="#000" opacity=".35"/>'
+    for row, cnt in enumerate(n):
+        for k in range(cnt):
+            cx = (k - (cnt - 1) / 2) * 112; cy = -46 - row * 96
+            g += (f'<circle cx="{cx}" cy="{cy}" r="52" fill="{col}"/><circle cx="{cx}" cy="{cy}" r="43" fill="{end}"/><circle cx="{cx}" cy="{cy}" r="31" fill="none" stroke="#a8844e" stroke-width="3"/>'
+                  f'<circle cx="{cx}" cy="{cy}" r="17" fill="none" stroke="#a8844e" stroke-width="3"/><circle cx="{cx}" cy="{cy}" r="5" fill="#8a6a3a"/>')
+    return g + '</g>'
+
+def cruz_morada(x, y, s=1.0, *, cls=None, cloth="#5a2a78", wood="#3a2a1e"):
+    """cruz de madera con el paño morado de Viernes Santo; pie en (x,y), alto ≈ 640·s"""
+    return (f'<g transform="translate({x},{y}) scale({s})"' + (f' class="{cls}"' if cls else "") + f'><rect x="-18" y="-640" width="36" height="640" rx="5" fill="{wood}"/><rect x="-150" y="-520" width="300" height="34" rx="5" fill="{wood}"/>'
+            f'<path d="M-18 -560 L-90 -486 Q-100 -420 -70 -330 Q-44 -400 -18 -330 Q0 -250 18 -330 Q44 -420 70 -330 Q100 -420 90 -486 L18 -560Z" fill="{cloth}"/>'
+            f'<path d="M-18 -560 L-90 -486 Q-100 -420 -70 -330" stroke="#a87ac8" stroke-width="4" fill="none" opacity=".6"/><rect x="-18" y="-640" width="9" height="640" fill="#fff" opacity=".08"/></g>')
+
+def herramientas_pared(x, y, s=1.0, *, cls=None):
+    """pared de tablas con el hacha, el machete y el serrucho colgados de clavos; centro del hacha ≈ (x, y)"""
+    g = f'<g transform="translate({x},{y}) scale({s})"' + (f' class="{cls}"' if cls else "") + '><rect x="-330" y="-420" width="660" height="780" fill="#4a2e1c"/>'
+    g += "".join(f'<path d="M{-330 + k * 110} -420 L{-330 + k * 110} 360" stroke="#1a0e08" stroke-width="4" opacity=".6"/>' for k in range(1, 6))
+    g += '<rect x="-330" y="-420" width="660" height="780" fill="none" stroke="#2a1a10" stroke-width="10"/>'
+    g += "".join(f'<circle cx="{cx}" cy="{cy}" r="7" fill="#aab6c6"/>' for cx, cy in ((-110, -300), (150, -300), (-230, -250)))
+    g += hacha(-110, -150, .92, 0) + machete(150, -120, .9, 180) + f'<g transform="translate(-230,-90)"><path d="M0 -60 L0 90 L86 90 Z" fill="#aab6c6"/><path d="M0 -60 L0 90" stroke="#fff" stroke-width="3" opacity=".5"/><rect x="-26" y="-70" width="40" height="22" rx="6" fill="#6a4426"/></g>'
+    g += cruz_palma(0, 130, 1.0)
+    return g + '</g>'
+
+def cruz_palma(x, y, s=1.0):
+    """cruz tejida con hojas de palma (Semana Santa)"""
+    g = f'<g transform="translate({x},{y}) scale({s})"><path d="M0 -150 L0 120 M-80 -70 L80 -70" stroke="#8aa04a" stroke-width="22" stroke-linecap="round"/><path d="M0 -150 L0 120 M-80 -70 L80 -70" stroke="#c8d27a" stroke-width="7" stroke-linecap="round" opacity=".7"/>'
+    g += "".join(f'<path d="M-10 {yy} L10 {yy + 10}" stroke="#4a5a22" stroke-width="3" opacity=".6"/>' for yy in range(-130, 110, 24))
+    return g + '</g>'
+
+def ESTRELLA(p, cx, cy, s=1.0, *, cls="imp", col="#fff1b0", n=11, r0=44, r1=120, seed=2):
+    """destello de impacto (estrella de puntas) con la clase .{p}-{cls}"""
+    r = R(seed); pts = []
+    for k in range(n * 2):
+        a = math.pi * k / n; rr = (r1 if k % 2 == 0 else r0) * (r.uniform(.78, 1.1) if k % 2 == 0 else 1)
+        pts.append(f"{cx + math.cos(a) * rr * s:.0f},{cy + math.sin(a) * rr * s:.0f}")
+    return f'<g class="{p}-{cls}" opacity="0"><polygon points="{" ".join(pts)}" fill="{col}" opacity=".92"/><circle cx="{cx}" cy="{cy}" r="{r0 * .9 * s:.0f}" fill="#fff"/></g>'
+
+def IMPACTO(p, t, *, cls="imp", sc=1.25, hold=.07, out=.3, svg_origin=None):
+    """pop del destello: aparece, crece y se apaga"""
+    return (FT(f".{p}-{cls}", {"opacity": 0, "scale": .3, "svgOrigin": svg_origin or "0 0"} if svg_origin else {"opacity": 0, "scale": .3}, {"opacity": 1, "scale": sc, "duration": .07, "ease": "power2.out", "immediateRender": False}, round(t, 3))
+            + TO(f".{p}-{cls}", {"opacity": 0, "scale": sc * 1.2, "duration": out, "ease": "power2.in"}, round(t + hold, 3)))
+
+def TOC(p, cid, txt, x, y, t0, *, size=130, col="#ffe9b0", rot=-8, out=None, stroke="#1a0e08"):
+    """palabra de sonido grande («¡TOC!») centrada en (x,y). Va dentro de un <div> fijo: solo se anima escala/rotación/opacidad. -> (html, css, js)"""
+    html = f'<div id="{cid}-w" class="toc-w"><div id="{cid}" class="toc">{txt}</div></div>'
+    css = (f'#{cid}-w {{ position:absolute; left:{x}px; top:{int(y - size * .6)}px; width:0; height:0; }} #{cid} {{ position:absolute; left:-420px; width:840px; top:0; text-align:center; font-family:"Oswald",sans-serif; font-weight:700; '
+           f'font-size:{size}px; line-height:1.1; letter-spacing:.04em; color:{col}; -webkit-text-stroke:5px {stroke}; paint-order:stroke fill; text-shadow:0 6px 24px rgba(0,0,0,.8); opacity:0; }}')
+    js = FT(f"#{cid}", {"opacity": 0, "scale": .3, "rotation": rot - 8}, {"opacity": 1, "scale": 1, "rotation": rot, "duration": .22, "ease": "back.out(2.4)", "immediateRender": False}, round(t0, 3))
+    if out is not None: js += TO(f"#{cid}", {"opacity": 0, "scale": 1.2, "duration": .25, "ease": "power1.in"}, round(out, 3))
+    return html, css, js
+
+def GOLPE(p, t, *, cx=None, shake=10, flash=None):
+    """temblor de cámara sincronizado con un golpe + (opcional) destello de pantalla"""
+    return SHAKE(p, t, shake, 6, .05)
+
+# ---------------------------------------------------------------- personajes de la minihistoria y de la leyenda
+def JOVEN(i, p, x, y, s=1.0, *, face="front", state="calm", tint=None, flip=1, axe=180, **kw):
+    """el joven del hato de Cojedes: más claro de ropa que el hachador, sombrero de paja y hacha"""
+    return HAC(i, p, x, y, s, face=face, state=state, tint=tint, flip=flip, axe=axe, shirt="#d8cfae", pants="#4a4a56", mustache=False, **kw)
+
+def VIEJOS(i, p, x, y, s=1.0, *, face="front", state="calm", tint=None, flip=1, who="abuela", **kw):
+    if who == "abuela": return person(i, p, x, y, s, "woman", face, state, hat=False, skin="#c9966e", hair="#d8d4cc", shirt="#e8dcc0", skirt="#6a3a4a", flip=flip, tint=tint, old=True, hairstyle="bun", **kw)
+    return person(i, p, x, y, s, "man", face, state, hat=True, skin="#b07a55", hair="#d8d4cc", shirt="#d8d2c0", pants="#3b3029", flip=flip, tint=tint, old=True, **kw)
+
+def LARGA(p, i, t0, t1, *, rot=-160):
+    """sube el brazo del espectro con el hacha: aR + ax a la vez"""
+    return "".join(FT(f"#{i}-{n}", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": rot, "duration": t1 - t0, "ease": "power2.out", "immediateRender": False}, round(t0, 3)) for n in ("aR", "ax"))
+# =========================================================== ESCENAS 1–12 · el gancho, los llanos, el hachador que no creía en nada, los abuelos, Viernes Santo, el ataúd propio
+# ---------------------------------------------------------------- 1 · el monte en la niebla: un golpe de hacha llega de lejos (gancho)
 def s01():
     p = "s01"; d = DUR[p]
-    s = BG_NIGHT(p, (790, 760, 105), 1190, seed=11, nbats=2, shoot_t=3.1, shoot_xy=(90, 95))
-    s += llorona(f"{p}f", p, 300, 1205, .34, "back")
-    s += fog(p, [1230, 1360, 1580], .2) + f'<g class="{p}-near">' + reeds(p, 1920, 26, 3, "#03060d", (430, 820)) + reeds(p, 1920, 9, 5, "#02040a", (820, 1100)) + '</g>' + fireflies(p, 10, 4, 1260, 1760)
-    html = f'<div id="{p}-title"><span class="t1">LA LLORONA</span><span class="t2">Leyenda de Colombia</span></div>'
-    css = f'''#{p}-title {{ position:absolute; left:0; right:0; top:330px; text-align:center; font-family:"Oswald",sans-serif; color:#f6f1de; text-shadow:0 6px 30px rgba(0,0,0,.8); }}
-    #{p}-title .t1 {{ display:block; font-size:132px; font-weight:700; letter-spacing:.06em; }} #{p}-title .t2 {{ display:block; font-size:40px; font-weight:400; letter-spacing:.32em; text-transform:uppercase; margin-top:6px; color:#c8d4ea; }}'''
-    js = CAM(p, 1.0, 1.12, 0, -26, 0, -30) + FOG(p) + SHIM(p) + REEDS(p) + FIRE(p, 10)
-    js += FT(f"#{p}-title", {"opacity": 0, "y": 26}, {"opacity": 1, "y": 0, "duration": .55, "ease": "power2.out"}, .05) + TO(f"#{p}-title", {"opacity": 0, "duration": .5}, d - 1.1)
-    js += FT(f"#{p}f-pos", {"opacity": 0}, {"opacity": 1, "duration": 1.4}, 1.2) + SWAY(f"#{p}f-hairb", 2, d, "0 -300")
-    return wrap(p, s, js, html, css)
+    s = BG_MONTE(p, 1, "monte", 1300, (830, 660, 90), 1.0, 70)
+    ws, wj = WAVES(p, 1130, 1120, .3, 4, -1, "wv", "#dfe9ff", 5, .5, 2.2, 8, .6, 62, 40)
+    s += ws
+    js = CAM(p, 1.0, 1.1, 0, -20, 0, 20) + MONTEJS(p, d) + wj
+    return wrap(p, s, js)
 
+# ---------------------------------------------------------------- 2 · un hacha clavada en el tronco, suena
 def s02():
     p = "s02"; d = DUR[p]
-    s = defs(p, "night") + sky(p) + stars(p, 21, 70, 760) + moon(p, 540, 600, 130) + wisps(p, 31, [330, 520, 760, 900], "#7d93cf", .15) + shoot(p, 700, 120)
-    s += river(p, 980, "#040a18", "#0f2244", 540, 220) + fishjump(p, 760, 1250)
-    s += RINGS_SVG(p, 540, 1380, 5, "#bcd4ff") + fog(p, [1050, 1250, 1500], .2)
-    s += f'<g class="{p}-near">' + reeds(p, 1920, 22, 8, "#02040a", (500, 980), 0, 380) + reeds(p, 1920, 22, 9, "#02040a", (500, 980), 700, 1080) + '</g>'
-    s += fireflies(p, 8, 6, 1100, 1600)
-    s += f'<g id="{p}-eyes" opacity="0"><circle cx="300" cy="1180" r="9" fill="#e8f2ff"/><circle cx="338" cy="1180" r="9" fill="#e8f2ff"/><circle cx="300" cy="1180" r="26" fill="#cfe0ff" opacity=".3" filter="url(#{p}-soft)"/><circle cx="338" cy="1180" r="26" fill="#cfe0ff" opacity=".3" filter="url(#{p}-soft)"/></g>'
-    js = CAM(p, 1.0, 1.18, 0, 0, 0, 40) + FOG(p, 220) + SHIM(p) + REEDS(p, 2.4) + FIRE(p, 8) + FT(f".{p}-wisp", {"x": -60}, {"x": 60, "duration": d, "ease": "none"}, 0)
-    js += FISH(p, 700, 1260, d*.28) + SHOOT(p, 1.0)
-    js += RINGS_JS(p, 540, 1380, .3, 5, .6, 2.8, 7, .6, sy=2.4)
-    js += FT(f"#{p}-eyes", {"opacity": 0}, {"opacity": .9, "duration": .5}, d*.55) + TO(f"#{p}-eyes", {"opacity": 0, "duration": .2}, d*.55 + 1.1)
-    return wrap(p, s, js)
+    s = BG_MONTE(p, 2, "monte", 1300, (200, 700, 80), 1.0, 70, edge=False)
+    s += tronco(520, -80, 1560, 420, "#0d1a2a", "#6a96c8", 5, False) + '<path d="M700 930 L760 1020 L690 1100Z" fill="#02060c" opacity=".8"/>'
+    s += f'<g id="{p}-ax">' + hacha(1090, 1010, 2.0, -92) + '</g>' + astillas(p, 700, 1100, 12, 4, cls="ast", spread=120)
+    s += ESTRELLA(p, 715, 1080, 1.0, cls="imp")
+    ws, wj = WAVES(p, 1000, 1000, .5, 4, 1, "wv", "#dfe9ff", 6, .45, 2.0, 7, .6, 60, 60)
+    s += ws
+    th, tc, tj = TOC(p, f"{p}-toc", "¡TOC!", 700, 700, T(p, 0, 6, -.05), size=150, out=d - .4)
+    js = CAM(p, 1.0, 1.1, 0, -20, 0, -10) + MONTEJS(p, d) + wj + tj + IMPACTO(p, T(p, 0, 6, -.05), svg_origin="715 1080") + CHIPS(p, T(p, 0, 6, -.05)) + SHAKE(p, T(p, 0, 6, -.05), 10, 6, .05)
+    js += FT(f"#{p}-ax", {"rotation": 0, "svgOrigin": "1090 1010"}, {"rotation": 2.2, "duration": .12, "yoyo": True, "repeat": 3, "ease": "sine.inOut", "immediateRender": False}, T(p, 0, 6, -.05) + .05)
+    return wrap(p, s, js, th, tc)
 
+# ---------------------------------------------------------------- 3 · ojos de brasa entre los troncos: NO VAYAS A VER
 def s03():
     p = "s03"; d = DUR[p]
-    s = defs(p, "day") + sky(p) + sun(p, 760, 840, 70) + rays(p, 760, 840, 8, "#fff3c9", .13, 96, 1900) + clouds(p, 5, [330, 470, 640, 780], "#fff", .55)
-    s += birds(p, 7, 14, 360, 1.05, "#3b4b63") + birds(p, 5, 19, 560, .7, "#3b4b63", "flock2", 60)
-    s += f'<g class="{p}-far">' + mountains(p, 1180, [("#8fb3c8", 420, "#cfe6ee"), ("#5f8f9c", 340, "#a7cfd0"), ("#3d7a62", 260, "#7fb48a")]) + '</g>'
-    s += hills(p, 1320, "#4d8a52", 4, 90, "#8fcf8a")
-    s += f'<g class="{p}-mid">' + church(p, 600, 1430, .8) + house(p, 400, 1455, .42, False, seed=1) + house(p, 780, 1450, .38, False, seed=2) + house(p, 250, 1440, .34, False, seed=3) + house(p, 900, 1465, .36, False, seed=4)
-    s += tree(120, 1470, .7) + tree(980, 1480, .6) + palm_banana(60, 1490, .8) + '</g>'
-    s += f'<g id="{p}-smoke" opacity=".5"><ellipse cx="420" cy="1260" rx="30" ry="46" fill="#fff" filter="url(#{p}-soft)"/><ellipse cx="438" cy="1190" rx="42" ry="56" fill="#fff" filter="url(#{p}-soft)"/></g>'
-    s += hills(p, 1560, "#3d7a42", 8, 70, "#6fbf6a") + terraces(p, 1580, 1690, "#2c6a3a", "#79c46e", 5, 4) + hills(p, 1700, "#2f6636", 9, 50)
-    s += person(f"{p}w1", p, 420, 1548, .2, "man", "front", "calm", True, shirt="#f3efe2", pants="#4a3a2a", shadow=False) + person(f"{p}w2", p, 740, 1552, .2, "woman", "front", "calm", False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#3a7ac9", shadow=False)
-    s += cow(f"{p}c1", p, 240, 1670, .68) + cow(f"{p}c2", p, 700, 1745, .88, -1) + cow(f"{p}c3", p, 935, 1625, .46) + haystack(520, 1690, .55)
-    s += f'<g class="{p}-near">' + palm_banana(150, 1920, 1.4, "#256a34", "#3a8c4a") + palm_banana(960, 1920, 1.5, "#256a34", "#3a8c4a") + '</g>'
-    js = CAM(p, 1.0, 1.12, 40, -40, 0, -10) + CLOUDS(p, 220) + PAR(p, "far", 10, -14) + PAR(p, "mid", 30, -34) + PAR(p, "near", 60, -70)
-    js += FLOCK(p, .2, d * .95, 7) + FLOCK(p, 1.2, d * .9, 5, "flock2", -300, 1450, 26, .24) + COW(f"{p}c1", d) + COW(f"{p}c2", d, .7) + COW(f"{p}c3", d, 1.3)
-    js += WALK(f"{p}w1", 420, 500, 0, d, .5, 22, ("aL", "aR"), 2) + WALK(f"{p}w2", 740, 660, 0, d, .5, 22, ("aL", "aR"), 2)
-    js += FT(f"#{p}-smoke", {"y": 0, "opacity": .5}, {"y": -90, "opacity": 0, "duration": 3.2, "ease": "sine.out", "repeat": 3}, 0)
-    return wrap(p, s, js)
-
-def s04():
-    p = "s04"; d = DUR[p]
-    s = defs(p, "day") + sky(p) + sun(p, 200, 700, 60) + rays(p, 200, 700, 7, "#fff3c9", .12, 70, 1900) + clouds(p, 6, [380, 560], "#fff", .5) + birds(p, 6, 23, 330, .9, "#3b4b63")
-    s += hills(p, 1230, "#4d8a52", 4, 90, "#8fcf8a") + mountains(p, 1150, [("#8fb3c8", 300, "#cfe6ee")])
-    s += f'<rect y="1380" width="1080" height="540" fill="#6a8f4a"/><path d="M0 1700 Q540 1560 1080 1700 L1080 1920 L0 1920Z" fill="#8a6c46"/>'
-    s += f'<g class="{p}-mid">' + house(p, 540, 1620, 1.75, False, "#f2e8d4", "#b5532f", seed=7) + '</g>'
-    jar = '<g transform="translate(-46,-90)"><path d="M-22 0 Q-30 -40 -14 -56 L14 -56 Q30 -40 22 0Z" fill="#b5532f"/><rect x="-10" y="-66" width="20" height="12" fill="#8a3a22"/><path d="M-26 -30 Q0 -22 26 -30" stroke="#f2c14e" stroke-width="4" fill="none"/></g>'
-    s += person(f"{p}m", p, 310, 1740, 1.55, "woman", "front", "calm", hat=False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#c0392b", hold=jar)
-    s += dog(f"{p}d", p, 610, 1890, 1.4, 1) + hen(f"{p}h1", p, 140, 1885, 1.1, 1) + hen(f"{p}h2", p, 290, 1912, .92, -1)
-    s += f'<g class="{p}-near">' + palm_banana(990, 1920, 1.5, "#256a34", "#3a8c4a") + '</g>'
-    js = CAM(p, 1.0, 1.1, 0, 20, 0, -30) + CLOUDS(p) + IDLE(f"{p}m", d) + BLINK(f"{p}m", [1.2, 3.4, 5.1]) + PAR(p, "mid", 0, -10)
-    js += FLOCK(p, .1, d, 6) + DOG(f"{p}d", d) + HEN(f"{p}h1", d, .3) + HEN(f"{p}h2", d, .9)
-    js += FT(f"#{p}m-aR", {"rotation": 4, "svgOrigin": "0 0"}, {"rotation": -4, "duration": 2.4, "ease": "sine.inOut", "repeat": 3, "yoyo": True}, 0)
-    return wrap(p, s, js)
-
-def s05():
-    p = "s05"; d = DUR[p]
-    s = defs(p, "day") + sky(p) + clouds(p, 9, [260, 420], "#fff", .5) + birds(p, 6, 31, 330, .85, "#3b4b63")
-    s += mountains(p, 1180, [("#8fb3c8", 260, "#cfe6ee")]) + f'<rect y="1180" width="1080" height="740" fill="#d8c6a2"/>'
-    s += f'<g class="{p}-far">' + house(p, 140, 1480, .9, False, "#f2e8d4", "#b5532f", seed=1) + house(p, 960, 1480, .9, False, "#f6dcc0", "#8a3a2a", seed=2) + stall(p, 300, 1520, .55) + well(660, 1520, .7) + '</g>'
-    # banderines
-    cols = ["#e0457b", "#f2c14e", "#3a9ad9", "#4ab870", "#e86f3c"]
-    s += f'<path d="M-20 520 Q540 660 1100 500" stroke="#3a2a1c" stroke-width="4" fill="none"/><g id="{p}-flags">' + "".join(f'<path d="M{k*66-10} {540+ (k*66-540)**2/2500} l24 0 l-12 38Z" fill="{cols[k%5]}"/>' for k in range(0, 17)) + '</g>'
-    s += f'<path d="M0 1500 Q540 1440 1080 1500 L1080 1920 L0 1920Z" fill="#bfa77c"/>'
-    bk = '<g transform="translate(-48,-70)"><path d="M-24 0 L24 0 L30 -34 L-30 -34Z" fill="#a8742c"/><circle cx="-8" cy="-42" r="12" fill="#e0457b"/><circle cx="10" cy="-44" r="11" fill="#f2c14e"/><circle cx="2" cy="-54" r="10" fill="#4ab870"/></g>'
-    s += hen(f"{p}h1", p, 760, 1610, .78, -1) + hen(f"{p}h2", p, 840, 1640, .64, 1) + dog(f"{p}d", p, 980, 1885, 1.15, -1)
-    s += person(f"{p}a", p, 150, 1720, 1.35, "man", "front", "calm", True, shirt="#f3efe2", pants="#4a3a2a", flip=1, vest="#3a5a8a", mustache=True)
-    s += person(f"{p}b", p, 930, 1700, 1.3, "woman", "front", "calm", False, skin="#b9795a", hair="#2a1a14", shirt="#efe6d2", skirt="#3a7ac9", flip=-1, hairstyle="bun", apron="#fff4e0", flower="#e0457b")
-    s += person(f"{p}m", p, 540, 1790, 1.7, "woman", "front", "calm", False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#c0392b", hold=bk)
-    js = CAM(p, 1.0, 1.1, 0, 0, 0, -26) + CLOUDS(p) + PAR(p, "far", 14, -16) + SWAY(f"#{p}-flags", 1.3, d, "540 520")
-    js += FLOCK(p, .3, d, 6) + HEN(f"{p}h1", d, .2) + HEN(f"{p}h2", d, .8) + DOGRUN(f"{p}d", 1060, 80, 0, d, .4)
-    js += WALK(f"{p}m", 420, 660, 0, d, .7, 12, ("aL",), 4)
-    js += IDLE(f"{p}a", d) + IDLE(f"{p}b", d) + BLINK(f"{p}m", [1.0, 2.8]) + FT(f"#{p}a-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 150, "duration": .6, "ease": "back.out", "repeat": 5, "yoyo": True, "repeatDelay": .3}, .4)
-    js += FT(f"#{p}b-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -150, "duration": .6, "ease": "back.out", "repeat": 5, "yoyo": True, "repeatDelay": .3}, .9)
-    return wrap(p, s, js)
-
-def s06():
-    p = "s06"; d = DUR[p]
-    s = defs(p, "dusk") + sky(p) + sun(p, 300, 1000, 80) + rays(p, 300, 1000, 9, "#ffd9a0", .1, 110, 1900) + clouds(p, 4, [340, 520, 700], "#ffc9a0", .35) + birds(p, 7, 41, 470, 1.1, "#3a2a42") + birds(p, 4, 43, 720, .7, "#3a2a42", "flock2", 56)
-    s += mountains(p, 1220, [("#4a2f4f", 300, "#d58a6a"), ("#2f2145", 230, "#a05a5a")]) + hills(p, 1330, "#2f2a3a", 5, 70)
-    s += f'<path d="M0 1480 Q540 1400 1080 1480 L1080 1920 L0 1920Z" fill="#3a2a2a"/>'
-    s += tree(820, 1640, 2.1, "#2a1c16", "#2f4a3a", "#3d6046") + fence(0, 330, 1530, "#2a1c16", 70, 46) + cow(f"{p}c", p, 140, 1505, .52, 1, tint="dusk")
-    s += person(f"{p}a", p, 380, 1740, 1.6, "man", "side", "calm", True, shirt="#f3efe2", poncho=("#a8452f", "#f2c14e"), tint="dusk")
-    s += person(f"{p}m", p, 660, 1740, 1.6, "woman", "side", "calm", False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#c0392b", flip=-1, tint="dusk")
-    s += f'<g id="{p}-hearts">' + "".join(f'<path class="{p}-heart" d="M0 0 C-10 -12 -26 0 0 22 C26 0 10 -12 0 0Z" transform="translate({500+k*38},{1300-k*8}) scale({1+ (k%3)*.3})" fill="#ff6f8f" opacity="0"/>' for k in range(6)) + '</g>'
-    js = CAM(p, 1.0, 1.14, 20, -20, 0, -20) + CLOUDS(p) + IDLE(f"{p}a", d) + IDLE(f"{p}m", d) + BLINK(f"{p}m", [1.4, 3.0]) + BLINK(f"{p}a", [2.0])
-    js += FLOCK(p, .2, d, 7) + FLOCK(p, 1.0, d * .9, 4, "flock2", -300, 1450, 22, .26) + COW(f"{p}c", d)
-    js += FT(f".{p}-heart", {"y": 0, "opacity": 0}, {"y": -260, "opacity": .9, "duration": 2.4, "stagger": .5, "ease": "power1.out"}, .4) + FT(f".{p}-heart", {"opacity": .9}, {"opacity": 0, "duration": .8, "stagger": .5}, 1.6)
-    js += SWAY(f"#{p}m-hairb", 2.4, d, "0 -300")
-    return wrap(p, s, js)
-
-def s07():
-    p = "s07"; d = DUR[p]
-    s = defs(p, "dusk") + sky(p) + sun(p, 800, 1080, 90) + rays(p, 800, 1080, 9, "#ffd9a0", .1, 120, 1900) + clouds(p, 8, [340, 520, 780], "#ffd2a8", .4) + birds(p, 6, 47, 820, .8, "#3a2a42")
-    s += mountains(p, 1260, [("#5a3a4f", 260, "#e29a70"), ("#3a2a45", 200, "#b0644e")]) + hills(p, 1380, "#4a6a3a", 6, 70, "#a6c860") + hills(p, 1540, "#3a5a32", 8, 60)
-    s += house(p, 880, 1500, .7, True, "#f2e8d4", "#b5532f", seed=3) + tree(120, 1560, 1.3)
-    s += f'<g id="{p}-kite" transform="translate(300,620)"><path d="M0 -60 L44 0 L0 80 L-44 0Z" fill="#e0457b"/><path d="M0 -60 L44 0 L0 80Z" fill="#f2c14e"/><path d="M0 -60 L0 80 M-44 0 L44 0" stroke="#fff" stroke-width="3"/><path d="M0 80 Q-30 130 10 180 Q40 230 0 280" stroke="#e0457b" stroke-width="6" fill="none"/></g>'
-    s += f'<path d="M300 700 Q360 1000 560 1500" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/>'
-    s += f'<path d="M0 1640 Q540 1580 1080 1640 L1080 1920 L0 1920Z" fill="#2f4a2c"/>'
-    s += child(f"{p}k1", p, 330, 1740, 2.1, True, "dusk", "calm", 1, "#d9a441") + child(f"{p}k2", p, 620, 1760, 2.0, False, "dusk", "calm", 1, "#e0457b")
-    s += dog(f"{p}d", p, 470, 1885, 1.4, 1, tint="dusk")
-    js = CAM(p, 1.0, 1.12, -20, 20, 0, -10) + CLOUDS(p) + FT(f"#{p}-kite", {"x": 0, "y": 0, "rotation": -6, "svgOrigin": "0 0"}, {"x": 40, "y": -30, "rotation": 6, "duration": d, "ease": "sine.inOut"}, 0)
-    js += WALK(f"{p}k1", 330, 560, 0, d, .36, 30, ("aL", "aR"), 12) + WALK(f"{p}k2", 620, 850, 0, d, .36, 30, ("aL", "aR"), 12)
-    js += FLOCK(p, .1, d, 6, "flock", -340, 1450, 30) + DOGRUN(f"{p}d", 430, 960, 0, d, .32)
-    return wrap(p, s, js)
-
-def s08():
-    p = "s08"; d = DUR[p]
-    s = defs(p, "dusk") + sky(p) + clouds(p, 12, [360, 560, 760], "#6a5a7a", .55) + sun(p, 540, 1130, 60)
-    s += mountains(p, 1260, [("#4a3a56", 300, "#9a6a6a"), ("#2f2540", 220, "#7a4a5a")]) + hills(p, 1380, "#2f3a34", 4, 60)
-    s += f'<g class="{p}-far">' + path_road(1380, "#3f332c", "#52443a") + '</g>'
-    s += house(p, 200, 1620, 1.1, True, "#e8dcc4", "#8a3a2a", seed=5) + rain(p, 3, 60)
-    s += person(f"{p}x", p, 560, 1620, .95, "man", "back", "calm", True, shirt="#e8e2d0", poncho=("#6a3a2a", "#c9a24a"), tint="dusk", hold='<path d="M52 -110 L88 -250" stroke="#4a3320" stroke-width="7"/><circle cx="92" cy="-262" r="26" fill="#a8452f"/>')
-    s += person(f"{p}m", p, 190, 1790, 1.6, "woman", "front", "sad", False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#c0392b", tint="dusk")
-    s += child(f"{p}k1", p, 80, 1800, 1.5, True, "dusk", "sad") + child(f"{p}k2", p, 330, 1800, 1.5, False, "dusk", "sad", -1, "#e0457b")
-    s += dog(f"{p}d", p, 500, 1870, 1.3, 1, tint="dusk")
-    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + CLOUDS(p) + FT(f"#{p}-rain", {"y": 0}, {"y": 400, "duration": .5, "ease": "none", "repeat": int(d/.5)}, 0)
-    js += WALK(f"{p}x", 560, 650, 0, d, .7, 20, ("aL", "aR"), 3) + FT(f"#{p}x-pos", {"scale": 1.1}, {"scale": .42, "duration": d, "ease": "power1.in"}, 0)
-    js += IDLE(f"{p}m", d) + BLINK(f"{p}m", [1.6, 3.2]) + DOG(f"{p}d", d, .9, 7)
-    js += FT(f"#{p}d-head", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 22, "duration": 2.4, "ease": "sine.inOut"}, d * .5)
-    return wrap(p, s, js)
-
-def s09():
-    p = "s09"; d = DUR[p]
-    s = defs(p, "dark") + f'<rect width="1080" height="1920" fill="#120d14"/>'
-    s += f'<rect x="90" y="360" width="900" height="760" fill="#1a2238"/><rect x="90" y="360" width="900" height="760" fill="none" stroke="#3a2a1c" stroke-width="26"/><path d="M540 360 L540 1120 M90 740 L990 740" stroke="#3a2a1c" stroke-width="18"/>' + rain(p, 5, 70).replace('id="s09-rain"', 'id="s09-rain" clip-path="inset(0)"')
-    s += f'<g id="{p}-cand"><circle cx="740" cy="1260" r="260" fill="#ffb347" opacity=".22" filter="url(#{p}-glow)"/></g>'
-    s += f'<g id="{p}-wall"><circle cx="190" cy="1235" r="62" fill="#3a2a1c"/><circle cx="190" cy="1235" r="52" fill="#efe4cf"/><path d="M190 1235 L190 1198 M190 1235 L216 1248" stroke="#2a1e14" stroke-width="5" stroke-linecap="round" id="{p}-hand"/><circle cx="190" cy="1235" r="5" fill="#2a1e14"/>'
-    s += f'<rect x="330" y="1150" width="150" height="170" fill="#3a2a1c"/><rect x="344" y="1164" width="122" height="142" fill="#bfae8a"/><circle cx="380" cy="1220" r="16" fill="#7a5a44"/><rect x="364" y="1238" width="34" height="56" rx="8" fill="#a8452f"/><circle cx="430" cy="1232" r="12" fill="#7a5a44"/><rect x="418" y="1246" width="26" height="48" rx="8" fill="#3a6a9a"/></g>'
-    s += f'<rect x="0" y="1360" width="1080" height="560" fill="#2a1c14"/><rect x="0" y="1350" width="1080" height="24" fill="#4a3320"/>'
-    s += person(f"{p}m", p, 400, 2010, 2.6, "woman", "front", "sad", False, skin="#c58a68", hair="#14100e", shirt="#f4ead6", skirt="#6a3a3a", tint="dusk")
-    s += f'<rect x="716" y="1270" width="46" height="90" rx="6" fill="#efe4cf"/><path d="M739 1270 L739 1250" stroke="#2a1e14" stroke-width="3"/><g id="{p}-flame"><ellipse cx="739" cy="1234" rx="11" ry="22" fill="#ffd27a"/><ellipse cx="739" cy="1240" rx="6" ry="12" fill="#fff4cc"/></g>'
-    s += f'<rect id="{p}-tear" x="0" y="0" width="0" height="0"/>'
-    js = CAM(p, 1.0, 1.18, 0, 30, 0, 20) + FT(f"#{p}-rain", {"y": 0}, {"y": 400, "duration": .5, "ease": "none", "repeat": int(d/.5)}, 0)
-    js += FT(f"#{p}-flame", {"scaleY": 1, "scaleX": 1, "svgOrigin": "739 1256"}, {"scaleY": 1.18, "scaleX": .9, "duration": .18, "ease": "sine.inOut", "repeat": int(d/.18), "yoyo": True}, 0)
-    js += FT(f"#{p}-cand", {"opacity": .8}, {"opacity": 1, "duration": .2, "repeat": int(d/.2), "yoyo": True}, 0) + IDLE(f"{p}m", d, 1.2, 3) + BLINK(f"{p}m", [1.4, 3.6, 5.0])
-    return wrap(p, s, js)
-
-def s10():
-    p = "s10"; d = DUR[p]
-    s = defs(p, "dark") + sky(p) + stars(p, 5, 60, 800) + moon(p, 540, 820, 330, 1.9)
-    s += f'<rect width="1080" height="1920" fill="#06070e" opacity=".3"/>'
-    s += person(f"{p}m", p, 540, 2250, 3.5, "woman", "front", "sad", False, skin="#c58a68", hair="#0e0a0a", shirt="#f4ead6", skirt="#6a3a3a", tint="night", look=0)
-    js = CAM(p, 1.0, 1.25, 0, 0, 0, 10) + IDLE(f"{p}m", d, 1.0, 3.4) + BLINK(f"{p}m", [1.2, 3.0])
-    return wrap(p, s, js)
-
-def s11():
-    p = "s11"; d = DUR[p]
-    s = BG_NIGHT(p, (540, 640, 130), 1150, 540, 21, nbats=1, owl_xy=(900, 215, 1.05))
-    s += f'<g class="{p}-mid">' + tree(120, 1400, 1.1, "#10131c", "#0f1a28", "#16273a") + tree(960, 1420, 1.2, "#10131c", "#0f1a28", "#16273a") + '</g>'
-    s += f'<path d="M420 1150 L660 1150 L1180 1920 L-100 1920Z" fill="#1b1f2c"/><path d="M500 1150 L580 1150 L800 1920 L300 1920Z" fill="#262b3c" opacity=".7"/>'
-    s += fog(p, [1200, 1380], .16) + fireflies(p, 12, 3, 1250, 1800)
-    t0 = 0; t1 = d
-    s += person(f"{p}k1", p, 450, 1500, .9, "kid", "back", "calm", False, shirt="#d9a441", pants="#4a3a30", hair="#08080c", skirt=None, tint="night", kidk=True, shadow=False)
-    s += person(f"{p}m", p, 540, 1560, 1.15, "woman", "back", "calm", False, skin="#c58a68", hair="#08080c", shirt="#f4ead6", skirt="#7a3a3a", tint="night", shadow=False)
-    s += person(f"{p}k2", p, 635, 1500, .85, "kid", "back", "calm", False, shirt="#e0457b", pants="#4a3a30", hair="#08080c", skirt=None, tint="night", kidk=True, shadow=False)
-    js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + FOG(p) + SHIM(p) + FIRE(p, 12)
-    for i, (x0, x1) in ((f"{p}k1", (450, 500)), (f"{p}m", (540, 545)), (f"{p}k2", (635, 600))):
-        js += FT(f"#{i}-pos", {"scale": 1}, {"scale": .62, "duration": d, "ease": "none"}, 0)
-        js += FT(f"#{i}-lL", {"rotation": -16, "svgOrigin": "0 0"}, {"rotation": 16, "duration": .4, "repeat": int(d/.4), "yoyo": True, "ease": "sine.inOut"}, 0) + FT(f"#{i}-lR", {"rotation": 16, "svgOrigin": "0 0"}, {"rotation": -16, "duration": .4, "repeat": int(d/.4), "yoyo": True, "ease": "sine.inOut"}, 0)
-        js += FT(f"#{i}-pos", {"y": 1560 if i.endswith("m") else 1500}, {"y": 1380 if i.endswith("m") else 1340, "duration": d, "ease": "none"}, 0)
-    return wrap(p, s, js)
-
-def s12():
-    p = "s12"; d = DUR[p]
-    s = BG_NIGHT(p, (540, 560, 120), 1200, 540, 31, shoot_t=2.4, shoot_xy=(150, 130))
-    s += RINGS_SVG(p, 540, 1560, 4, "#b8cdf0") + f'<path d="M-100 1920 L-100 1420 Q300 1380 560 1470 Q300 1700 100 1920Z" fill="#0b0f18"/>'
-    s += rocks(120, 1700, 1.4) + rocks(900, 1800, 1.2) + egret(p, 860, 1350, .72)
-    s += person(f"{p}m", p, 280, 1580, 1.5, "woman", "back", "calm", False, skin="#c58a68", hair="#08080c", shirt="#f4ead6", skirt="#7a3a3a", tint="night", shadow=False)
-    s += person(f"{p}k1", p, 410, 1610, 1.0, "kid", "back", "calm", False, shirt="#d9a441", pants="#4a3a30", hair="#08080c", skirt=None, tint="night", kidk=True, shadow=False)
-    s += person(f"{p}k2", p, 490, 1620, .95, "kid", "back", "calm", False, shirt="#e0457b", pants="#4a3a30", hair="#08080c", skirt=None, tint="night", kidk=True, shadow=False)
-    s += fog(p, [1260, 1500], .18) + f'<g class="{p}-near">' + reeds(p, 1920, 18, 41, "#02040a", (320, 700), 600, 1080) + '</g>'
-    js = CAM(p, 1.0, 1.18, 30, -10, 0, -20, "power1.inOut") + FOG(p) + SHIM(p) + REEDS(p) + EGRET(p, d)
-    for i in (f"{p}m", f"{p}k1", f"{p}k2"): js += IDLE(i, d, .8, 3.4)
-    js += RINGS_JS(p, 540, 1560, d*.55, 4, .7, 2.6, 6, .55, sy=2.2) + SWAY(f"#{p}m-hairb", 2, d, "0 -300")
-    return wrap(p, s, js)
-
-def s13():
-    p = "s13"; d = DUR[p]
-    s = BG_NIGHT(p, (540, 520, 140), 1100, 540, 51, rv=("#040918", "#0f2145"))
-    s += RINGS_SVG(p, 540, 1400, 6, "#bcd4ff") + fishjump(p, 300, 1330) + f'<path d="M-100 1920 L-100 1640 Q400 1560 900 1700 L1180 1920Z" fill="#0a0e17"/>'
-    s += f'<g id="{p}-shoes"><path d="M330 1700 q-6 -34 22 -38 q22 0 28 16 q-2 12 -18 16Z" fill="#8a5a3a"/><path d="M420 1710 q-6 -34 22 -38 q22 0 28 16 q-2 12 -18 16Z" fill="#c9a46a"/></g>'
-    s += fog(p, [1200, 1450], .2) + f'<g class="{p}-near">' + reeds(p, 1920, 16, 61, "#02040a", (260, 600), 0, 1080) + '</g>' + fireflies(p, 6, 8, 1300, 1700)
-    js = CAM(p, 1.2, 1.0, 0, 0, -50, 40, "power1.inOut") + FOG(p) + SHIM(p) + REEDS(p) + FIRE(p, 6)
-    js += RINGS_JS(p, 540, 1400, .2, 6, .9, 3.2, 8, .55, sy=2.6) + FISH(p, 320, 1340, d * .35, 150, 120)
-    return wrap(p, s, js)
-
-def s14():
-    p = "s14"; d = DUR[p]
-    s = defs(p, "dark") + sky(p) + stars(p, 7, 110, 1000)
-    s += f'<ellipse cx="540" cy="260" rx="260" ry="640" fill="#cfe0ff" opacity=".35" filter="url(#{p}-glow)" id="{p}-shaft"/>'
-    s += f'<path d="M420 0 L660 0 L880 1700 L200 1700Z" fill="#dfe9ff" opacity=".1" id="{p}-beam"/>'
-    s += f'<g id="{p}-cL"><ellipse cx="-20" cy="900" rx="520" ry="260" fill="#1a2240"/><ellipse cx="200" cy="740" rx="380" ry="190" fill="#242e55"/><ellipse cx="60" cy="1060" rx="470" ry="200" fill="#10162e"/></g>'
-    s += f'<g id="{p}-cR"><ellipse cx="1100" cy="880" rx="520" ry="250" fill="#1a2240"/><ellipse cx="880" cy="720" rx="380" ry="190" fill="#242e55"/><ellipse cx="1020" cy="1040" rx="470" ry="200" fill="#10162e"/></g>'
-    s += f'<g id="{p}-spirit" opacity=".72">' + person(f"{p}m", p, 540, 1700, 1.5, "woman", "front", "sad", False, skin="#dfe6ef", hair="#0c0c14", shirt="#eef3fa", skirt="#cdd9ee", tint="night", shadow=False) + '</g>'
-    s += fog(p, [1500, 1700], .24)
-    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + FT(f"#{p}-cL", {"x": -560}, {"x": 0, "duration": d*.72, "ease": "power2.inOut"}, .1) + FT(f"#{p}-cR", {"x": 560}, {"x": 0, "duration": d*.72, "ease": "power2.inOut"}, .1)
-    js += FT(f"#{p}-shaft", {"opacity": .6}, {"opacity": 0, "duration": d*.7, "ease": "power2.in"}, .2) + FT(f"#{p}-beam", {"opacity": .25}, {"opacity": 0, "duration": d*.7}, .2)
-    js += FT(f"#{p}m-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 150, "duration": 1.2, "ease": "power2.out"}, .3) + FT(f"#{p}m-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -150, "duration": 1.2, "ease": "power2.out"}, .3)
-    js += FT(f"#{p}-spirit", {"y": 0}, {"y": -40, "duration": d, "ease": "sine.inOut"}, 0) + BLINK(f"{p}m", [2.0]) + FOG(p)
-    return wrap(p, s, js)
-
-def s15():
-    p = "s15"; d = DUR[p]
-    s = BG_NIGHT(p, (260, 560, 110), 1220, 260, 77, owl_xy=(900, 215, 1.05))
-    s += llorona(f"{p}l", p, 540, 1560, 1.55, "back", "out") + RINGS_SVG(p, 540, 1560, 4, "#cfe0ff")
-    s += fog(p, [1250, 1420, 1650, 1800], .22) + f'<g class="{p}-near">' + reeds(p, 1920, 16, 71, "#02040a", (260, 560), 0, 1080) + '</g>' + fireflies(p, 8, 9, 1300, 1800)
-    js = CAM(p, 1.0, 1.12, 40, -50, 0, -20) + FOG(p, 220) + SHIM(p) + REEDS(p) + PAR(p, "far", 0, 30) + FIRE(p, 8)
-    js += FT(f"#{p}l-pos", {"x": 540 - 120, "y": 1560}, {"x": 540 + 120, "y": 1530, "duration": d, "ease": "sine.inOut"}, 0) + SWAY(f"#{p}l-hairb", 3, d, "0 -300") + SWAY(f"#{p}l-aL", 5, 3, "0 0") + SWAY(f"#{p}l-aR", 5, 3.4, "0 0")
-    js += RINGS_JS(p, 540, 1570, .5, 4, .9, 3.0, 5, .5, sy=1.8)
-    return wrap(p, s, js)
-
-def s16():
-    p = "s16"; d = DUR[p]
-    s = BG_NIGHT(p, (820, 600, 110), 1230, 820, 87, nbats=2, owl_xy=(900, 215, 1.05), shoot_t=1.6, shoot_xy=(80, 160))
-    s += f'<g class="{p}-mid">' + tree(100, 1420, 1.4, "#0e121b", "#0c1626", "#142238") + tree(940, 1440, 1.3, "#0e121b", "#0c1626", "#142238", "cypress") + '</g>'
-    s += f'<path d="M-100 1560 Q500 1500 1180 1560 L1180 1920 L-100 1920Z" fill="#1b1f2a"/><path d="M-100 1700 Q500 1650 1180 1710" stroke="#2a3040" stroke-width="10" fill="none"/>'
-    s += mule(f"{p}u", p, 280, 1700, 1.05, 1, "night") + person(f"{p}a", p, 640, 1700, 1.5, "man", "front", "calm", True, shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", hold=lantern(f"{p}a", p, 56, -88, 1.1))
-    s += fog(p, [1300, 1520], .15) + fireflies(p, 10, 11, 1300, 1800)
-    js = CAM(p, 1.0, 1.1, 30, -30, 0, -10) + FOG(p) + SHIM(p) + FIRE(p, 10) + PAR(p, "mid", 0, -80)
-    js += WALK(f"{p}a", 560, 760, 0, d, .66, 22, ("aL",), 5) + WALK(f"{p}u", 190, 400, 0, d, .66, 0, (), 6)
-    js += SWAY(f"#{p}a-lamp", 5, 1.2, "56 -88", 0) + FT(f"#{p}a-lamp", {"opacity": .85}, {"opacity": 1, "duration": .16, "repeat": int(d/.16), "yoyo": True}, 0)
-    js += "".join(FT(f"#{p}u-l{lx}", {"rotation": s_*20, "svgOrigin": "0 0"}, {"rotation": -s_*20, "duration": .33, "ease": "sine.inOut", "repeat": int(d/.33), "yoyo": True}, 0) for lx, s_ in ((-92, 1), (-60, -1), (70, -1), (100, 1)))
-    return wrap(p, s, js)
-
-def s17():
-    p = "s17"; d = DUR[p]
-    s = BG_NIGHT(p, (240, 520, 110), 1180, 240, 97)
-    s += f'<g id="{p}-mist"><ellipse cx="620" cy="1230" rx="240" ry="130" fill="#e8f0ff" opacity=".4" filter="url(#{p}-blur)"/></g>'
-    s += llorona(f"{p}l", p, 620, 1240, .5, "back", "up") + RINGS_SVG(p, 620, 1250, 5, "#cfe0ff") + fog(p, [1250, 1420, 1650], .2)
-    s += f'<path d="M-100 1540 Q500 1500 1180 1560 L1180 1920 L-100 1920Z" fill="#12151f"/>'
-    s += mule(f"{p}u", p, 800, 1730, 1.1, -1, "night") + person(f"{p}a", p, 300, 1730, 1.6, "man", "side", "scared", True, shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", hold=lantern(f"{p}a", p, 56, -88, 1.1))
-    js = CAM(p, 1.0, 1.2, 20, -20, 0, -40, "power1.inOut") + FOG(p) + SHIM(p) + FT(f"#{p}a-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 140, "duration": .8, "ease": "power2.out"}, .4)
-    js += RINGS_JS(p, 620, 1250, .3, 5, .6, 3.0, 8, .6, sy=3.0) + FT(f"#{p}u-head", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -14, "duration": .5, "ease": "back.out"}, .4) + SWAY(f"#{p}l-hairb", 3, d, "0 -300")
-    js += FT(f"#{p}-mist", {"opacity": 0, "y": 40}, {"opacity": 1, "y": 0, "duration": 1.6, "ease": "power1.out"}, .2) + FT(f"#{p}l-pos", {"opacity": 0}, {"opacity": 1, "duration": 1.6}, .6)
-    return wrap(p, s, js)
-
-def s18():
-    p = "s18"; d = DUR[p]
-    s = BG_NIGHT(p, (540, 640, 160), 1130, 540, 105, rv=("#05091a", "#14284a"), shoot_t=1.3, shoot_xy=(100, 90))
-    s += f'<g class="{p}-mid">' + tree(60, 1360, 1.9, "#0a0d14", "#0a1220", "#101c2e", "cypress") + tree(1040, 1380, 1.7, "#0a0d14", "#0a1220", "#101c2e", "cypress") + '</g>'
-    s += llorona(f"{p}l", p, 540, 1560, 1.35, "back", "out") + fog(p, [1220, 1380, 1560, 1760], .26)
-    js = CAM(p, 1.2, 1.0, 0, 0, 30, -20) + FOG(p, 240) + SHIM(p) + FT(f"#{p}l-pos", {"y": 1560, "x": 540}, {"y": 1520, "x": 560, "duration": d, "ease": "sine.inOut"}, 0)
-    js += SWAY(f"#{p}l-hairb", 4, 2.6, "0 -300") + SWAY(f"#{p}l-aL", 6, 3, "0 0") + SWAY(f"#{p}l-aR", 6, 3.4, "0 0") + PAR(p, "mid", 0, -30)
-    return wrap(p, s, js)
-
-def s19():
-    p = "s19"; d = DUR[p]
-    s = BG_NIGHT(p, (200, 540, 100), 1160, None, 111, rv=None, owl_xy=(900, 215, 1.05))
-    s += f'<g class="{p}-far"><rect x="640" y="1040" width="200" height="130" fill="#10141f"/><path d="M620 1040 L740 960 L860 1040Z" fill="#0a0d16"/><rect x="800" y="900" width="34" height="140" fill="#10141f"/><ellipse cx="820" cy="880" rx="40" ry="26" fill="#e8f0ff" opacity=".18" filter="url(#{p}-blur)"/><rect x="690" y="1090" width="40" height="40" fill="#ffcf6b" opacity=".85"/></g>'
-    s += f'<rect y="1160" width="1080" height="760" fill="#0b1118"/>'
-    s += f'<g class="{p}-back">' + corn(p, 1000, 1500, 31, "#071a1a", 30, "#0a2624", 5) + '</g>'
-    s += f'<path d="M0 1920 C300 1740 600 1660 1080 1620 L1080 1690 C700 1730 440 1810 360 1920Z" fill="#2a2420"/>'
-    s += person(f"{p}a", p, 180, 1790, 1.5, "man", "front", "calm", True, hair="#e8e8e8", shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", old=True, hold=lantern(f"{p}a", p, 56, -88, 1.15))
-    s += f'<g class="{p}-front">' + corn(p, 1620, 1920, 41, "#030c0d", 12, "#05191a", 9, False) + '</g>' + fog(p, [1500, 1700], .13) + fireflies(p, 12, 13, 1250, 1800)
-    js = CAM(p, 1.0, 1.1, 0, -20, 0, -10) + PAR(p, "back", 30, -50) + PAR(p, "front", 70, -150) + FIRE(p, 12) + FOG(p)
-    js += WALK(f"{p}a", 160, 640, 0, d, .66, 24, ("aL",), 6) + SWAY(f"#{p}a-lamp", 5, 1.2, "56 -88") + FT(f"#{p}a-lamp", {"opacity": .85}, {"opacity": 1, "duration": .16, "repeat": int(d/.16), "yoyo": True}, 0)
-    return wrap(p, s, js)
-
-def s20():
-    p = "s20"; d = DUR[p]
-    s = defs(p, "dark") + f'<rect width="1080" height="1920" fill="#060b12"/>' + f'<g filter="url(#{p}-blur)">' + corn(p, 600, 1500, 9, "#0d3a34", 26, "#14544a", 20, False) + '</g>'
-    s += f'<circle cx="320" cy="1520" r="520" fill="#ffcf6b" opacity=".22" filter="url(#{p}-blur)"/>'
-    ear = f'<g transform="translate(0,0)"/>'
-    s += person(f"{p}a", p, 540, 2290, 3.4, "man", "front", "surprised", True, hair="#e8e8e8", shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", old=True, look=0)
-    js = CAM(p, 1.0, 1.2, 0, 0, 0, 30) + FT(f"#{p}a-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 170, "duration": .6, "ease": "back.out"}, .8) + BLINK(f"{p}a", [1.9, 3.3]) + IDLE(f"{p}a", d, 1.6, 2.4)
-    js += FT(f"#{p}a-eyes", {"x": 0}, {"x": 6, "duration": .5, "ease": "power1.inOut"}, 1.0)
-    return wrap(p, s, js)
-
-def s21():
-    p = "s21"; d = DUR[p]
-    s = BG_NIGHT(p, (800, 560, 120), 1260, 800, 121, nbats=2, owl_xy=(900, 215, 1.05))
-    s += f'<path d="M-100 1560 Q500 1500 1180 1580 L1180 1920 L-100 1920Z" fill="#12151f"/>' + reeds(p, 1640, 12, 17, "#05070d", (140, 300))
-    s += llorona(f"{p}l", p, 850, 1590, .95, "back", "down") + RINGS_SVG(p, 850, 1600, 3, "#cfe0ff")
-    s += person(f"{p}a", p, 150, 1760, 1.4, "man", "side", "scared", True, hair="#e8e8e8", shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", old=True, hold=lantern(f"{p}a", p, 56, -88, 1.1))
-    s += fog(p, [1300, 1480, 1700], .2)
-    js = CAM(p, 1.0, 1.16, 0, -40, 0, -20) + FOG(p) + SHIM(p) + WALK(f"{p}a", 130, 560, 0, d, .74, 18, ("aL",), 4) + SWAY(f"#{p}l-hairb", 3, d, "0 -300") + RINGS_JS(p, 850, 1600, .4, 3, .9, 3, 5, .5, sy=2)
-    js += FT(f"#{p}a-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 100, "duration": 1.0}, d*.5)
-    return wrap(p, s, js)
-
-def s22():
-    p = "s22"; d = DUR[p]
-    s = BG_NIGHT(p, (540, 470, 150), 1210, 540, 131)
-    s += fog(p, [1260, 1500, 1720], .22)
-    s += llorona(f"{p}l", p, 540, 1740, 2.0, "back", "down")
-    s += llorona(f"{p}v", p, 540, 1740, 2.0, "void", "out").replace(f'id="{p}v-pos"', f'id="{p}v-pos" opacity="0"')
-    s += person(f"{p}a", p, 230, 1860, 1.3, "man", "back", "scared", True, hair="#e8e8e8", shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", old=True, shadow=False)
-    tt = d * .45
-    js = CAM(p, 1.0, 1.2, 0, 0, 0, 20, "power1.inOut") + FOG(p) + SHIM(p) + SWAY(f"#{p}l-hairb", 3, d, "0 -300")
-    js += TO(f"#{p}l", {"scaleX": .04, "duration": .8, "ease": "power2.in", "svgOrigin": "0 0"}, tt) + SET(f"#{p}l-pos", {"opacity": 0}, tt + .8) + SET(f"#{p}v-pos", {"opacity": 1}, tt + .8)
-    js += FT(f"#{p}v", {"scaleX": .04, "svgOrigin": "0 0"}, {"scaleX": 1, "duration": .8, "ease": "power2.out", "immediateRender": False}, tt + .8) + SWAY(f"#{p}v-hairb", 3, d, "0 -300", tt + .8)
-    js += FT(f"#{p}a-lL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 10, "duration": 1.4}, tt)
-    return wrap(p, s, js)
-
-def s23():
-    p = "s23"; d = DUR[p]
-    s = defs(p, "dark") + f'<rect width="1080" height="1920" fill="#030409"/>' + f'<circle cx="540" cy="1050" r="560" fill="url(#{p}-mglow)" opacity=".5"/>'
-    s += f'<g id="{p}-wisps">' + "".join(f'<path d="M{200+k*110} 2000 C{160+k*110} 1600 {260+k*100} 1300 {220+k*110} 900" stroke="#06060b" stroke-width="{30+k%3*12}" fill="none" stroke-linecap="round"/>' for k in range(8)) + '</g>'
-    s += f'<path d="M110 1950 C60 1500 20 1100 220 740 C330 540 750 540 860 740 C1060 1100 1020 1500 970 1950Z" fill="#06060b"/><path d="M290 1950 C310 1760 420 1640 540 1640 C660 1640 770 1760 790 1950Z" fill="#dfe8f5"/>'
-    s += f'<ellipse cx="540" cy="1080" rx="215" ry="290" fill="#d6dfe9"/><path d="M320 960 C330 660 750 660 760 960 C720 840 640 800 540 800 C440 800 360 840 320 960Z" fill="#06060b"/>'
-    s += f'<g id="{p}-void"><ellipse cx="540" cy="1085" rx="198" ry="272" fill="#02020a"/><ellipse cx="540" cy="1085" rx="198" ry="272" fill="none" stroke="#cfe0ff" stroke-width="3" opacity=".3"/></g>' + RINGS_SVG(p, 540, 1090, 5, "#e8f0ff")
-    js = CAM(p, 1.0, 1.2, 0, 0, 0, 30) + FT(f"#{p}-void", {"opacity": 0}, {"opacity": 1, "duration": 1.2, "ease": "power2.in"}, .1) + FT(f"#{p}-wisps", {"x": -20}, {"x": 20, "duration": d, "ease": "sine.inOut"}, 0)
-    js += RINGS_JS(p, 540, 1090, d - 1.2, 3, .3, 1.6, 5, .5)
-    return wrap(p, s, js)
-
-def s24():
-    p = "s24"; d = DUR[p]
-    s = defs(p, "dark") + f'<rect width="1080" height="1920" fill="#030409"/>' + f'<circle cx="540" cy="1050" r="640" fill="url(#{p}-mglow)" opacity=".5"/>'
-    s += f'<path d="M110 1950 C60 1500 20 1100 220 740 C330 540 750 540 860 740 C1060 1100 1020 1500 970 1950Z" fill="#06060b"/><path d="M290 1950 C310 1760 420 1640 540 1640 C660 1640 770 1760 790 1950Z" fill="#dfe8f5"/>'
-    s += f'<ellipse cx="540" cy="1080" rx="215" ry="290" fill="#d6dfe9"/><path d="M320 960 C330 660 750 660 760 960 C720 840 640 800 540 800 C440 800 360 840 320 960Z" fill="#06060b"/><ellipse cx="540" cy="1085" rx="198" ry="272" fill="#02020a"/>'
-    s += f'<ellipse id="{p}-mouth" cx="540" cy="1190" rx="80" ry="130" fill="#000" stroke="#cfe0ff" stroke-width="4" stroke-opacity=".4"/>' + RINGS_SVG(p, 540, 1190, 6, "#e8f0ff") + f'<rect id="{p}-flash" width="1080" height="1920" fill="#fff" opacity="0"/>'
-    ts = .35
-    js = CAM(p, 1.15, 1.35, 0, 0, 0, 40) + FT(f"#{p}-mouth", {"scaleY": .1, "scaleX": .4, "svgOrigin": "540 1100"}, {"scaleY": 1.25, "scaleX": 1.2, "duration": .35, "ease": "back.out(2)"}, ts)
-    js += FT(f"#{p}-flash", {"opacity": 0}, {"opacity": .95, "duration": .05}, ts) + TO(f"#{p}-flash", {"opacity": 0, "duration": .55, "ease": "power2.out"}, ts + .05)
-    js += RINGS_JS(p, 540, 1190, ts, 6, .22, 1.8, 8, .75)
-    for k in range(14): js += TO(f"#{p}-cam", {"x": ((-1)**k)*(18 - k), "y": ((-1)**(k//2))*(11 - k//2), "duration": .045}, ts + .045*k)
-    return wrap(p, s, js)
-
-def s25():
-    p = "s25"; d = DUR[p]
-    s = BG_NIGHT(p, (860, 460, 90), 1170, None, 141, rv=None, owl_xy=(190, 335, 1.05))
-    s += f'<rect y="1170" width="1080" height="750" fill="#0b1118"/>' + f'<g class="{p}-back">' + corn(p, 960, 1500, 51, "#071a1a", 30, "#0a2624", 5) + '</g>'
-    s += f'<g id="{p}-spec" opacity=".7">' + llorona(f"{p}l", p, 160, 1400, .55, "void", "up") + '</g>'
-    s += f'<path d="M0 1920 C300 1740 600 1660 1080 1620 L1080 1690 C700 1730 440 1810 360 1920Z" fill="#2a2420"/>'
-    s += person(f"{p}a", p, 300, 1800, 1.5, "man", "front", "scared", True, hair="#e8e8e8", shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="night", old=True, hold=lantern(f"{p}a", p, 56, -88, 1.1))
-    s += f'<g class="{p}-front">' + corn(p, 1380, 1920, 61, "#030c0d", 18, "#05191a", 9, False) + '</g>'
-    sp = "".join(f'<path class="{p}-spd" d="M{1000-k*160} {1200+k*70} l-260 0" stroke="#cfe0ff" stroke-width="3" opacity="0"/>' for k in range(6))
-    s += sp
-    js = CAM(p, 1.0, 1.1, 0, 0, 0, 0) + PAR(p, "back", 0, -300) + PAR(p, "front", 0, -700) + FIRE(p, 0)
-    js += WALK(f"{p}a", 300, 800, 0, d, .36, 40, ("aL",), 12) + SWAY(f"#{p}a-lamp", 14, .36, "56 -88") + FT(f"#{p}-spec", {"x": 0}, {"x": 160, "duration": d, "ease": "none"}, 0)
-    js += FT(f".{p}-spd", {"opacity": 0, "x": 0}, {"opacity": .5, "x": -160, "duration": .3, "repeat": int(d/.3), "stagger": .05, "ease": "none"}, 0)
-    for k in range(int(d/.18)): js += TO(f"#{p}-cam", {"x": ((-1)**k)*8, "y": ((-1)**(k//2))*6, "duration": .09}, .09*k)
-    return wrap(p, s, js)
-
-def s26():
-    p = "s26"; d = DUR[p]
-    s = defs(p, "dawn") + sky(p) + sun(p, 540, 1100, 90) + clouds(p, 15, [420, 600, 820], "#f8e4cc", .5)
-    s += mountains(p, 1200, [("#6a7aa0", 300, "#e6c0a8"), ("#4a5a80", 220, "#c89a8a")]) + hills(p, 1230, "#3a4a52", 3, 50)
-    s += river(p, 1230, "#6f86a8", "#c3cfdc", 540, 200, "#fff2d8", "#fff") + fog(p, [1280, 1440], .3, "#f5eee4")
-    s += f'<path d="M-100 1920 L-100 1500 C220 1480 520 1560 700 1650 C560 1760 280 1840 0 1920Z" fill="#2b2a2e"/>'
-    s += person(f"{p}x", p, 270, 1690, 1.45, "man", "side", "blank", False, hair="#f1f1f1", shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="dawn", old=True)
-    s += person(f"{p}a", p, 640, 1760, 1.45, "man", "side", "scared", True, skin="#b9795a", shirt="#f3efe2", pants="#4a3a2a", flip=-1, tint="dawn")
-    s += person(f"{p}b", p, 820, 1780, 1.4, "woman", "side", "sad", False, skin="#b9795a", hair="#2a1a14", shirt="#efe6d2", skirt="#3a7ac9", flip=-1, tint="dawn", hairstyle="braid", apron="#fff4e0")
-    s += person(f"{p}c", p, 980, 1770, 1.4, "man", "side", "scared", True, skin="#c98f6a", shirt="#d8d2c0", pants="#3a3a46", flip=-1, tint="dawn", vest="#3a5a8a", mustache=True)
-    js = CAM(p, 1.0, 1.12, 20, -20, 0, -10) + FOG(p) + SHIM(p) + CLOUDS(p) + IDLE(f"{p}x", d, .6, 4) + BLINK(f"{p}x", [3.2]) + FT(f"#{p}a-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -60, "duration": 1.4}, 1.0)
-    js += FT(f"#{p}b-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -150, "duration": 1.2, "ease": "back.out"}, 1.2)
-    return wrap(p, s, js)
-
-def s27():
-    p = "s27"; d = DUR[p]
-    s = defs(p, "dawn") + sky(p) + sun(p, 220, 760, 120) + f'<g filter="url(#{p}-blur)">' + mountains(p, 1260, [("#6a7aa0", 300, None), ("#4a5a80", 220, None)]) + river(p, 1260, "#7f93b0", "#c3cfdc", 220, 200) + '</g>'
-    s += person(f"{p}a", p, 540, 2260, 3.5, "man", "front", "blank", False, hair="#f4f4f4", shirt="#e8e2d0", poncho=("#7a3a2a", "#e0b24a"), tint="dawn", old=True, look=0)
-    js = CAM(p, 1.0, 1.22, 0, 0, 0, 20) + BLINK(f"{p}a", [3.6]) + IDLE(f"{p}a", d, .5, 4)
-    return wrap(p, s, js)
-
-def s28():
-    p = "s28"; d = DUR[p]
-    s = BG_NIGHT(p, (230, 560, 100), 1230, None, 151, rv=None, owl_xy=(900, 215, 1.05))
-    s += f'<rect y="1230" width="1080" height="690" fill="#0b1018"/><path d="M-100 1560 Q540 1500 1180 1580 L1180 1920 L-100 1920Z" fill="#161a24"/>'
-    hs = [(180, 1520, .78), (540, 1500, .74), (900, 1530, .8)]; wins = []
-    for k, (x, y, sc) in enumerate(hs):
-        s += house(p, x, y, sc, True, "#cdbfa6", "#6a2a22", seed=k + 11, glow=True)
-        wins.append(k)
-    s += f'<g id="{p}-shut">' + "".join(f'<rect class="{p}-sh" x="{x-130*sc}" y="{y-190*sc}" width="{62*sc}" height="{86*sc}" fill="#050810" opacity="0"/>' for (x, y, sc) in hs) + '</g>'
-    s += f'<g id="{p}-dog" transform="translate(760,1700)"><ellipse cx="0" cy="-30" rx="46" ry="22" fill="#05070c"/><circle cx="52" cy="-52" r="17" fill="#05070c"/><path d="M60 -66 l8 -20 l6 18Z" fill="#05070c"/><rect x="-34" y="-20" width="9" height="22" fill="#05070c"/><rect x="26" y="-20" width="9" height="22" fill="#05070c"/><path d="M-46 -34 q-24 -14 -30 -40" stroke="#05070c" stroke-width="8" fill="none" stroke-linecap="round"/></g>'
-    s += fog(p, [1300, 1500], .18) + fireflies(p, 6, 15, 1350, 1800)
-    js = CAM(p, 1.0, 1.1, 20, -20, 0, -10) + FOG(p) + FIRE(p, 6)
-    for k in range(3):
-        js += FT(f"#{p}-shut .{p}-sh:nth-child({k+1})", {"opacity": 0}, {"opacity": 1, "duration": .4}, 1.0 + k*1.5)
-    js += FT(f"#{p}-dog", {"rotation": 0, "svgOrigin": "760 1700"}, {"rotation": -4, "duration": 1.8, "ease": "sine.inOut", "repeat": 3, "yoyo": True}, 0)
-    return wrap(p, s, js)
-
-def s29():
-    p = "s29"; d = DUR[p]; tl_ = round(starts[19] + WORDS[19][-3][1] - ST[p] - 0.05, 3) if WORDS else lt(p, 19, .62)   # el título entra con la palabra «Ay,»
-    s = BG_NIGHT(p, (540, 620, 150), 1150, 540, 161, rv=("#040918", "#0f2145"), shoot_t=.9, shoot_xy=(110, 110))
-    s += llorona(f"{p}l", p, 800, 1160, .32, "back", "down") + RINGS_SVG(p, 540, 1480, 4, "#a9c4ee") + egret(p, 170, 1255, .72)
-    s += fog(p, [1180, 1330, 1580], .22) + f'<g class="{p}-near">' + reeds(p, 1920, 26, 171, "#02040a", (300, 780)) + '</g>' + fireflies(p, 9, 17, 1300, 1800)
-    html = f'<div id="{p}-end">Ay, mis hijos…</div><div id="{p}-black"></div>'
-    css = f'''#{p}-end {{ position:absolute; left:0; right:0; top:420px; text-align:center; font-family:"Oswald",sans-serif; font-weight:600; font-size:128px; letter-spacing:.04em; color:#eaf0ff; text-shadow:0 0 36px rgba(160,190,255,.8), 0 6px 26px rgba(0,0,0,.9); opacity:0; }}
-    #{p}-black {{ position:absolute; inset:0; background:#000; opacity:0; }}'''
-    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + FOG(p, 180) + SHIM(p) + REEDS(p) + FIRE(p, 9) + EGRET(p, d)
-    js += FT(f"#{p}l-pos", {"opacity": 0}, {"opacity": .9, "duration": 2.2}, 1.0) + TO(f"#{p}l-pos", {"opacity": 0, "duration": 1.8}, tl_ + 1.2)
-    js += FT(f"#{p}-end", {"opacity": 0, "y": 20}, {"opacity": 1, "y": 0, "duration": 1.2, "ease": "power2.out"}, tl_)
-    js += RINGS_JS(p, 540, 1480, .4, 4, .9, 3.2, 6, .5, sy=2.4) + TO(f"#{p}-black", {"opacity": 1, "duration": 2.0, "ease": "power1.in"}, d - 2.0)
+    s = BG_MONTE(p, 3, "monte", 1300, None, 1.1, 40)
+    s += glowc(p, 540, 1130, 380, "#ff6a14", .26, 5, "gl") + ojos_brasa(p, 540, 1130, 1.7, gap=40, cls="eb", k=7, op=.95)
+    html, css = TITLE2(p, "NO VAYAS", "A VER", 292, 150, "#f6f1de", "#ff9a3a")
+    js = CAM(p, 1.0, 1.16, 0, 0, 0, 40) + MONTEJS(p, d) + FLK(f".{p}-eb", d, .6, 1.0, .12, 3) + FLK(f".{p}-gl", d, .6, 1.0, .15, 5)
+    js += FT(f".{p}-ebw", {"opacity": 0, "scale": .6, "svgOrigin": "540 1130"}, {"opacity": 1, "scale": 1, "duration": .35, "ease": "power2.out", "immediateRender": False}, .15) + TIN(f"#{p}-t", T(p, 0, 10, -.05), d - .5)
     return wrap(p, s, js, html, css)
 
-MAKERS = {sid: globals()[sid] for sid, _, _ in SCENE_DEF}
+# ---------------------------------------------------------------- 4 · los llanos de Venezuela
+def s04():
+    p = "s04"; d = DUR[p]
+    s = BG_LLANO(p, 4, 1240, (860, 720, 92)) + rancho(p, 210, 1250, .55, True)
+    html, css = TITLE2(p, "LOS LLANOS", "DE VENEZUELA", 292, 112, "#f6f1de", "#ffe08a")
+    js = CAM(p, 1.0, 1.1, 0, -20, 0, 10) + LLJS(p, d) + TIN(f"#{p}-t", T(p, 1, 0, -.05), d - .5)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 5 · vivía un hachador que no creía en nada
+def s05():
+    p = "s05"; d = DUR[p]
+    s = BG_LLANO(p, 5, 1240, (180, 720, 80)) + rancho(p, 800, 1256, .7, True) + scrim(p, 780, 1120, .35)
+    s += MV(f"{p}h", HAC(f"{p}h", p, 0, 0, 1.0, face="front", state="calm", axe=180, tint="night"))
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 10) + LLJS(p, d) + PLACE(f"{p}h", 540, 1690, 1.78) + PBREATH(f"{p}h", d, 4, 1.4) + BLINK(f"{p}h", [1.0, 2.4]) + IDLE(f"{p}h", d, 1.4, 3.0)
+    js += ARMAX(f"{p}h", T(p, 1, 12, -.1), 0, 26, .35, "power2.out") + FT(f"#{p}h-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -26, "duration": .35, "ease": "power2.out", "immediateRender": False}, T(p, 1, 12, -.1))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 6 · los abuelos dicen…
+def s06():
+    p = "s06"; d = DUR[p]
+    s = BG_LLANO(p, 6, 1240, (880, 700, 84)) + rancho(p, 300, 1258, .95, True, seed=4) + scrim(p, 780, 1120, .35)
+    s += MV(f"{p}a", VIEJOS(f"{p}a", p, 0, 0, 1.0, who="abuela", tint="night")) + MV(f"{p}b", VIEJOS(f"{p}b", p, 0, 0, 1.0, who="abuelo", tint="night", flip=-1))
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 10) + LLJS(p, d) + PLACE(f"{p}a", 400, 1640, 1.5) + PLACE(f"{p}b", 700, 1650, 1.55) + TALK(f"{p}a", d, .2, .3) + BLINK(f"{p}a", [1.2, 2.8]) + BLINK(f"{p}b", [1.6, 3.0]) + PBREATH(f"{p}b", d, 4, 1.6)
+    js += FT(f"#{p}a-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -150, "duration": .5, "ease": "power2.out", "immediateRender": False}, .4)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 7 · en Viernes Santo no se corta nada (la cruz)
+def s07():
+    p = "s07"; d = DUR[p]
+    s = BG_LLANO(p, 7, 1240, (540, 980, 130), stars_n=150) + f'<path d="M-40 1930 L-40 1500 Q300 1380 540 1360 Q800 1380 1120 1500 L1120 1930Z" fill="#050b14"/>' + scrim(p, 780, 1120, .3)
+    s += glowc(p, 540, 900, 520, "#a87ac8", .28, 3, "gl") + cruz_morada(540, 1440, 1.35, cls=f"{p}-cr")
+    html, css, jn = NOMBRE(p, "VIERNES SANTO", 292, 124, "#ffcf6e", T(p, 2, 5, -.1), d - .5)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -30) + LLJS(p, d) + jn + PULSE(f".{p}-gl", d, .55, 1.4) + FT(f".{p}-cr", {"opacity": 0}, {"opacity": 1, "duration": .6, "ease": "power1.out", "immediateRender": False}, .05)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 8 · sería herir el cuerpo de Dios
+def s08():
+    p = "s08"; d = DUR[p]
+    s = BG_MONTE(p, 8, "monte", 1300, None, 1.0, 40, edge=False)
+    # un haz de luz en forma de cruz tras el tronco
+    s += f'<g class="{p}-ray"><rect x="-80" y="760" width="1240" height="110" fill="#ffe9b0" opacity=".16" filter="url(#{p}-blur)"/><rect x="480" y="120" width="120" height="1500" fill="#ffe9b0" opacity=".14" filter="url(#{p}-blur)"/></g>'
+    s += glowc(p, 540, 820, 480, "#ffe9b0", .35, 4, "gl")
+    s += tronco(540, -80, 1600, 430, "#070e18", "#5a82b0", 5, False)
+    # la herida del hachazo: corte en V con madera clara y savia roja que gotea
+    s += f'<g class="{p}-wd"><path d="M420 1040 L660 980 L690 1018 L470 1110Z" fill="#7a5530"/><path d="M440 1046 L650 992 L668 1014 L478 1090Z" fill="#e0b880"/><path d="M470 1100 L690 1020 L680 1034 L490 1116Z" fill="#2a0e08"/>'
+    s += f'<path class="{p}-sap" d="M520 1100 Q516 1180 522 1270 M610 1072 Q606 1130 612 1190" stroke="#9a1c14" stroke-width="11" stroke-linecap="round" fill="none"/><circle class="{p}-sap2" cx="522" cy="1282" r="10" fill="#9a1c14"/></g>'
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, 30) + MONTEJS(p, d) + PULSE(f".{p}-gl", d, .5, 1.3) + PULSE(f".{p}-ray", d, .6, 1.6)
+    js += FT(f".{p}-sap", {"opacity": 0}, {"opacity": 1, "duration": .6, "ease": "power1.out", "immediateRender": False}, T(p, 2, 12, -.1)) + FT(f".{p}-sap2", {"y": -150, "opacity": 0}, {"y": 0, "opacity": 1, "duration": 1.0, "ease": "power2.in", "immediateRender": False}, T(p, 2, 12, 0))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 9 · pero él se reía
+def s09():
+    p = "s09"; d = DUR[p]
+    s = BG_LLANO(p, 9, 1240, (860, 700, 88)) + rancho(p, 220, 1252, .62, True, seed=3) + scrim(p, 780, 1120, .35)
+    s += MV(f"{p}h", HAC(f"{p}h", p, 0, 0, 1.0, face="front", state="laugh", axe=180, tint="night"))
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 10) + LLJS(p, d) + PLACE(f"{p}h", 540, 1700, 1.9) + PBREATH(f"{p}h", d, 9, .5) + TALK(f"{p}h", d, 0, .24)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 10 · tomó su hacha y se fue al monte
+def s10():
+    p = "s10"; d = DUR[p]
+    s = BG_LLANO(p, 10, 1240, (830, 720, 88), palms=((90, .9), (990, 1.0))) + rancho(p, 150, 1258, .6, True, seed=5)
+    s += '<g>' + "".join(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#050a12"/>' for x, y, rx, ry in ((850, 1215, 70, 46), (930, 1190, 80, 60), (1010, 1210, 90, 52), (1070, 1180, 70, 70), (780, 1232, 50, 30))) + '</g>'
+    s += MV(f"{p}h", HAC(f"{p}h", p, 0, 0, 1.0, face="back", state="calm", axe=180, tint="night"))
+    js = CAM(p, 1.0, 1.08, 0, -10, 0, 10) + LLJS(p, d) + MOVE(f"{p}h", 360, 800, .2, d - .1, 1640, 1560, 1.35, .95, "none") + LEGS(f"{p}h", d, .6, 20, .2, bob=6) + FT(f"#{p}h-ax", {"rotation": -4, "svgOrigin": "0 0"}, {"rotation": 4, "duration": .3, "yoyo": True, "repeat": int(d / .3), "ease": "sine.inOut"}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 11 · a buscar tronco
+def s11():
+    p = "s11"; d = DUR[p]
+    s = BG_MONTE(p, 11, "monte", 1300, (200, 720, 80), 1.0, 60)
+    s += MV(f"{p}h", HAC(f"{p}h", p, 0, 0, 1.0, face="back", state="calm", axe=180, tint="night"))
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, 60) + MONTEJS(p, d) + PLACE(f"{p}h", 540, 1680, 1.15) + FT(f"#{p}h-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": -16, "duration": 1.0, "ease": "sine.inOut", "immediateRender": False}, .3) + PBREATH(f"{p}h", d, 3, 1.2)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 12 · su propio ataúd
+def s12():
+    p = "s12"; d = DUR[p]
+    s = BG_MONTE(p, 12, "monte", 1300, None, 1.0, 40, edge=False)
+    s += tronco(540, -80, 1600, 520, "#070e18", "#4a76a8", 8, False) + glowc(p, 540, 1130, 420, "#ffe9b0", .22, 4, "gl")
+    s += f'<g class="{p}-ca">' + ataud(f"{p}k", 540, 1230, 1.55) + silueta_hombre(540, 1248, 1.26, cls=f"{p}-sh") + '</g>'
+    html, css = TITLE2(p, "SU PROPIO", "ATAÚD", 292, 126, "#f6f1de", "#ffcf6e")
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 20) + MONTEJS(p, d) + FT(f".{p}-ca", {"opacity": 0, "scale": .85, "svgOrigin": "540 1230"}, {"opacity": 1, "scale": 1, "duration": .45, "ease": "back.out(1.4)", "immediateRender": False}, .15) + TIN(f"#{p}-t", .1, d - .5)
+    js += PULSE(f".{p}-sh", d, .5, .5)
+    return wrap(p, s, js, html, css)
+# ==== FIN ESCENAS ====
+def _stub(sid):
+    def f():
+        return wrap(sid, f'<rect width="1080" height="1920" fill="#101820"/><text x="540" y="900" fill="#fff" font-size="80" text-anchor="middle">{sid}</text>', "")
+    return f
+MAKERS = {sid: globals().get(sid) or _stub(sid) for sid, _, _ in SCENE_DEF}
 
 # =========================================================== SUBTÍTULOS
 def make_captions():
@@ -582,7 +1374,6 @@ def make_captions():
             total = sum(wt); span = D[li] * .985; cur = starts[li]; timed = []
             for w, x in zip(words, wt):
                 l = span * x / total; timed.append((w, cur, cur + l)); cur += l
-        if li == len(LINES) - 1 and WORDS and len(timed) > 3: timed = timed[:-3]       # «Ay, mis hijos.» lo muestra el título final
         i = 0
         while i < len(timed):
             n = min(4, len(timed) - i)
@@ -624,6 +1415,10 @@ if "--audio" in sys.argv or not os.path.exists("assets/audio/bed.wav"):
 os.makedirs("compositions", exist_ok=True)
 for sid, f in MAKERS.items(): write(f"compositions/{sid}.html", f())
 write("compositions/captions.html", make_captions())
+import lint as _lint      # robustez (ep. 5): selectores sin elemento, texto fuera de zona segura, escenas estáticas…
+_issues = _lint.run("compositions", DUR)
+if _lint.report(_issues) and "--force" not in sys.argv:
+    print("lint: hay ERRORES (usa --force para continuar igualmente)"); sys.exit(2)
 hosts = "".join(f'      <div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" data-start="{ST[sid]}" data-duration="{DUR[sid]}" data-track-index="{1 if k % 2 == 0 else 5}" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:{k+1}"></div>\n' for k, (sid, _, _) in enumerate(SCENE_DEF))
 index = f'''<!doctype html>
 <html lang="es">
@@ -658,14 +1453,8 @@ index = f'''<!doctype html>
 </html>
 '''
 write("index.html", index)
-
-# --- (ep. 5) verificador de errores conocidos: se corre solo; con ERRORES sale con código 2 (usa --force para seguir)
-try:
-    import lint as _lint
-    _issues = _lint.run("compositions", DUR)
-    if _lint.report(_issues) and "--force" not in sys.argv:
-        print("lint: hay ERRORES (usa --force para continuar igualmente)"); sys.exit(2)
-except ImportError:
-    pass
 json.dump({"starts": starts, "durs": D, "end": END, "scenes": {k: [ST[k], DUR[k]] for k in ST}}, open("tools/timing.json", "w"), indent=1)
 print("OK end=", END, "scenes=", len(ST))
+
+
+

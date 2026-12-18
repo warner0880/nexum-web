@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:#000; }
+      #root { position:relative; width:1080px; height:1920px; background:#000; }
+      #root > div[data-composition-src] { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+      #vig { position:absolute; inset:0; z-index:40; pointer-events:none; background:radial-gradient(ellipse at 50% 52%, rgba(0,0,0,0) 48%, rgba(0,0,0,.55) 100%); }
+      #grain { position:absolute; left:-80px; top:-80px; width:1240px; height:2080px; z-index:41; pointer-events:none; opacity:.09; mix-blend-mode:overlay; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="100.37" data-width="1080" data-height="1920">
+      <div id="s01" data-composition-id="s01" data-composition-src="compositions/s01.html" data-start="0.0" data-duration="1.93" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:1"></div>
+      <div id="s02" data-composition-id="s02" data-composition-src="compositions/s02.html" data-start="1.48" data-duration="2.45" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="s03" data-composition-id="s03" data-composition-src="compositions/s03.html" data-start="3.48" data-duration="1.86" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:3"></div>
+      <div id="s04" data-composition-id="s04" data-composition-src="compositions/s04.html" data-start="4.89" data-duration="2.45" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:4"></div>
+      <div id="s05" data-composition-id="s05" data-composition-src="compositions/s05.html" data-start="6.89" data-duration="2.96" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:5"></div>
+      <div id="s06" data-composition-id="s06" data-composition-src="compositions/s06.html" data-start="9.4" data-duration="1.73" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:6"></div>
+      <div id="s07" data-composition-id="s07" data-composition-src="compositions/s07.html" data-start="10.68" data-duration="2.97" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:7"></div>
+      <div id="s08" data-composition-id="s08" data-composition-src="compositions/s08.html" data-start="13.2" data-duration="2.31" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:8"></div>
+      <div id="s09" data-composition-id="s09" data-composition-src="compositions/s09.html" data-start="15.06" data-duration="1.94" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:9"></div>
+      <div id="s10" data-composition-id="s10" data-composition-src="compositions/s10.html" data-start="16.55" data-duration="2.49" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:10"></div>
+      <div id="s11" data-composition-id="s11" data-composition-src="compositions/s11.html" data-start="18.59" data-duration="1.85" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:11"></div>
+      <div id="s12" data-composition-id="s12" data-composition-src="compositions/s12.html" data-start="19.99" data-duration="1.5" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:12"></div>
+      <div id="s13" data-composition-id="s13" data-composition-src="compositions/s13.html" data-start="21.04" data-duration="2.43" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:13"></div>
+      <div id="s14" data-composition-id="s14" data-composition-src="compositions/s14.html" data-start="23.02" data-duration="2.3" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:14"></div>
+      <div id="s15" data-composition-id="s15" data-composition-src="compositions/s15.html" data-start="24.87" data-duration="2.32" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:15"></div>
+      <div id="s16" data-composition-id="s16" data-composition-src="compositions/s16.html" data-start="26.74" data-duration="3.777" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:16"></div>
+      <div id="s17" data-composition-id="s17" data-composition-src="compositions/s17.html" data-start="30.067" data-duration="3.343" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:17"></div>
+      <div id="s18" data-composition-id="s18" data-composition-src="compositions/s18.html" data-start="32.96" data-duration="2.29" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:18"></div>
+      <div id="s19" data-composition-id="s19" data-composition-src="compositions/s19.html" data-start="34.8" data-duration="1.73" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:19"></div>
+      <div id="s20" data-composition-id="s20" data-composition-src="compositions/s20.html" data-start="36.08" data-duration="2.88" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:20"></div>
+      <div id="s21" data-composition-id="s21" data-composition-src="compositions/s21.html" data-start="38.51" data-duration="2.13" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:21"></div>
+      <div id="s22" data-composition-id="s22" data-composition-src="compositions/s22.html" data-start="40.19" data-duration="2.77" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:22"></div>
+      <div id="s23" data-composition-id="s23" data-composition-src="compositions/s23.html" data-start="42.51" data-duration="3.46" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:23"></div>
+      <div id="s24" data-composition-id="s24" data-composition-src="compositions/s24.html" data-start="45.52" data-duration="2.21" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:24"></div>
+      <div id="s25" data-composition-id="s25" data-composition-src="compositions/s25.html" data-start="47.28" data-duration="1.57" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:25"></div>
+      <div id="s26" data-composition-id="s26" data-composition-src="compositions/s26.html" data-start="48.4" data-duration="1.57" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:26"></div>
+      <div id="s27" data-composition-id="s27" data-composition-src="compositions/s27.html" data-start="49.52" data-duration="2.13" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:27"></div>
+      <div id="s28" data-composition-id="s28" data-composition-src="compositions/s28.html" data-start="51.2" data-duration="1.77" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:28"></div>
+      <div id="s29" data-composition-id="s29" data-composition-src="compositions/s29.html" data-start="52.52" data-duration="1.65" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:29"></div>
+      <div id="s30" data-composition-id="s30" data-composition-src="compositions/s30.html" data-start="53.72" data-duration="2.37" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:30"></div>
+      <div id="s31" data-composition-id="s31" data-composition-src="compositions/s31.html" data-start="55.64" data-duration="2.88" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:31"></div>
+      <div id="s32" data-composition-id="s32" data-composition-src="compositions/s32.html" data-start="58.07" data-duration="1.83" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:32"></div>
+      <div id="s33" data-composition-id="s33" data-composition-src="compositions/s33.html" data-start="59.45" data-duration="2.457" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:33"></div>
+      <div id="s34" data-composition-id="s34" data-composition-src="compositions/s34.html" data-start="61.457" data-duration="1.183" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:34"></div>
+      <div id="s35" data-composition-id="s35" data-composition-src="compositions/s35.html" data-start="62.19" data-duration="2.05" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:35"></div>
+      <div id="s36" data-composition-id="s36" data-composition-src="compositions/s36.html" data-start="63.79" data-duration="3.01" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:36"></div>
+      <div id="s37" data-composition-id="s37" data-composition-src="compositions/s37.html" data-start="66.35" data-duration="2.31" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:37"></div>
+      <div id="s38" data-composition-id="s38" data-composition-src="compositions/s38.html" data-start="68.21" data-duration="1.964" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:38"></div>
+      <div id="s39" data-composition-id="s39" data-composition-src="compositions/s39.html" data-start="69.724" data-duration="2.756" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:39"></div>
+      <div id="s40" data-composition-id="s40" data-composition-src="compositions/s40.html" data-start="72.03" data-duration="4.23" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:40"></div>
+      <div id="s41" data-composition-id="s41" data-composition-src="compositions/s41.html" data-start="75.81" data-duration="3.22" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:41"></div>
+      <div id="s42" data-composition-id="s42" data-composition-src="compositions/s42.html" data-start="78.58" data-duration="3.74" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:42"></div>
+      <div id="s43" data-composition-id="s43" data-composition-src="compositions/s43.html" data-start="81.87" data-duration="3.45" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:43"></div>
+      <div id="s44" data-composition-id="s44" data-composition-src="compositions/s44.html" data-start="84.87" data-duration="1.58" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:44"></div>
+      <div id="s45" data-composition-id="s45" data-composition-src="compositions/s45.html" data-start="86.0" data-duration="2.77" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:45"></div>
+      <div id="s46" data-composition-id="s46" data-composition-src="compositions/s46.html" data-start="88.32" data-duration="2.97" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:46"></div>
+      <div id="s47" data-composition-id="s47" data-composition-src="compositions/s47.html" data-start="90.84" data-duration="3.597" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:47"></div>
+      <div id="s48" data-composition-id="s48" data-composition-src="compositions/s48.html" data-start="93.987" data-duration="6.383" data-track-index="5" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:48"></div>
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="100.37" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index:50"></div>
+      <div id="vig"></div>
+      <svg id="grain" viewBox="0 0 1240 2080" xmlns="http://www.w3.org/2000/svg"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1240" height="2080" filter="url(#gn)"/></svg>
+      <audio id="voice" src="assets/audio/voice.wav" data-start="0" data-duration="100.37" data-track-index="3" data-volume="0.92"></audio>
+      <audio id="bed" src="assets/audio/bed.wav" data-start="0" data-duration="100.37" data-track-index="4" data-volume="0.78"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#grain", { x: 0, y: 0 }, { x: -60, y: -50, duration: 100.37, ease: "steps(1204)" }, 0);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
