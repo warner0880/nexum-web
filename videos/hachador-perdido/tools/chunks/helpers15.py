@@ -140,8 +140,12 @@ def espectro(i, p, x, y, s=1.0, *, flip=1, tint=None, face="front", eyes=True, a
 def espectro_busto(i, p, x, y, s=1.0, *, eyes=True, tint=None, mouth=True):
     """cabeza y hombros del espectro para el primer plano; cabeza centrada en (x,y)"""
     g = f'<g transform="translate({x},{y}) scale({s})"' + (f' filter="url(#{p}-t-{tint})"' if tint else "") + f'><g id="{i}">'
-    g += f'<path d="M-170 300 Q-150 120 -34 84 L34 84 Q150 120 170 300Z" fill="{ES_CLO}"/><path d="M-170 300 Q-150 120 -34 84" stroke="{ES_RIM}" stroke-width="4" fill="none" opacity=".5"/>'
-    g += f'<rect x="-22" y="40" width="44" height="60" rx="14" fill="{ES_SK}"/><path d="M-80 180 l30 -20 l10 40 Z M30 190 l40 -10 l-6 36Z" fill="{ES_SK}" opacity=".5"/>'
+    g += f'<path d="M-36 84 C-100 100 -152 142 -178 232 L-192 340 L192 340 L178 232 C152 142 100 100 36 84Z" fill="{ES_CLO}"/>'
+    g += f'<path d="M-36 84 C-100 100 -152 142 -178 232 L-192 340" stroke="{ES_RIM}" stroke-width="4" fill="none" opacity=".55"/><path d="M40 90 C104 106 156 150 180 236 L192 340 L120 340 C130 220 100 130 40 90Z" fill="#000" opacity=".22"/>'
+    g += f'<path d="M-34 90 Q0 200 34 90Z" fill="{ES_SK}" opacity=".75"/><path d="M-62 98 L-34 152 L-12 96Z M62 98 L34 152 L12 96Z" fill="#232733"/>'
+    g += '<path d="M-20 130 Q0 138 20 130 M-24 152 Q0 160 24 152 M-26 174 Q0 182 26 174" stroke="#000" stroke-width="3.4" opacity=".25" fill="none"/>'
+    g += f'<path d="M-130 190 l30 18 l-8 40 Z M96 210 l34 -8 l-2 36Z" fill="{ES_SK}" opacity=".35"/>'
+    g += f'<rect x="-20" y="38" width="40" height="64" rx="14" fill="{ES_SK}"/><path d="M-20 70 Q0 82 20 70" stroke="#000" stroke-width="5" opacity=".2" fill="none"/>'
     g += _esp_head(i, p, eyes, mouth) + '</g></g>'
     return g
 
@@ -252,3 +256,18 @@ def VIEJOS(i, p, x, y, s=1.0, *, face="front", state="calm", tint=None, flip=1, 
 def LARGA(p, i, t0, t1, *, rot=-160):
     """sube el brazo del espectro con el hacha: aR + ax a la vez"""
     return "".join(FT(f"#{i}-{n}", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": rot, "duration": t1 - t0, "ease": "power2.out", "immediateRender": False}, round(t0, 3)) for n in ("aR", "ax"))
+
+def ESHACHAZOS(i, times, *, up=-150, dn=18, tup=.5, tdn=.14, hold=.1):
+    """hachazos del espectro (el hacha va dentro de su brazo {i}-aR): sube, cae de golpe y vuelve. `times` = inicio de cada tanda (el impacto cae en t + tup + hold)"""
+    js = ""
+    for t in times:
+        for a0, a1, du, e, tt in ((0, up, tup, "power2.out", t), (up, dn, tdn, "power3.in", t + tup + hold), (dn, 0, .3, "power2.out", t + tup + hold + tdn)):
+            js += FT(f"#{i}-aR", {"rotation": a0, "svgOrigin": "0 0"}, {"rotation": a1, "duration": du, "ease": e, "immediateRender": False}, round(tt, 3))
+    return js
+
+def COPAS_L(x0, x1, y, *, col="#050a12", seed=4, h=60):
+    """franja baja de monte (copas oscuras) en el horizonte, entre x0 y x1"""
+    r = R(seed); o = ""; x = x0
+    while x < x1:
+        rx = r.randint(46, 92); o += f'<ellipse cx="{x}" cy="{y - r.randint(0, h)}" rx="{rx}" ry="{r.randint(34, 62)}" fill="{col}"/>'; x += int(rx * .8)
+    return f'<g>{o}</g>'

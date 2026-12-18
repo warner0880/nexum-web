@@ -76,8 +76,8 @@ def s08():
     s += glowc(p, 540, 820, 480, "#ffe9b0", .35, 4, "gl")
     s += tronco(540, -80, 1600, 430, "#070e18", "#5a82b0", 5, False)
     # la herida del hachazo: corte en V con madera clara y savia roja que gotea
-    s += f'<g class="{p}-wd"><path d="M420 1040 L660 980 L690 1018 L470 1110Z" fill="#7a5530"/><path d="M440 1046 L650 992 L668 1014 L478 1090Z" fill="#e0b880"/><path d="M470 1100 L690 1020 L680 1034 L490 1116Z" fill="#2a0e08"/>'
-    s += f'<path class="{p}-sap" d="M520 1100 Q516 1180 522 1270 M610 1072 Q606 1130 612 1190" stroke="#9a1c14" stroke-width="11" stroke-linecap="round" fill="none"/><circle class="{p}-sap2" cx="522" cy="1282" r="10" fill="#9a1c14"/></g>'
+    s += f'<g class="{p}-wd"><path d="M400 1000 L700 1010 L548 1140Z" fill="#e0b880"/><path d="M426 1010 L676 1018 L548 1118Z" fill="#1a0a06"/><path d="M548 1118 L548 1140" stroke="#7a1a14" stroke-width="6"/>'
+    s += f'<path class="{p}-sap" d="M548 1130 Q544 1200 550 1280 M470 1020 Q466 1070 472 1130" stroke="#9a1c14" stroke-width="11" stroke-linecap="round" fill="none"/><circle class="{p}-sap2" cx="550" cy="1292" r="10" fill="#9a1c14"/></g>'
     js = CAM(p, 1.0, 1.1, 0, 0, 0, 30) + MONTEJS(p, d) + PULSE(f".{p}-gl", d, .5, 1.3) + PULSE(f".{p}-ray", d, .6, 1.6)
     js += FT(f".{p}-sap", {"opacity": 0}, {"opacity": 1, "duration": .6, "ease": "power1.out", "immediateRender": False}, T(p, 2, 12, -.1)) + FT(f".{p}-sap2", {"y": -150, "opacity": 0}, {"y": 0, "opacity": 1, "duration": 1.0, "ease": "power2.in", "immediateRender": False}, T(p, 2, 12, 0))
     return wrap(p, s, js)
