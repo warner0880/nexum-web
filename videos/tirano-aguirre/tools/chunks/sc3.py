@@ -133,5 +133,5 @@ def s40():
     html, css = TITLE2(p, "YO TAMBIÉN", "MANDABA", 292, 126, "#f6f1de", "#ff6a5a")
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + LLJS(p, d) + FIRE(p, 10, d, 50) + vj + vj2 + FLK(f".{p}-gh", d, .5, 1.0, .12, 5) + FLK(f".{p}-fz", d, .5, 1.0, .12, 4) + TIN(f"#{p}-t", .2, d - .2)
     js += MOVE(f"{p}f", 540, 540, 0, d, 1330, 1300, 1.5, 1.65, "none") + FFJS(f"{p}f", d, .6, 7) + PLACE(f"{p}c", 210, 1780, 1.25) + PBREATH(f"{p}c", d, 4, .7)
-    js += FT(f"#{p}f-helm", {"opacity": 0}, {"opacity": 1, "duration": .4, "ease": "power1.in", "immediateRender": False}, round(ty - .3, 3)) + FT(f"#{p}f-eyes", {"opacity": 0}, {"opacity": .9, "duration": .4, "ease": "power1.in", "immediateRender": False}, round(ty - .3, 3))
+    js += FT(f"#{p}f-helm", {"opacity": 0}, {"opacity": 1, "duration": .4, "ease": "power1.in"}, round(ty - .3, 3)) + FT(f"#{p}f-eyes", {"opacity": 0}, {"opacity": .9, "duration": .4, "ease": "power1.in"}, round(ty - .3, 3))
     return wrap(p, s + vs + vs2, js, html, css)
