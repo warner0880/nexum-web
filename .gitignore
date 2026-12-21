@@ -238,3 +238,13 @@ videos/hachador-perdido/renders/snap*/
 videos/hachador-perdido/renders/final/
 videos/hachador-perdido/renders/final_chk/
 videos/hachador-perdido/renders/*.log
+videos/tirano-aguirre/.hyperframes/
+videos/tirano-aguirre/node_modules/
+videos/tirano-aguirre/renders/*.mp4
+videos/tirano-aguirre/renders/work-*/
+videos/tirano-aguirre/renders/.*hf-transaction-*/
+videos/tirano-aguirre/assets/audio/el/master.wav
+videos/tirano-aguirre/renders/snap*/
+videos/tirano-aguirre/renders/final/
+videos/tirano-aguirre/renders/final_chk/
+videos/tirano-aguirre/renders/*.log
