@@ -258,3 +258,13 @@ videos/amalivaca/renders/snap*
 videos/amalivaca/renders/final/
 videos/amalivaca/renders/final_chk/
 videos/amalivaca/renders/*.log
+videos/carreton-de-la-muerte/.hyperframes/
+videos/carreton-de-la-muerte/node_modules/
+videos/carreton-de-la-muerte/renders/*.mp4
+videos/carreton-de-la-muerte/renders/work-*/
+videos/carreton-de-la-muerte/renders/.*hf-transaction-*/
+videos/carreton-de-la-muerte/assets/audio/el/master.wav
+videos/carreton-de-la-muerte/renders/snap*
+videos/carreton-de-la-muerte/renders/final/
+videos/carreton-de-la-muerte/renders/final_chk/
+videos/carreton-de-la-muerte/renders/*.log

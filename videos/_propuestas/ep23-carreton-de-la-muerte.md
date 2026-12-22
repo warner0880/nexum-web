@@ -1,4 +1,4 @@
-# Episodio 23 — El Carretón de la Muerte (undécimo de Venezuela) · PROPUESTA (pendiente del «sí»)
+# Episodio 23 — El Carretón de la Muerte (undécimo de Venezuela) · APROBADA (2026-12-22)
 
 **Registro de narración: TERROR.** Abre en `[whispers]`; `[pause]` antes de «No te asomes», de «las ruedas volvieron a sonar» y de «y lo miró a él»; `[slowly]` en la caída a la fosa; `[softly]` en la minihistoria. Capa «sting» solo en tres golpes: las ruedas que vuelven, la carreta que se detiene y la cara que se levanta.
 
