@@ -3,10 +3,10 @@
 def s14():
     p = "s14"; d = DUR[p]
     s = BG_ORI(p, "ori_bruma", 14, 1160, sun_xy=(820, 660, 70), domes=((300, 300, 170), (640, 260, 130)), jungle=False, fog_op=.4)
-    s += _dome(60, 1560, 620, 520, "#4a7478", "#dcecc8") + _dome(1010, 1620, 640, 600, "#3a6468", "#dcecc8") + ESTELA(p, 480, 1500, 420, col="#fbf8dc") + AVCAN(f"{p}k", p, "side", "side", tint="dawn")
+    s += _dome(60, 1560, 620, 520, "#4a7478", "#dcecc8") + _dome(1010, 1620, 640, 600, "#3a6468", "#dcecc8") + AGUA(p, 1540, "ori_bruma", amp=8) + ESTELA(p, 480, 1500, 420, col="#fbf8dc") + AVCAN(f"{p}k", p, "side", "side", tint="dawn")
     s += _dome(170, 2060, 560, 330, "#24484c", "#a8d0c0") + "".join(bruma(p, x, y, rx, 80, .6, 30 + k, "br2", "#f0f0d4") for k, (x, y, rx) in enumerate(((180, 1560, 400), (880, 1610, 420))))
     s += birds(p, 5, 14, 640, .8, "#2a4a50")
-    js = CAMAT(p, 540, 1380, 1.0, 1.14, 600, 1380) + ORIJS(p, d) + MOVE(f"{p}k", 330, 700, 0, d, 1470, 1462, .84, .84) + AVJS(f"{p}k", d) + FT(f".{p}-es", {"x": -170}, {"x": 190, "duration": d, "ease": "none"}, 0) + BIRDJS(p, d, 5) + FT(f".{p}-br2", {"x": -50}, {"x": 50, "duration": d, "ease": "sine.inOut"}, 0)
+    js = CAMAT(p, 540, 1380, 1.0, 1.14, 600, 1380) + ORIJS(p, d) + AGUAJS(p, d) + MOVE(f"{p}k", 330, 700, 0, d, 1470, 1462, .84, .84) + AVJS(f"{p}k", d) + FT(f".{p}-es", {"x": -170}, {"x": 190, "duration": d, "ease": "none"}, 0) + BIRDJS(p, d, 5) + FT(f".{p}-br2", {"x": -50}, {"x": 50, "duration": d, "ease": "sine.inOut"}, 0)
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 15 · dibujó en la roca (el agua está tan alta que la canoa llega hasta lo alto)
@@ -23,13 +23,13 @@ def s15():
 def s16():
     p = "s16"; d = DUR[p]; tl_ = T(p, 4, 12, -.2)
     s = _MURO(p, "ori_oro", hid=True, glow=.5) + scrim(p, 740, 1130, .45, "#1c1626") + TWINK(p, [(170, 1180, 1.1), (520, 1240, 1.0), (640, 1330, .9), (930, 1300, 1.1), (330, 1620, .9)])
-    js = CAMAT(p, 420, 1380, 1.12, 1.12, 640, 1400, 540, 1380, 0, None, "sine.inOut") + GLOWPULSE(f".{p}-gw", d, .25, .75, .6) + TRAZA(f".{p}-gs", .02, .4, .035) + TRAZA(f".{p}-gl2", tl_, .4, .07) + TWJS(p, d)
+    js = CAMAT(p, 470, 1380, 1.12, 1.12, 570, 1400, 540, 1380, 0, None, "sine.inOut") + GLOWPULSE(f".{p}-gw", d, .25, .75, .6) + TRAZA(f".{p}-gs", .02, .4, .035) + TRAZA(f".{p}-gl2", tl_, .4, .07) + TWJS(p, d)
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 17 · cuando bajó el agua (los dibujos se quedan arriba)
 def s17():
     p = "s17"; d = DUR[p]
-    s = BG_ORI(p, "ori_oro", 17, 1240, sun_xy=(150, 800, 72), domes=((190, 380, 240),)) + roca(p, 640, 1660, 860, 1290, "ori_oro", gs=.98, glow=.5) + PLAYA(p, 1640, "ori_oro", 17, 0, grass=False)
+    s = BG_ORI(p, "ori_oro", 17, 1240, sun_xy=(150, 800, 72), domes=((190, 380, 240),)) + roca(p, 640, 1660, 860, 1290, "ori_oro", gs=.98, glow=.5, sol=(-.15, .79), luna=(.17, .71)) + PLAYA(p, 1640, "ori_oro", 17, 0, grass=False)
     s += AVCAN(f"{p}k", p, "front", "side") + AGUA(p, 1690, "ori_oro", amp=16)
     js = CAM(p, 1.0, 1.05, 0, 0, 0, 0) + ORIJS(p, d) + AGUAJS(p, d, amp=70) + FT(f".{p}-ag", {"y": -760}, {"y": 0, "duration": d * .95, "ease": "power1.inOut"}, 0) + MOVE(f"{p}k", 210, 250, 0, d * .95, 880, 1650, .72, .72, "power1.inOut") + AVJS(f"{p}k", d) + GLOWPULSE(f".{p}-gw", d, .3, .7, .6)
     return wrap(p, s, js)
@@ -111,7 +111,7 @@ def s24():
     p = "s24"; d = DUR[p]
     s = BG_ORI(p, "ori_dia", 24, 1130, sun_xy=(200, 690, 88), domes=((880, 420, 300),)) + scrim(p, 740, 1110, .45, "#1a3040")
     s += "".join(f'<path class="{p}-ct" d="M{1200 + k*170} {1440 + (k % 5)*88} q-60 -12 -120 0 t-120 0" stroke="#fff" stroke-width="7" stroke-opacity=".7" fill="none" stroke-linecap="round"/>' for k in range(9))
-    s += MV(f"{p}k", curiara(f"{p}c", p, TAM(f"{p}t", p, 20, 66, 1.15, "front", "sad", k=0), 290, None, canalete(f"{p}pd", 96, -168, .82, 10))) + SUDOR(p, 545, 1230, 4) + AGUA(p, 1720, "ori_dia", amp=18)
+    s += MV(f"{p}k", curiara(f"{p}c", p, TAM(f"{p}t", p, 20, 66, 1.15, "front", "sad", k=0), 290, None, canalete(f"{p}pd", 96, -168, .82, 10))) + SUDOR(p, 548, 1200, 4) + AGUA(p, 1720, "ori_dia", amp=18)
     js = CAMAT(p, 540, 1380, 1.0, 1.14, 540, 1380) + ORIJS(p, d) + AGUAJS(p, d, amp=-90) + MOVE(f"{p}k", 560, 500, 0, d, 1590, 1590, 1.45, 1.45, "sine.inOut") + ROCK(f"{p}c", d, 2.4, .7) + REMAR(f"{p}pd", d, -18, 26, 1.1) + BOGA(f"{p}t", d, -74, -30, 1.1, 8) + BLINK(f"{p}t", [.7, 1.8]) + SUDORJS(p, d) + FT(f"#{p}t-head", {"rotation": -4, "svgOrigin": "0 40"}, {"rotation": 6, "duration": .55, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .55)}, 0)
     js += FT(f".{p}-ct", {"x": 200}, {"x": -1500, "duration": 1.5, "ease": "none", "stagger": .16, "repeat": 1}, 0)
     return wrap(p, s, js)
@@ -119,7 +119,7 @@ def s24():
 # ---------------------------------------------------------------- 25 · no pudieron (el río sigue corriendo hacia un solo lado)
 def s25():
     p = "s25"; d = DUR[p]
-    s = BG_ORI(p, "ori_dia", 25, 1090, sun_xy=(880, 740, 66), domes=((190, 420, 300),)) + scrim(p, 740, 1110, .42, "#1a3040")
+    s = BG_ORI(p, "ori_dia", 25, 1090, sun_xy=(985, 700, 54), domes=((190, 420, 300),)) + scrim(p, 740, 1110, .42, "#1a3040")
     s += "".join(f'<g class="{p}-fr">{_chev2(120 + k*280, 1160 + (k % 2)*70, 1)}</g>' for k in range(4))
     s += AMA(f"{p}a", p, 350, 1770, 1.66, "front", "sad") + VOC(f"{p}v", p, 740, 1780, 1.6, "front", "surprised") + AGUA(p, 1650, "ori_dia", amp=20)
     html, css = TITLE2(p, "NO", "PUDIERON", 292, 150, "#f6f1de", "#ffcf6e")

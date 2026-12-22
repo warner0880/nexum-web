@@ -1711,8 +1711,46 @@ def RIO_CENIT(p, pal="ori_dia", seed=5, lanes=(("up", 415, True), ("dn", 665, Fa
     for nm, x, up in lanes: s += f'<g class="{p}-{nm}" opacity="{op}">' + "".join(_chev(x, -500 + k * step, up, "#ffffff") for k in range(14)) + '</g>'
     return s
 def CARRIL(p, nm, d, up, step=230, per=1.1): return FT(f".{p}-{nm}", {"y": 0 if up else -step}, {"y": -step if up else 0, "duration": per, "ease": "none", "repeat": max(1, int(d / per) + 1)}, 0)
-def SUDOR(p, x, y, n=4, cls="sd"): return "".join(f'<g transform="translate({x + (k % 2) * 118 - 59},{y + k * 16})"><g class="{p}-{cls}" opacity="0"><path d="M0 -16 Q12 4 0 13 Q-12 4 0 -16Z" fill="#cfeeff" stroke="#7ab0cc" stroke-width="2"/></g></g>' for k in range(n))
+def SUDOR(p, x, y, n=4, cls="sd"): return "".join(f'<g transform="translate({x + (k % 2) * 190 - 95},{y + k * 18})"><g class="{p}-{cls}" opacity="0"><path d="M0 -16 Q12 4 0 13 Q-12 4 0 -16Z" fill="#cfeeff" stroke="#7ab0cc" stroke-width="2"/></g></g>' for k in range(n))
 def SUDORJS(p, d, cls="sd"): return FT(f".{p}-{cls}", {"y": 0, "opacity": 1}, {"y": 74, "opacity": 0, "duration": .8, "ease": "power1.in", "stagger": .2, "repeat": max(1, int(d / .8)), "immediateRender": False}, .1)
+
+PAL["ori_madrug"] = dict(sky=("#0d1a40", "#46507e", "#f2b48c"), ground="#101c2c", tint="dawn")
+ORI["ori_madrug"] = dict(far="#4a5078", dome=("#343c62", "#f2b898"), jg=("#1a2c40", "#6a8a90"), near=("#0c1a26", "#4a7080"), w=("#101e38", "#b88a88"), wave="#ffe0c8", rf="#ffe8c8", fog="#e8c0b0", rock=("#565a78", "#1c2238"))
+MORV["ori_madrug"] = ("#142a34", "#6aa09a")
+def lenos(x, y, s=1.0):
+    """fogata apagada: leños cruzados y ceniza"""
+    return (f'<g transform="translate({x},{y}) scale({s})"><ellipse cx="0" cy="8" rx="100" ry="18" fill="#3a4456" opacity=".7"/><g transform="rotate(-14)"><rect x="-76" y="-14" width="152" height="26" rx="12" fill="#1e1a20"/><rect x="-76" y="-14" width="152" height="7" rx="3" fill="#4a4a5a"/></g>'
+            f'<g transform="rotate(14)"><rect x="-76" y="-14" width="152" height="26" rx="12" fill="#17141a"/><rect x="-76" y="-14" width="152" height="7" rx="3" fill="#3f3f50"/></g></g>')
+def simbolos(p, pts, cls="sy", col=GLIF, w=8):
+    """signos grabados sueltos (espiral, ondas, mano, puntos, rombo) que representan las palabras perdidas; cada uno .{p}-{cls}"""
+    S = ["M0 0 q14 -10 20 6 q2 24 -22 24 q-32 -4 -30 -36 q8 -38 44 -36 q42 8 38 54", "M-44 -12 q22 -24 44 0 t44 0 M-44 14 q22 -24 44 0 t44 0", "M-40 0 L0 -44 L40 0 L0 44Z M0 -14 L0 14", "M-34 30 L-34 -20 M-12 36 L-12 -40 M12 36 L12 -40 M34 30 L34 -20 M-34 30 Q0 56 34 30", "M-36 0 a36 36 0 1 0 72 0 a36 36 0 1 0 -72 0 M-6 0 l12 0"]
+    return "".join(f'<g transform="translate({x},{y}) scale({q})"><g class="{p}-{cls}" opacity="0"><path d="{S[k % 5]}" stroke="{col}" stroke-width="{w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>' for k, (x, y, q) in enumerate(pts))
+def VCAN(i, p, face="front", state="calm", L=300, tint=None, lamp=False, basket=True, eat=False, k=0):
+    """la curiara del viejo canoero con su canasto de moriche. ids: {i}c casco, {i}v viejo, {i}pd canalete"""
+    cr = ""
+    if basket: cr += '<path d="M-196 -84 L-92 -84 L-104 4 L-184 4Z" fill="#a8743a"/><path d="M-196 -84 L-92 -84 M-192 -62 L-96 -62 M-189 -40 L-99 -40 M-186 -18 L-102 -18" stroke="#6a4420" stroke-width="5"/>' + "".join(moriche(xx, yy, .62, rt) for xx, yy, rt in ((-170, -92, 10), (-118, -92, -14), (-144, -104, 0)))
+    v = VIEJO(f"{i}v", p, 36, 62, .98, face, state, ext=(f'<g transform="translate(46,-206)"><g id="{i}v-eat"><path d="M0 0 L22 48" stroke="#e6d8b4" stroke-width="25" stroke-linecap="round"/><path d="M24 50 Q-4 26 -36 -18" stroke="#a06a45" stroke-width="19" fill="none" stroke-linecap="round"/>{moriche(-46, -42, .62, -20)}<ellipse cx="-38" cy="-24" rx="15" ry="12" fill="#a06a45"/><path d="M-50 -26 q8 -7 20 -1" stroke="#6a4028" stroke-width="3" fill="none"/></g></g>' if eat else ""))
+    if eat: v = v.replace(f'<g id="{i}v-aR">', f'<g id="{i}v-aR" opacity="0">')
+    cr += v
+    fr = canalete(f"{i}pd", 112, -138, .72, -10) + (LINT(p, 232, -110, .9, k) + '<path d="M232 -170 L232 -40" stroke="#3a2414" stroke-width="7"/>' if lamp else "")
+    return MV(i, curiara(f"{i}c", p, cr, L, tint, fr))
+def GCAN(i, p, who, L=260, tint=None, lamp=True, k=0, state="scared"):
+    """curiara con vecinos: who = [(k, x, escala, cara)]; farolito en la proa. ids {i}c, {i}w{n}, {i}pd"""
+    cr = "".join(VEC(f"{i}w{n}", p, x, 62, q, kk, fc, state) for n, (kk, x, q, fc) in enumerate(who))
+    return MV(i, curiara(f"{i}c", p, cr, L, tint, canalete(f"{i}pd", -L*.52, -130, .68, 12))) , (L*.8, -96)
+
+def CASA(p, x, y, s=1.0):
+    """casa de la orilla (minihistoria), de noche: paredes de bahareque, techo de palma, puerta y ventana encendidas (.{p}-win)"""
+    g = f'<g transform="translate({x},{y}) scale({s})"><rect x="-250" y="-250" width="500" height="256" fill="#4a4a5e"/><rect x="-250" y="-250" width="500" height="30" fill="#000" opacity=".25"/>'
+    g += f'<g class="{p}-win"><circle cx="0" cy="-110" r="330" fill="url(#{p}-lamp)" opacity=".6"/><rect x="-62" y="-190" width="124" height="196" fill="#ffc860"/><rect x="-206" y="-178" width="96" height="86" fill="#ffd77a"/><rect x="110" y="-178" width="96" height="86" fill="#ffd77a"/></g>'
+    g += '<path d="M-158 -178 L-158 -92 M-206 -135 L-110 -135 M158 -178 L158 -92 M110 -135 L206 -135" stroke="#2a2430" stroke-width="6"/><rect x="-70" y="-196" width="12" height="204" fill="#2a2430"/><rect x="58" y="-196" width="12" height="204" fill="#2a2430"/>'
+    g += '<path d="M-330 -224 L-190 -430 L190 -430 L330 -224 Q0 -200 -330 -224Z" fill="#33384e"/><path d="M-330 -224 Q0 -200 330 -224 L318 -204 Q0 -182 -318 -204Z" fill="#1c2034"/>' + "".join(f'<path d="M{-318 + k*36} -222 L{-182 + k*21} -424" stroke="#1c2034" stroke-width="4" opacity=".6"/>' for k in range(18))
+    return g + '<path d="M-188 -428 L188 -428" stroke="#8aa4cc" stroke-width="4" opacity=".5"/></g>'
+def EMERGE(p, k, x, yw, s, pal="ori_noche", h=420, glow="#ffcf7a"):
+    """una palma de moriche que asoma del agua inundada (yw = línea de agua): se revela con ASOMA (grupo .{p}-em{k}, brillo .{p}-eg{k})"""
+    return (glowc(p, x, round(yw - h*s*.8), round(300*s), glow, 0, 40 + k, f"eg{k}") + f'<g class="{p}-em{k}" opacity="0">' + PAL_MOR(p, x, yw + 40*s, s, pal, "mor", h, seed=k + 2)
+            + f'<path d="M{x - 60*s:.0f} {yw + 40*s:.0f} q{30*s:.0f} -10 {60*s:.0f} 0 t{60*s:.0f} 0" stroke="{ORI[pal]["wave"]}" stroke-width="{max(3, 5*s):.1f}" fill="none" stroke-linecap="round" opacity=".8"/></g>')
+def ASOMA(p, k, t, dur=.5): return FT(f".{p}-em{k}", {"opacity": 0, "y": 36}, {"opacity": 1, "y": 0, "duration": dur, "ease": "power2.out"}, round(t, 3)) + FT(f".{p}-eg{k}", {"opacity": 0}, {"opacity": .6, "duration": dur*.6, "ease": "power2.out"}, round(t, 3)) + TO(f".{p}-eg{k}", {"opacity": .22, "duration": .8}, round(t + dur, 3))
 # =========================================================== ESCENAS 1–13 · el gancho, los tamanacos, el diluvio y la canoa de Amalivaca
 # ---------------------------------------------------------------- 1 · una roca del Orinoco (amanecer)
 def s01():
@@ -1860,10 +1898,10 @@ def s13():
 def s14():
     p = "s14"; d = DUR[p]
     s = BG_ORI(p, "ori_bruma", 14, 1160, sun_xy=(820, 660, 70), domes=((300, 300, 170), (640, 260, 130)), jungle=False, fog_op=.4)
-    s += _dome(60, 1560, 620, 520, "#4a7478", "#dcecc8") + _dome(1010, 1620, 640, 600, "#3a6468", "#dcecc8") + ESTELA(p, 480, 1500, 420, col="#fbf8dc") + AVCAN(f"{p}k", p, "side", "side", tint="dawn")
+    s += _dome(60, 1560, 620, 520, "#4a7478", "#dcecc8") + _dome(1010, 1620, 640, 600, "#3a6468", "#dcecc8") + AGUA(p, 1540, "ori_bruma", amp=8) + ESTELA(p, 480, 1500, 420, col="#fbf8dc") + AVCAN(f"{p}k", p, "side", "side", tint="dawn")
     s += _dome(170, 2060, 560, 330, "#24484c", "#a8d0c0") + "".join(bruma(p, x, y, rx, 80, .6, 30 + k, "br2", "#f0f0d4") for k, (x, y, rx) in enumerate(((180, 1560, 400), (880, 1610, 420))))
     s += birds(p, 5, 14, 640, .8, "#2a4a50")
-    js = CAMAT(p, 540, 1380, 1.0, 1.14, 600, 1380) + ORIJS(p, d) + MOVE(f"{p}k", 330, 700, 0, d, 1470, 1462, .84, .84) + AVJS(f"{p}k", d) + FT(f".{p}-es", {"x": -170}, {"x": 190, "duration": d, "ease": "none"}, 0) + BIRDJS(p, d, 5) + FT(f".{p}-br2", {"x": -50}, {"x": 50, "duration": d, "ease": "sine.inOut"}, 0)
+    js = CAMAT(p, 540, 1380, 1.0, 1.14, 600, 1380) + ORIJS(p, d) + AGUAJS(p, d) + MOVE(f"{p}k", 330, 700, 0, d, 1470, 1462, .84, .84) + AVJS(f"{p}k", d) + FT(f".{p}-es", {"x": -170}, {"x": 190, "duration": d, "ease": "none"}, 0) + BIRDJS(p, d, 5) + FT(f".{p}-br2", {"x": -50}, {"x": 50, "duration": d, "ease": "sine.inOut"}, 0)
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 15 · dibujó en la roca (el agua está tan alta que la canoa llega hasta lo alto)
@@ -1880,13 +1918,13 @@ def s15():
 def s16():
     p = "s16"; d = DUR[p]; tl_ = T(p, 4, 12, -.2)
     s = _MURO(p, "ori_oro", hid=True, glow=.5) + scrim(p, 740, 1130, .45, "#1c1626") + TWINK(p, [(170, 1180, 1.1), (520, 1240, 1.0), (640, 1330, .9), (930, 1300, 1.1), (330, 1620, .9)])
-    js = CAMAT(p, 420, 1380, 1.12, 1.12, 640, 1400, 540, 1380, 0, None, "sine.inOut") + GLOWPULSE(f".{p}-gw", d, .25, .75, .6) + TRAZA(f".{p}-gs", .02, .4, .035) + TRAZA(f".{p}-gl2", tl_, .4, .07) + TWJS(p, d)
+    js = CAMAT(p, 470, 1380, 1.12, 1.12, 570, 1400, 540, 1380, 0, None, "sine.inOut") + GLOWPULSE(f".{p}-gw", d, .25, .75, .6) + TRAZA(f".{p}-gs", .02, .4, .035) + TRAZA(f".{p}-gl2", tl_, .4, .07) + TWJS(p, d)
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 17 · cuando bajó el agua (los dibujos se quedan arriba)
 def s17():
     p = "s17"; d = DUR[p]
-    s = BG_ORI(p, "ori_oro", 17, 1240, sun_xy=(150, 800, 72), domes=((190, 380, 240),)) + roca(p, 640, 1660, 860, 1290, "ori_oro", gs=.98, glow=.5) + PLAYA(p, 1640, "ori_oro", 17, 0, grass=False)
+    s = BG_ORI(p, "ori_oro", 17, 1240, sun_xy=(150, 800, 72), domes=((190, 380, 240),)) + roca(p, 640, 1660, 860, 1290, "ori_oro", gs=.98, glow=.5, sol=(-.15, .79), luna=(.17, .71)) + PLAYA(p, 1640, "ori_oro", 17, 0, grass=False)
     s += AVCAN(f"{p}k", p, "front", "side") + AGUA(p, 1690, "ori_oro", amp=16)
     js = CAM(p, 1.0, 1.05, 0, 0, 0, 0) + ORIJS(p, d) + AGUAJS(p, d, amp=70) + FT(f".{p}-ag", {"y": -760}, {"y": 0, "duration": d * .95, "ease": "power1.inOut"}, 0) + MOVE(f"{p}k", 210, 250, 0, d * .95, 880, 1650, .72, .72, "power1.inOut") + AVJS(f"{p}k", d) + GLOWPULSE(f".{p}-gw", d, .3, .7, .6)
     return wrap(p, s, js)
@@ -1968,7 +2006,7 @@ def s24():
     p = "s24"; d = DUR[p]
     s = BG_ORI(p, "ori_dia", 24, 1130, sun_xy=(200, 690, 88), domes=((880, 420, 300),)) + scrim(p, 740, 1110, .45, "#1a3040")
     s += "".join(f'<path class="{p}-ct" d="M{1200 + k*170} {1440 + (k % 5)*88} q-60 -12 -120 0 t-120 0" stroke="#fff" stroke-width="7" stroke-opacity=".7" fill="none" stroke-linecap="round"/>' for k in range(9))
-    s += MV(f"{p}k", curiara(f"{p}c", p, TAM(f"{p}t", p, 20, 66, 1.15, "front", "sad", k=0), 290, None, canalete(f"{p}pd", 96, -168, .82, 10))) + SUDOR(p, 545, 1230, 4) + AGUA(p, 1720, "ori_dia", amp=18)
+    s += MV(f"{p}k", curiara(f"{p}c", p, TAM(f"{p}t", p, 20, 66, 1.15, "front", "sad", k=0), 290, None, canalete(f"{p}pd", 96, -168, .82, 10))) + SUDOR(p, 548, 1200, 4) + AGUA(p, 1720, "ori_dia", amp=18)
     js = CAMAT(p, 540, 1380, 1.0, 1.14, 540, 1380) + ORIJS(p, d) + AGUAJS(p, d, amp=-90) + MOVE(f"{p}k", 560, 500, 0, d, 1590, 1590, 1.45, 1.45, "sine.inOut") + ROCK(f"{p}c", d, 2.4, .7) + REMAR(f"{p}pd", d, -18, 26, 1.1) + BOGA(f"{p}t", d, -74, -30, 1.1, 8) + BLINK(f"{p}t", [.7, 1.8]) + SUDORJS(p, d) + FT(f"#{p}t-head", {"rotation": -4, "svgOrigin": "0 40"}, {"rotation": 6, "duration": .55, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .55)}, 0)
     js += FT(f".{p}-ct", {"x": 200}, {"x": -1500, "duration": 1.5, "ease": "none", "stagger": .16, "repeat": 1}, 0)
     return wrap(p, s, js)
@@ -1976,13 +2014,269 @@ def s24():
 # ---------------------------------------------------------------- 25 · no pudieron (el río sigue corriendo hacia un solo lado)
 def s25():
     p = "s25"; d = DUR[p]
-    s = BG_ORI(p, "ori_dia", 25, 1090, sun_xy=(880, 740, 66), domes=((190, 420, 300),)) + scrim(p, 740, 1110, .42, "#1a3040")
+    s = BG_ORI(p, "ori_dia", 25, 1090, sun_xy=(985, 700, 54), domes=((190, 420, 300),)) + scrim(p, 740, 1110, .42, "#1a3040")
     s += "".join(f'<g class="{p}-fr">{_chev2(120 + k*280, 1160 + (k % 2)*70, 1)}</g>' for k in range(4))
     s += AMA(f"{p}a", p, 350, 1770, 1.66, "front", "sad") + VOC(f"{p}v", p, 740, 1780, 1.6, "front", "surprised") + AGUA(p, 1650, "ori_dia", amp=20)
     html, css = TITLE2(p, "NO", "PUDIERON", 292, 150, "#f6f1de", "#ffcf6e")
     js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + ORIJS(p, d) + AGUAJS(p, d, amp=100) + FT(f".{p}-fr", {"x": -60}, {"x": 60, "duration": .8, "ease": "none", "repeat": 2}, 0) + TIN(f"#{p}-t", T(p, 7, 18, -.12), d - .46)
     for i, t in ((f"{p}a", .2), (f"{p}v", .32)): js += FT(f"#{i}-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 58, "duration": .35, "ease": "back.out(1.8)"}, t) + FT(f"#{i}-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -58, "duration": .35, "ease": "back.out(1.8)"}, t) + FT(f"#{i}-body", {"y": 0}, {"y": -8, "duration": .3, "ease": "power2.out"}, t) + BLINK(i, [.9]) + IDLE(i, d, 2.4, .9)
     return wrap(p, s, js, html, css)
+
+# =========================================================== ESCENAS 26–38 · la promesa, la anciana que dudó, la roca hoy y el viejo canoero
+# ---------------------------------------------------------------- 26 · al irse, Amalivaca… (la curiara se aleja; la gente despide desde la orilla)
+def s26():
+    p = "s26"; d = DUR[p]
+    s = BG_ORI(p, "ori_ocaso", 26, 1140, sun_xy=(700, 760, 84), domes=((190, 400, 280),)) + ESTELA(p, 560, 1380, 380, col="#ffe2b0") + AVCAN(f"{p}k", p, "front", "side", tint="dusk") + PLAYA(p, 1640, "ori_ocaso", 26, 0, grass=False)
+    P = ((130, 1800, 1.2, TAM, 0), (330, 1850, 1.25, TAW, 1), (760, 1850, 1.25, TAM, 2), (950, 1800, 1.2, TAW, 3))
+    for k, (x, y, q, fn, c) in enumerate(P): s += fn(f"{p}p{k}", p, x, y, q, "back", "calm", k=c, tint="dusk")
+    s += TNI(f"{p}n", p, 545, 1880, 1.6, tint="dusk", face="back")
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + ORIJS(p, d) + MOVE(f"{p}k", 470, 640, 0, d, 1390, 1330, 1.0, .74, "none") + AVJS(f"{p}k", d) + FT(f".{p}-es", {"x": -70}, {"x": 80, "duration": d, "ease": "none"}, 0) + FT(f"#{p}ka-aR", {"rotation": -140, "svgOrigin": "0 0"}, {"rotation": -164, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .3)}, 0)
+    for k in range(4): js += FT(f"#{p}p{k}-a{'R' if k < 2 else 'L'}", {"rotation": -142 if k < 2 else 142, "svgOrigin": "0 0"}, {"rotation": -164 if k < 2 else 164, "duration": .3 + k * .03, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .3)}, 0) + PBREATH(f"{p}p{k}", d, 4, .9)
+    js += FT(f"#{p}n-aR", {"rotation": -140, "svgOrigin": "0 0"}, {"rotation": -166, "duration": .2, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .2)}, 0) + FT(f"#{p}n", {"y": 0}, {"y": -18, "duration": .3, "ease": "sine.out", "yoyo": True, "repeat": int(d / .3)}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 27 · …prometió que nadie moriría (primer plano, la mano en alto y la luz)
+def s27():
+    p = "s27"; d = DUR[p]
+    s = BG_ORI(p, "ori_ocaso", 27, 1180, domes=((180, 400, 280), (920, 380, 260))) + glowc(p, 540, 1310, 640, "#ffd070", .55, 4, "au") + f'<g transform="translate(540,1300)"><g class="{p}-hr">{halo_rayos(p + "h", 210, 18, "#ffe8a0", .55)}</g></g>'
+    s += AMA(f"{p}a", p, 540, 2000, 2.55, "front", "calm") + TWINK(p, [(240, 1180, 1.2), (850, 1120, 1.4), (900, 1420, 1.0), (180, 1480, 1.1)])
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + ORIJS(p, d) + GLOWPULSE(f".{p}-au", d, .4, .75, .7) + ROTJS(f".{p}-hr", d, 18) + VIVO(f"{p}a", d, 1.2, 1.6, (.9,)) + TWJS(p, d)
+    js += FT(f"#{p}a-aR", {"rotation": -20, "svgOrigin": "0 0"}, {"rotation": -152, "duration": .55, "ease": "back.out(1.4)"}, .02)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 28 · solo cambiarían de piel (una línea de luz baja por el anciano y lo deja joven)
+def s28():
+    p = "s28"; d = DUR[p]; X, Y, S = 540, 1780, 1.85; a, b = 1130, 1800
+    s = BG_ORI(p, "ori_ocaso", 28, 1160, domes=((160, 400, 270), (930, 400, 300))) + PLAYA(p, 1660, "ori_ocaso", 28, 0, grass=False) + glowc(p, 540, 1440, 560, "#ffd070", .4, 4, "au")
+    s += f'<clipPath id="{p}-cy"><rect id="{p}-ry" x="0" y="{a - 400}" width="1080" height="400"/></clipPath><clipPath id="{p}-co"><rect id="{p}-ro" x="0" y="{a}" width="1080" height="900"/></clipPath>'
+    s += f'<g clip-path="url(#{p}-cy)">' + TAM(f"{p}y", p, X, Y, S, "front", "calm", k=1) + f'</g><g clip-path="url(#{p}-co)">' + TAM(f"{p}o", p, X, Y, S, "front", "calm", k=1, old=True) + '</g>'
+    s += f'<g class="{p}-ln">' + glowc(p, 540, a, 210, "#fff0b0", .9, 6, "lg") + f'<rect x="300" y="{a - 4}" width="480" height="8" rx="4" fill="#fffbe0"/></g>' + TWINK(p, [(330, 1300, 1.2), (760, 1380, 1.3), (350, 1560, 1.0), (740, 1640, 1.1)])
+    html, css = TITLE2(p, "CAMBIAR", "DE PIEL", 292, 150, "#f6f1de", "#ffcf6e")
+    t0, du = .35, 1.0
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + ORIJS(p, d) + GLOWPULSE(f".{p}-au", d, .3, .6, .6) + TIN(f"#{p}-t", .12, d - .5) + TWJS(p, d, t0=.5)
+    js += FT(f"#{p}-ro", {"attr": {"y": a, "height": 900}}, {"attr": {"y": b, "height": 200}, "duration": du, "ease": "sine.inOut"}, t0) + FT(f"#{p}-ry", {"attr": {"y": a - 400, "height": 400}}, {"attr": {"y": a - 400, "height": b - a + 400}, "duration": du, "ease": "sine.inOut"}, t0)
+    js += FT(f".{p}-ln", {"y": 0}, {"y": b - a, "duration": du, "ease": "sine.inOut"}, t0) + FT(f".{p}-ln", {"opacity": 0}, {"opacity": 1, "duration": .15}, t0 - .1) + TO(f".{p}-ln", {"opacity": 0, "duration": .2}, t0 + du)
+    js += "".join(ARMS(f"{p}{q}", 24, -24) for q in "yo")
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 29 · una anciana dudó (primer plano)
+def s29():
+    p = "s29"; d = DUR[p]
+    s = BG_ORI(p, "ori_ocaso", 29, 1180, sun_xy=(880, 760, 70), domes=((200, 420, 280),)) + TAW(f"{p}w", p, 540, 2010, 2.55, "front", "blank", k=3, old=True, tint="dusk")
+    s += "".join(f'<g transform="translate({x},{y})"><g class="{p}-q"><text x="0" y="0" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="{z}" fill="#ffe2a4" stroke="#2a1430" stroke-width="10" paint-order="stroke" data-layout-ignore="true">?</text></g></g>' for x, y, z in ((250, 1330, 150), (860, 1300, 180)))
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + ORIJS(p, d) + BLINK(f"{p}w", [.5, 1.3]) + PBREATH(f"{p}w", d, 3, 1.4) + FT(f"#{p}w-head", {"rotation": -5, "svgOrigin": "0 40"}, {"rotation": 6, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .5)}, .1)
+    js += FT(f"#{p}w-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 158, "duration": .5, "ease": "power2.out"}, .1) + FT(f".{p}-q", {"opacity": 0, "y": 50, "scale": .5, "svgOrigin": "0 0"}, {"opacity": 1, "y": 0, "scale": 1, "duration": .4, "ease": "back.out(2)", "stagger": .22}, .35)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 30 · y por esa duda, dicen… (la luz se apaga y la curiara se pierde en la bruma)
+def s30():
+    p = "s30"; d = DUR[p]
+    s = BG_ORI(p, "ori_ocaso", 30, 1150, sun_xy=(560, 960, 90), domes=((170, 420, 300), (940, 420, 330)), fog_op=.3) + glowc(p, 560, 1300, 480, "#ffd070", .7, 4, "au") + scrim(p, 740, 1110, .5, "#1a1028")
+    s += AVCAN(f"{p}k", p, "back", "back", tint="dusk") + "".join(bruma(p, x, y, rx, 90, .5, 30 + k, "br2", "#c8a0b0") for k, (x, y, rx) in enumerate(((260, 1420, 420), (840, 1370, 440)))) + f'<rect class="{p}-dk" width="1080" height="1920" fill="#0c0a20" opacity="0"/>'
+    js = CAM(p, 1.0, 1.04, 0, 0, 0, 0) + ORIJS(p, d) + MOVE(f"{p}k", 560, 600, 0, d, 1430, 1310, 1.0, .5, "power1.in") + AVJS(f"{p}k", d).replace(BLINK(f"{p}ka", [t for t in (.8, 2.4) if t < d - .1]), "") + FT(f".{p}-au", {"opacity": .7}, {"opacity": 0, "duration": d * .8, "ease": "power1.in"}, 0)
+    js += FT(f".{p}-br2", {"x": -90, "opacity": .3}, {"x": 60, "opacity": .85, "duration": d, "ease": "sine.inOut"}, 0) + FT(f".{p}-dk", {"opacity": 0}, {"opacity": .42, "duration": d * .9, "ease": "power1.in"}, .1)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 31 · todos morimos (una hoja seca cae sobre el agua quieta)
+def s31():
+    p = "s31"; d = DUR[p]
+    s = BG_ORI(p, "ori_ocaso", 31, 1080, sun_xy=(540, 1010, 100), domes=((180, 380, 230), (920, 400, 270)), fog_op=.2) + scrim(p, 740, 1110, .55, "#1a1028") + DARK(.2, "#0c0a20")
+    s += RINGS_SVG(p, 540, 1560, 3, "#ffe2b0", "rg3", 4) + f'<g class="{p}-hj"><g transform="translate(540,1555)"><g id="{p}-hr">' + hoja_grande(f"{p}h", 0, 0, 1.5, 74, "#c8843a", "#7a4418", glow=False) + '</g></g></g>'
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + ORIJS(p, d) + FT(f".{p}-hj", {"y": -560, "x": -130}, {"y": 0, "x": 0, "duration": .95, "ease": "sine.in"}, 0) + FT(f"#{p}-hr", {"rotation": -46, "svgOrigin": "0 0"}, {"rotation": 0, "duration": .95, "ease": "sine.inOut"}, 0) + RINGS_JS(p, 540, 1560, .92, 3, .28, 1.3, 6, .7, "rg3", 1.8)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 32 · hoy la lengua de los tamanacos ya no se habla (la fogata apagada; los signos suben y se deshacen)
+def s32():
+    p = "s32"; d = DUR[p]
+    s = BG_ORI(p, "ori_noche", 32, 1130, moon_xy=(830, 660, 70), stars_n=90, domes=((200, 420, 300),)) + PLAYA(p, 1390, "ori_noche", 32, 0) + churuata(p, 150, 1490, .8, roof="#2f3a58", roof2="#1a2440", wall="#1c2540", door="#070b18") + churuata(p, 950, 1470, .7, roof="#2f3a58", roof2="#1a2440", wall="#1c2540", door="#070b18") + DARK(.16, "#050a1c")
+    s += glowc(p, 540, 1560, 420, "#ffd98a", .3, 4, "au") + smoke(p, 540, 1650, 4, "smk", "#a8b8d8", 10, .5) + lenos(540, 1690, 1.25)
+    for x in (250, 830): s += f'<g transform="translate({x},1760)"><rect x="-92" y="-30" width="184" height="44" rx="20" fill="#2a2430"/><rect x="-92" y="-30" width="184" height="11" rx="5" fill="#5a5064"/><circle cx="92" cy="-8" r="21" fill="#4a4054"/><circle cx="92" cy="-8" r="11" fill="none" stroke="#2a2430" stroke-width="4"/></g>'
+    s += simbolos(p, [(420, 1540, 1.25), (680, 1560, 1.15), (550, 1420, 1.3), (380, 1340, 1.05), (720, 1360, 1.15)])
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -10) + ORIJS(p, d) + GLOWPULSE(f".{p}-au", d, .1, .35, .9) + SWAY(f".{p}-gr", 1.4, d, "540 1935") + FT(f".{p}-smk", {"y": 0, "opacity": 0, "scale": .6}, {"y": -190, "opacity": .5, "scale": 1.4, "duration": 2.2, "ease": "sine.out", "stagger": .4, "repeat": 1, "immediateRender": False}, 0)
+    js += FT(f".{p}-sy", {"y": 60, "opacity": 0, "scale": .8, "svgOrigin": "0 0"}, {"y": -20, "opacity": .95, "scale": 1, "duration": .8, "ease": "sine.out", "stagger": .16}, .05) + TO(f".{p}-sy", {"y": -170, "opacity": 0, "duration": 1.1, "ease": "power1.in", "stagger": .14}, 1.15)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 33 · pero la roca sigue contando (hoy, gente que llega a mirarla)
+def s33():
+    p = "s33"; d = DUR[p]
+    s = BG_ORI(p, "ori_alba", 33, 1200, sun_xy=(140, 760, 74), domes=((180, 400, 250),), birds_n=5)
+    s += roca(p, 640, 1560, 880, 1240, "ori_alba", gs=1.0, glow=.6, sol=(-.15, .79), luna=(.17, .72)) + RINGS_SVG(p, 508, 580, 3, "#ffe2a4", "r1", 4) + RINGS_SVG(p, 790, 667, 3, "#ffe2a4", "r2", 4) + AGUA(p, 1560, "ori_alba", amp=10)
+    s += PLAYA(p, 1700, "ori_alba", 33, 1, grass=True) + VEC(f"{p}a", p, 760, 1770, 1.2, 1, "back", tint="dawn") + VEC(f"{p}b", p, 930, 1760, 1.25, 2, "back", tint="dawn") + VEC(f"{p}c", p, 600, 1810, 1.4, 4, "back", tint="dawn")
+    js = CAMAT(p, 600, 800, 1.0, 1.1, 600, 760, 540, 640) + ORIJS(p, d) + AGUAJS(p, d) + BIRDJS(p, d, 5) + SWAY(f".{p}-gr", 1.4, d, "540 1935") + GLOWPULSE(f".{p}-gw", d, .25, .85, .7) + RINGS_JS(p, 508, 580, .3, 3, .5, 1.7, 5, .55, "r1") + RINGS_JS(p, 790, 667, .6, 3, .5, 1.7, 5, .5, "r2")
+    js += FT(f"#{p}c-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 146, "duration": .45, "ease": "back.out(1.6)"}, .35) + "".join(PBREATH(f"{p}{q}", d, 4, 1.0) + IDLE(f"{p}{q}", d, 1.6, 1.5) for q in "abc")
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 34 · tarjeta MINIHISTORIA (luz ámbar)
+def s34():
+    p = "s34"; d = DUR[p]
+    s = BG_ORI(p, "ori_amber", 34, 1380, sun_xy=(540, 1390, 118), domes=((160, 420, 290), (940, 400, 260))) + DARK(.16) + RINGS_SVG(p, 540, 1640, 3, "#ffe0a0", "ring", 3) + BADGE(p, 540, 480, .34) + VCAN(f"{p}k", p, "side", tint="sil")
+    html = f'<div id="{p}-title"><span class="a">MINIHISTORIA</span></div>'; css = TITLE_CSS(f"#{p}-title", 1060, 118, "#ffd27a")
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + ORIJS(p, d) + RINGS_JS(p, 540, 1640, .1, 3, .3, 1.0, 5, .5, "ring", 1.8) + MOVE(f"{p}k", 500, 590, 0, d, 1660, 1656, .95, .95) + ROCK(f"{p}kc", d) + REMAR(f"{p}kpd", d) + BOGA(f"{p}kv", d)
+    js += FT(f"#{p}-badge", {"opacity": 0, "scale": .8, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .4, "ease": "power2.out"}, .04)
+    js += FT(f"#{p}-title", {"opacity": 0, "y": 26, "scale": .94}, {"opacity": 1, "y": 0, "scale": 1, "duration": .3, "ease": "back.out(1.5)"}, .03) + TO(f"#{p}-title", {"opacity": 0, "duration": .18}, round(d - .2, 3))
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 35 · comía moriche mientras remaba (de cerca)
+def s35():
+    p = "s35"; d = DUR[p]
+    s = BG_ORI(p, "ori_amber", 35, 1130, sun_xy=(220, 720, 80), domes=((860, 440, 300),)) + scrim(p, 740, 1110, .4, "#1a0a06") + ESTELA(p, 520, 1650, 700, col="#ffd8a0")
+    s += VCAN(f"{p}k", p, "front", "calm", eat=True) + AGUA(p, 1720, "ori_amber", amp=14)
+    js = CAMAT(p, 560, 1400, 1.0, 1.12, 560, 1400) + ORIJS(p, d) + AGUAJS(p, d) + MOVE(f"{p}k", 480, 530, 0, d, 1600, 1596, 1.55, 1.55) + ROCK(f"{p}kc", d) + REMAR(f"{p}kpd", d, -8, 10, 1.4) + BLINK(f"{p}kv", [.4, 1.4]) + PBREATH(f"{p}kv", d, 3, 1.2)
+    js += FT(f"#{p}kv-eat", {"rotation": -62, "svgOrigin": "0 0"}, {"rotation": 0, "duration": .42, "ease": "power2.inOut", "yoyo": True, "repeat": 3, "repeatDelay": .16}, .05) + FT(f"#{p}kv-mouth", {"scaleY": 1, "svgOrigin": "0 26"}, {"scaleY": 1.7, "duration": .16, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .16)}, .3) + FT(f".{p}-es", {"x": -70}, {"x": 60, "duration": d, "ease": "none"}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 36 · y lanzaba las semillas hacia atrás, sin mirar
+def s36():
+    p = "s36"; d = DUR[p]
+    s = BG_ORI(p, "ori_amber", 36, 1120, sun_xy=(860, 700, 76), domes=((560, 340, 200),)) + scrim(p, 740, 1110, .4, "#1a0a06") + PLAYA(p, 1520, "ori_amber", 36, 0, "py0", False, "#5a3418").replace("M-30 1550 Q540 1460 1110 1560", "M-30 1430 Q300 1440 430 1600 Q470 1700 380 1960") + ESTELA(p, 650, 1560, 460, col="#ffd8a0")
+    s += "".join(f'<g transform="translate({x},{y})"><g class="{p}-rs{k}" opacity="0"><ellipse cx="0" cy="8" rx="34" ry="9" fill="#2a1408"/>{semilla(0, 0, .9, 70)}</g></g>' for k, (x, y) in enumerate(((150, 1620), (270, 1720), (110, 1790))))
+    s += VCAN(f"{p}k", p, "side", "calm")
+    T0 = [round(max(.2, T(p, 10, 10, -.1)) + k * .8, 3) for k in range(3)]; tg = ((150, 1620), (270, 1720), (110, 1790))
+    s += "".join(f'<g class="{p}-sx{k}" opacity="0"><g transform="translate(610,1290)">{semilla(0, 0, 1.05)}</g></g>' for k in range(3))
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + ORIJS(p, d) + MOVE(f"{p}k", 610, 720, 0, d, 1540, 1536, 1.28, 1.28) + ROCK(f"{p}kc", d) + REMAR(f"{p}kpd", d, -14, 18, 1.2) + BLINK(f"{p}kv", [.6, 1.9], 26, -2) + PBREATH(f"{p}kv", d, 3, 1.3) + FT(f"#{p}kv-aR", {"rotation": -62, "svgOrigin": "0 0"}, {"rotation": -40, "duration": .6, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .6)}, 0) + FT(f".{p}-es", {"x": -60}, {"x": 70, "duration": d, "ease": "none"}, 0)
+    for k, t in enumerate(T0):
+        gx, gy = tg[k][0] - 610, tg[k][1] - 1290
+        js += FT(f"#{p}kv-aL", {"rotation": 20, "svgOrigin": "0 0"}, {"rotation": 160, "duration": .24, "ease": "power2.in", "immediateRender": k == 0}, round(t - .18, 3)) + TO(f"#{p}kv-aL", {"rotation": 20, "duration": .28, "ease": "sine.out"}, round(t + .16, 3))
+        js += SET(f".{p}-sx{k}", {"opacity": 1}, t) + LANZA(f".{p}-sx{k}", t, gx, gy, 260, .62, 0).replace('"rotation": 0', '"rotation": 0') + SET(f".{p}-sx{k}", {"opacity": 0}, round(t + .63, 3)) + FT(f".{p}-rs{k}", {"opacity": 0}, {"opacity": 1, "duration": .05}, round(t + .61, 3))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 37 · «Nunca las vas a ver crecer», se reían (los vecinos desde la orilla)
+def s37():
+    p = "s37"; d = DUR[p]
+    s = BG_ORI(p, "ori_amber", 37, 1110, sun_xy=(200, 700, 76), domes=((880, 420, 300),)) + scrim(p, 740, 1110, .42, "#1a0a06") + VCAN(f"{p}k", p, "side", tint="amber") + PLAYA(p, 1500, "ori_amber", 37, 0, grass=False, sand="#4a2a14")
+    P = ((190, 1780, 1.42, 0), (450, 1810, 1.36, 1), (900, 1780, 1.42, 2))
+    for k, (x, y, q, c) in enumerate(P): s += VEC(f"{p}p{k}", p, x, y, q, c, "front", "laugh", tint="amber")
+    s += VEC(f"{p}n", p, 680, 1850, 1.7, 4, "front", "laugh", tint="amber")
+    s += "".join(f'<g transform="translate({x},{y})"><text class="{p}-ja" x="0" y="0" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="{z}" fill="#ffe2a4" stroke="#2a1008" stroke-width="9" paint-order="stroke" data-layout-ignore="true" opacity="0">¡JA!</text></g>' for x, y, z in ((170, 1200, 84), (450, 1250, 92), (900, 1250, 88), (690, 1200, 76)))
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + ORIJS(p, d) + MOVE(f"{p}k", 200, 640, 0, d, 1330, 1326, .62, .62, "none") + ROCK(f"{p}kc", d) + REMAR(f"{p}kpd", d) + BOGA(f"{p}kv", d)
+    for i, per in ((f"{p}p0", .16), (f"{p}p1", .18), (f"{p}p2", .15), (f"{p}n", .14)): js += FT(f"#{i}-body", {"y": 0}, {"y": -9, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / per)}, 0) + FT(f"#{i}-head", {"rotation": -6, "svgOrigin": "0 40", "y": 0}, {"rotation": 7, "y": -8, "duration": per * 2, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / per / 2)}, 0)
+    js += FT(f"#{p}p0-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -128, "duration": .4, "ease": "back.out(1.6)"}, .3) + FT(f"#{p}p2-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 126, "duration": .4, "ease": "back.out(1.6)"}, .5) + ARMS(f"{p}p1", -20, 20)
+    js += FT(f".{p}-ja", {"opacity": 0, "scale": .4, "transformOrigin": "50% 50%"}, {"opacity": 1, "scale": 1, "duration": .3, "ease": "back.out(2)", "stagger": .3}, .4) + TO(f".{p}-ja", {"opacity": 0, "y": -50, "duration": .5, "stagger": .2}, 1.9)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 38 · «No son para mí»
+def s38():
+    p = "s38"; d = DUR[p]; tq = T(p, 11, 11, -.15)
+    s = BG_ORI(p, "ori_amber", 38, 1160, sun_xy=(970, 700, 58), domes=((200, 420, 280),)) + scrim(p, 740, 1110, .4, "#1a0a06") + glowc(p, 540, 1380, 560, "#ffcf7a", .4, 4, "au") + VIEJO(f"{p}v", p, 540, 2030, 2.5, "front", "calm")
+    s = s.replace(f'<g id="{p}v-aL">', f'<g id="{p}v-aL">{semilla(0, 128, .9)}') + TWINK(p, [(300, 1760, 1.0), (380, 1660, .8), (240, 1650, .9)])
+    html, css = TITLE2(p, "NO SON", "PARA MÍ", 292, 150, "#f6f1de", "#ffcf6e")
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + ORIJS(p, d) + GLOWPULSE(f".{p}-au", d, .25, .5, .8) + VIVO(f"{p}v", d, 1.6, 1.7, (.5, 1.9)) + TALK(f"{p}v", d, max(.1, tq)) + TWJS(p, d) + TIN(f"#{p}-t", tq, d - .28)
+    js += FT(f"#{p}v-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 26, "duration": .6, "ease": "power2.out"}, .15)
+    return wrap(p, s, js, html, css)
+
+# =========================================================== ESCENAS 39–47 · años después: la creciente, las palmas y el viejo en la última canoa
+# ---------------------------------------------------------------- 39 · años después, una noche (las semillas se vuelven palmas mientras anochece)
+def s39():
+    p = "s39"; d = DUR[p]
+    s = BG_ORI(p, "ori_amber", 39, 1130, sun_xy=(220, 760, 76), domes=((860, 440, 300),)) + PLAYA(p, 1500, "ori_amber", 39, 0, grass=False, sand="#4a2a14")
+    s += f'<g class="{p}-nt" opacity="0"><rect width="1080" height="1920" fill="#0a1638" opacity=".78"/>' + stars(p, 39, 90, 900) + '</g>' + f'<g class="{p}-mn" opacity="0">' + moon(p, 860, 640, 66) + '</g>'
+    P = ((150, 1640, .92, 1), (390, 1580, .74, 4), (640, 1570, .7, 6), (900, 1650, .95, 2)); Q = ((270, 1800, .9), (760, 1790, .9), (520, 1700, .7))
+    for k, (x, y, q, sd) in enumerate(P): s += f'<g transform="translate({x},{y})"><g class="{p}-g{k}">{PAL_MOR(p, 0, 0, q, "ori_noche", "mor", 620, sd)}</g></g>'
+    for k, (x, y, q) in enumerate(Q): s += brote(f"{p}b{k}", x, y, q)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + ORIJS(p, d) + MORJS(p, d, deg=2) + "".join(FT(f".{p}-g{k}", {"scale": .02, "svgOrigin": "0 0"}, {"scale": 1, "duration": 1.3, "ease": "power2.out"}, round(.05 + k * .12, 3)) for k in range(4)) + "".join(BROTA(f"{p}b{k}", .25 + k * .2, .8) for k in range(3))
+    js += FT(f".{p}-nt", {"opacity": 0}, {"opacity": 1, "duration": 1.2, "ease": "sine.inOut"}, .45) + FT(f".{p}-mn", {"opacity": 0, "y": 160}, {"opacity": 1, "y": 0, "duration": 1.2, "ease": "sine.out"}, .55) + FT(f"#{p}-sun", {"y": 0}, {"y": 460, "opacity": 0, "duration": 1.0, "ease": "sine.in"}, .15)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 40 · el río se metió en las casas
+def s40():
+    p = "s40"; d = DUR[p]
+    s = BG_ORI(p, "ori_noche", 40, 1120, stars_n=40, domes=((900, 420, 300),)) + CASA(p, 470, 1590, 1.35) + f'<g class="{p}-bk">' + '<g transform="translate(860,1660) rotate(12)"><path d="M-52 -62 L52 -62 L40 22 L-40 22Z" fill="#a8743a"/><path d="M-50 -40 L50 -40 M-46 -16 L46 -16" stroke="#6a4420" stroke-width="5"/></g></g>'
+    s += VEC(f"{p}w", p, 400, 1800, 1.3, 3, "front", "scared", tint="night") + VEC(f"{p}n", p, 620, 1810, 1.5, 4, "front", "scared", tint="night") + LINT(p, 262, 1330, 1.1, 0)
+    s += AGUA(p, 1720, "ori_noche", amp=26, op=.94) + rain(p, 40, 70)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + ORIJS(p, d) + AGUAJS(p, d, amp=110) + FT(f".{p}-ag", {"y": 60}, {"y": -110, "duration": d, "ease": "sine.inOut"}, 0) + LLUVIA(p, d) + FLK(f".{p}-win", d, .72, 1.0, .14, 4) + FLK(f".{p}-lt", d, .5, .85, .13, 6) + FT(f".{p}-bk", {"x": 0, "y": 40}, {"x": 90, "y": -70, "duration": d, "ease": "sine.inOut"}, 0)
+    js += VIVO(f"{p}w", d, 2.4, .8, (.7, 1.6)) + VIVO(f"{p}n", d, 2.6, .7, (1.1,)) + FT(f"#{p}w-aL", {"rotation": 60, "svgOrigin": "0 0"}, {"rotation": 146, "duration": .4, "ease": "back.out(1.4)"}, .02) + FT(f"#{p}n-aL", {"rotation": 10, "svgOrigin": "0 0"}, {"rotation": 70, "duration": .4, "ease": "power2.out"}, .3)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 41 · huyeron en canoas, sin ver la orilla (niebla y faroles)
+def s41():
+    p = "s41"; d = DUR[p]
+    s = BG_ORI(p, "ori_noche", 41, 1100, stars_n=0, domes=(), jungle=False, fog_op=.4)
+    G = (("a", [(2, -90, .92, "side"), (1, 90, .92, "front")], 330, 540, 1290, .72), ("b", [(0, -100, .95, "side"), (3, 70, .92, "front"), (4, 170, 1.1, "front")], 760, 620, 1540, 1.12))
+    for k, (nm, who, x0, x1, y, q) in enumerate(G):
+        sv, (lx, ly) = GCAN(f"{p}{nm}", p, who, 270, "night", True, k); s += sv.replace(f'<g id="{p}{nm}-sc">', f'<g id="{p}{nm}-sc">' + glowc(p, lx, ly, 300, "#ffbf5a", .5, 30 + k, "lt")) .replace('</g></g></g>', '</g></g></g>', 1)
+        s = s[:-len('</g></g>')] + f'<path d="M{lx:.0f} {ly - 60:.0f} L{lx:.0f} -30" stroke="#3a2414" stroke-width="6"/>' + LINT(p, lx, ly, .9, k, "lz") + '</g></g>'
+        if k == 0: s += "".join(bruma(p, x, y_, rx, 100, .55, 50 + j, "br2", "#8aa0c8") for j, (x, y_, rx) in enumerate(((240, 1330, 420), (820, 1300, 460))))
+    s += "".join(bruma(p, x, y_, rx, 120, .5, 60 + j, "br3", "#8aa0c8") for j, (x, y_, rx) in enumerate(((160, 1700, 460), (900, 1740, 480)))) + rain(p, 41, 60)
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + ORIJS(p, d) + LLUVIA(p, d) + FT(f".{p}-br2", {"x": -90}, {"x": 110, "duration": d, "ease": "sine.inOut"}, 0) + FT(f".{p}-br3", {"x": 80}, {"x": -90, "duration": d, "ease": "sine.inOut"}, 0) + FLK(f".{p}-lt", d, .35, .6, .13, 3) + FLK(f".{p}-lz", d, .55, .85, .13, 5)
+    for k, (nm, who, x0, x1, y, q) in enumerate(G):
+        i = f"{p}{nm}"; js += MOVE(i, x1 - 90, x1, 0, d, y, y - 6, q, q) + ROCK(f"{i}c", d, 2.6, 1.1) + REMAR(f"{i}pd", d, -16, 24, .9) + BOGA(f"{i}w0", d, -64, -34, .9, 6) + "".join(VIVO(f"{i}w{n}", d, 3.0, .9, (.6 + n * .3, 2.0 + n * .2)) if n else BLINK(f"{i}w{n}", [.8, 2.1], 26 if who[0][3] == "side" else 0, -2) for n in range(len(who)))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 42 · y asomando del agua, una tras otra, las palmas
+def s42():
+    p = "s42"; d = DUR[p]
+    s = BG_ORI(p, "ori_noche", 42, 1080, stars_n=50, domes=(), jungle=False, fog_op=.4)
+    P = ((820, 1175, .30), (700, 1235, .46), (880, 1330, .70), (640, 1480, 1.0)); T4 = [T(p, 13, 1, -.05), T(p, 13, 4, -.1), T(p, 13, 6, -.1), T(p, 13, 8, -.1)]; order = (3, 2, 1, 0)
+    for k, (x, y, q) in enumerate(P): s += EMERGE(p, k, x, y, q)
+    s += "".join(bruma(p, x, y_, rx, 90, .45, 50 + j, "br2", "#8aa0c8") for j, (x, y_, rx) in enumerate(((880, 1240, 420), (400, 1400, 420))))
+    s += MV(f"{p}k", curiara(f"{p}c", p, VEC(f"{p}w0", p, -110, 62, .95, 0, "side", "calm") + VEC(f"{p}w1", p, 70, 62, .92, 1, "back", "calm"), 290, "night", canalete(f"{p}pd", -30, -132, .7, 10)) + '<path d="M232 -170 L232 -40" stroke="#3a2414" stroke-width="7"/>' + LINT(p, 232, -110, 1.0, 0)) + AGUA(p, 1790, "ori_noche", amp=16)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + ORIJS(p, d) + AGUAJS(p, d) + MORJS(p, d, deg=2) + MOVE(f"{p}k", 230, 330, 0, d, 1720, 1700, 1.15, 1.1) + ROCK(f"{p}c", d, 2) + REMAR(f"{p}pd", d, -14, 22, 1.0) + BOGA(f"{p}w0", d, -60, -34, 1.0) + BLINK(f"{p}w0", [.9, 2.4], 26, -2) + IDLE(f"{p}w1", d, 2, 1.2) + FLK(f".{p}-lt", d, .5, .85, .13, 6)
+    js += FT(f"#{p}w1-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -122, "duration": .4, "ease": "back.out(1.6)"}, round(T4[0] + .25, 3)) + FT(f".{p}-br2", {"x": -80, "opacity": .55}, {"x": 90, "opacity": .2, "duration": d, "ease": "sine.inOut"}, 0) + "".join(ASOMA(p, order[k], t) for k, t in enumerate(T4))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 43 · les marcaron el camino al cerro (la fila de palmas, vista desde lo alto, lleva a tierra firme)
+def s43():
+    p = "s43"; d = DUR[p]
+    s = BG_ORI(p, "ori_madrug", 43, 1080, sun_xy=(560, 1010, 84), domes=((100, 340, 170), (1000, 320, 150)), jungle=False, fog_op=.26) + _dome(560, 1190, 660, 330, "#26304c", "#ffd0a0") + scrim(p, 740, 1090, .5, "#141838")
+    P = ((520, 1235, .22), (640, 1275, .27), (470, 1330, .33), (690, 1395, .42), (390, 1480, .54), (770, 1590, .70), (280, 1720, .88))
+    pts = [(250, 1890), (430, 1740), (640, 1610), (500, 1500), (600, 1400), (560, 1320), (580, 1250), (560, 1190)]
+    s += f'<path class="{p}-ca" d="M250 1890 C420 1760 720 1700 620 1570 C540 1470 660 1420 570 1330 C540 1290 590 1250 560 1190" pathLength="1" stroke="#ffe2a0" stroke-width="13" stroke-linecap="round" fill="none" stroke-dasharray="1 1.2" stroke-dashoffset="1.1" opacity=".55"/>'
+    for k, (x, y, q) in enumerate(P): s += EMERGE(p, k, x, y, q, "ori_madrug", 420, "#ffd98a")
+    for k, (x, y, q) in enumerate(((560, 1560, .36), (590, 1390, .24))): s += MV(f"{p}k{k}", curiara(f"{p}c{k}", p, VEC(f"{p}w{k}a", p, -80, 62, .95, k, "back") + VEC(f"{p}w{k}b", p, 90, 62, .95, k + 1, "back"), 260, "dawn") + LINT(p, 200, -90, 1.2, k))
+    js = CAMAT(p, 560, 1200, 1.0, 1.12, 560, 1200, 540, 1200) + ORIJS(p, d) + MORJS(p, d, deg=2) + "".join(ASOMA(p, 6 - k, .02 + k * .09, .3) for k in range(7)) + FT(f".{p}-ca", {"strokeDashoffset": 1.1}, {"strokeDashoffset": 0, "duration": 1.2, "ease": "sine.inOut"}, .25) + FLK(f".{p}-lt", d, .5, .85, .13, 6)
+    js += MOVE(f"{p}k0", 640, 520, 0, d, 1620, 1490, .4, .32) + MOVE(f"{p}k1", 600, 570, 0, d, 1400, 1290, .24, .18) + ROCK(f"{p}c0", d, 2) + ROCK(f"{p}c1", d, 2)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 44 · el viejo iba en la última canoa
+def s44():
+    p = "s44"; d = DUR[p]
+    s = BG_ORI(p, "ori_madrug", 44, 1120, sun_xy=(880, 1040, 86), domes=((900, 520, 260),), jungle=False) + scrim(p, 740, 1090, .5, "#141838")
+    s += PAL_MOR(p, 130, 1420, .62, "ori_madrug", h=520, seed=3) + PAL_MOR(p, 560, 1300, .4, "ori_madrug", h=520, seed=5) + PAL_MOR(p, 760, 1240, .28, "ori_madrug", h=520, seed=7)
+    for k, (x, y, q) in enumerate(((880, 1290, .34), (690, 1380, .5))): s += MV(f"{p}g{k}", curiara(f"{p}gc{k}", p, VEC(f"{p}g{k}a", p, -80, 62, .95, k + 2, "back") + VEC(f"{p}g{k}b", p, 90, 62, .95, k, "back"), 260, "dawn") + LINT(p, 200, -90, 1.1, 2 + k))
+    s += ESTELA(p, 400, 1690, 560, col="#ffe0c8") + VCAN(f"{p}k", p, "front", "calm", tint="dawn", lamp=True, k=1) + AGUA(p, 1760, "ori_madrug", amp=14)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + ORIJS(p, d) + AGUAJS(p, d) + MORJS(p, d) + MOVE(f"{p}g0", 850, 890, 0, d, 1290, 1274, .34, .3) + MOVE(f"{p}g1", 640, 730, 0, d, 1390, 1362, .52, .46) + ROCK(f"{p}gc0", d, 2) + ROCK(f"{p}gc1", d, 2)
+    js += MOVE(f"{p}k", 330, 440, 0, d, 1650, 1642, 1.35, 1.35) + ROCK(f"{p}kc", d) + REMAR(f"{p}kpd", d, -14, 18, 1.3) + BOGA(f"{p}kv", d, -56, -30, 1.3, 4) + BLINK(f"{p}kv", [.7, 2.0]) + FT(f".{p}-es", {"x": -60}, {"x": 60, "duration": d, "ease": "none"}, 0) + FLK(f".{p}-lt", d, .5, .85, .13, 6)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 45 · lanzando semillas hacia atrás (de cerca, ya amanece)
+def s45():
+    p = "s45"; d = DUR[p]
+    s = BG_ORI(p, "ori_oro", 45, 1140, sun_xy=(830, 760, 90), domes=((180, 420, 280),), jungle=True) + scrim(p, 740, 1110, .45, "#2a1c28") + PAL_MOR(p, 130, 1500, .62, "ori_oro", h=520, seed=3) + PAL_MOR(p, 960, 1480, .56, "ori_oro", h=520, seed=5)
+    s += VCAN(f"{p}k", p, "front", "calm", basket=True) + AGUA(p, 1770, "ori_oro", amp=14)
+    s += RINGS_SVG(p, 150, 1700, 2, "#fff3d0", "ra", 4) + RINGS_SVG(p, 260, 1640, 2, "#fff3d0", "rb", 4)
+    s += "".join(f'<g class="{p}-sx{k}" opacity="0"><g transform="translate(420,1230)">{semilla(0, 0, 1.25)}</g></g>' for k in range(3))
+    T0 = (.35, 1.05, 1.75); tg = ((150, 1700), (260, 1640), (90, 1650))
+    js = CAMAT(p, 500, 1420, 1.0, 1.1, 500, 1420) + ORIJS(p, d) + AGUAJS(p, d) + MORJS(p, d) + MOVE(f"{p}k", 560, 610, 0, d, 1630, 1626, 1.62, 1.62) + ROCK(f"{p}kc", d) + REMAR(f"{p}kpd", d, -10, 12, 1.4) + VIVO(f"{p}kv", d, 1.6, 1.4, (.6, 1.9)) + ARMS(f"{p}kv", 20, -46)
+    for k, t in enumerate(T0):
+        js += FT(f"#{p}kv-aL", {"rotation": 20, "svgOrigin": "0 0"}, {"rotation": 162, "duration": .24, "ease": "power2.in", "immediateRender": k == 0}, round(t - .18, 3)) + TO(f"#{p}kv-aL", {"rotation": 20, "duration": .28, "ease": "sine.out"}, round(t + .18, 3))
+        js += SET(f".{p}-sx{k}", {"opacity": 1}, t) + LANZA(f".{p}-sx{k}", t, tg[k][0] - 420, tg[k][1] - 1230, 240, .66, 0) + SET(f".{p}-sx{k}", {"opacity": 0}, round(t + .66, 3))
+    js += RINGS_JS(p, 150, 1700, T0[0] + .64, 2, .25, 1.2, 3, .8, "ra", 1.0) + RINGS_JS(p, 260, 1640, T0[1] + .64, 2, .25, 1.2, 3, .8, "rb", 1.0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 46 · y tú… ¿qué estás sembrando para los que vienen detrás? (una semilla que brota en la mano abierta)
+def s46():
+    p = "s46"; d = DUR[p]
+    s = BG_ORI(p, "ori_oro", 46, 1180, sun_xy=(200, 780, 80), domes=((860, 440, 300),)) + scrim(p, 740, 1110, .45, "#2a1c28") + glowc(p, 540, 1560, 520, "#ffe8a0", .6, 4, "au")
+    s += palma(f"{p}m", 560, 1990, 1.75, 0, "#a06a45", "#6a4028") + brote(f"{p}b", 550, 1800, 2.3) + semilla(550, 1810, 2.0, 12) + TWINK(p, [(330, 1420, 1.1), (780, 1380, 1.3), (300, 1640, .9), (820, 1600, 1.0)])
+    html, css = TITLE2(p, "¿QUÉ ESTÁS", "SEMBRANDO?", 292, 142, "#f6f1de", "#ffcf6e")
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + ORIJS(p, d) + GLOWPULSE(f".{p}-au", d, .35, .7, .9) + BROTA(f"{p}b", .7, 1.3) + TWJS(p, d, t0=.8) + FT(f"#{p}m", {"y": 40}, {"y": 0, "duration": .6, "ease": "power2.out"}, 0) + TIN(f"#{p}-t", T(p, 15, 2, -.1), d - .5)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 47 · tarjeta final (insignia; cae una semilla de moriche y brota; la pantalla se funde a negro)
+def s47():
+    p = "s47"; d = DUR[p]
+    s = BG_ORI(p, "ori_noche", 47, 1420, stars_n=140, domes=((160, 420, 230), (930, 420, 260))) + PLAYA(p, 1640, "ori_noche", 47, 0) + glowc(p, 540, 1600, 460, "#ffe08a", 0, 4, "au") + BADGE(p, 540, 654, .36)
+    s += f'<g class="{p}-sm"><g transform="translate(540,1690)"><g id="{p}-sr">{semilla(0, 0, 1.6)}</g></g></g>' + brote(f"{p}b", 540, 1690, 1.75) + TWINK(p, [(390, 1500, 1.0), (700, 1460, 1.2), (430, 1390, .8), (660, 1600, .9)])
+    html = (f'<div id="{p}-top"><span>¿QUÉ ESTÁS SEMBRANDO?</span></div><div id="{p}-name"><span class="n">SUSURROS DEL PUEBLO</span><span class="t">Leyendas y mitos de Latinoamérica</span></div><div id="{p}-black"></div>')
+    css = (TITLE_CSS(f"#{p}-top", 330, 52, "#ffd98a") + TITLE_CSS(f"#{p}-name", 1110, 92) +
+           f' #{p}-name {{ line-height:1.18; }} #{p}-name .t {{ font-size:34px; font-weight:400; letter-spacing:.2em; text-transform:uppercase; margin-top:12px; color:#c8d4ea; }} #{p}-black {{ position:absolute; inset:0; background:#000; opacity:0; }}')
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + ORIJS(p, d) + SWAY(f".{p}-gr", 1.4, d, "540 1935")
+    js += FT(f".{p}-sm", {"y": -420, "opacity": 0}, {"y": 0, "opacity": 1, "duration": .7, "ease": "bounce.out"}, 1.0) + FT(f"#{p}-sr", {"rotation": -200, "svgOrigin": "0 0"}, {"rotation": 14, "duration": .7, "ease": "power1.out"}, 1.0)
+    js += BROTA(f"{p}b", 1.95, 1.6) + FT(f".{p}-au", {"opacity": 0}, {"opacity": .6, "duration": 1.0, "ease": "sine.out"}, 1.9) + TWJS(p, d, t0=2.3)
+    js += FT(f"#{p}-badge", {"opacity": 0, "scale": .85, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .9, "ease": "power2.out"}, .2)
+    js += FT(f"#{p}-top", {"opacity": 0, "y": 16}, {"opacity": 1, "y": 0, "duration": .6, "ease": "power2.out"}, .7) + FT(f"#{p}-name", {"opacity": 0, "y": 24}, {"opacity": 1, "y": 0, "duration": .8, "ease": "power2.out"}, .9)
+    js += TO(f"#{p}-black", {"opacity": 1, "duration": 2.0, "ease": "power1.in"}, round(d - 2.0, 3))
+    return wrap(p, s, js, html, css, fade=False)
 
 # ==== FIN ESCENAS ====
 def _stub(sid):
