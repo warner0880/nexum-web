@@ -1798,6 +1798,38 @@ def ONDAS(p, cx, cy, t0, n=4, col=None, w=7, gap=.3, dur=1.3, sc=7, op=.8, ang=7
     """ondas de sonido hacia los dos lados desde (cx,cy) → (svg, js)"""
     a, ja = WAVES(p, cx, cy, t0, n, 1, "wv", col or ENF, w, gap, dur, sc, op, ang, r0); b, jb = WAVES(p, cx, cy, t0, n, -1, "wx", col or ENF, w, gap, dur, sc, op, ang, r0)
     return a + b, ja + jb
+
+def VEC(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """el vecino enfermo (y luego sano): camisa de dormir gris verdosa, sin bigote"""
+    return person(i, p, x, y, s, "man", face, state, hat=False, skin="#b9825f", hair="#3a261a", shirt="#c3cfc4", pants="#7a8478", mustache=False, flip=flip, tint=tint, **kw)
+
+def cama_vacia(i, p, x, y, s=1.0, **kw):
+    """la cama del kit sin nadie (la cobija corrida)"""
+    g = cama(i, p, x, y, s, **kw); a = g.index(f'<g id="{i}-head">'); b = g.index(f'<g id="{i}-cov">'); return g[:a] + g[b:]
+
+def cortina(p, x, y, w, h, cls="cu", col="#f3ecdc", flip=1, k=5):
+    """cortina de tela clara colgada en (x,y) (esquina superior); .{p}-{cls} se mece con skewX desde arriba"""
+    d = f"M0 0 L{w} 0 " + f"C{w * 1.08:.0f} {h * .35:.0f} {w * .86:.0f} {h * .7:.0f} {w * 1.02:.0f} {h} " + " ".join(f"Q{w * (1 - (q + .5) / k):.0f} {h + (26 if q % 2 else -10)} {w * (1 - (q + 1) / k):.0f} {h}" for q in range(k)) + f" C{-w * .12:.0f} {h * .66:.0f} {w * .08:.0f} {h * .3:.0f} 0 0Z"
+    return (f'<g transform="translate({x},{y}) scale({flip},1)"><g class="{p}-{cls}"><path d="{d}" fill="{col}"/>' + "".join(f'<path d="M{w * (q + .7) / k:.0f} 6 C{w * (q + .9) / k:.0f} {h * .35:.0f} {w * (q + .5) / k:.0f} {h * .7:.0f} {w * (q + .8) / k:.0f} {h - 6}" stroke="#000" stroke-opacity=".12" stroke-width="{max(6, w // 16)}" fill="none"/>' for q in range(k)) + '</g></g>')
+def CORTJS(p, d, cls="cu", a=-3, b=14, per=.9): return FT(f".{p}-{cls}", {"skewX": a, "scaleX": 1, "svgOrigin": "0 0"}, {"skewX": b, "scaleX": 1.1, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per))}, 0)
+
+def SOPLO(p, x, y, col="#e6ecf6", cls="so", n=3, flip=1, op=.6):
+    """aliento o soplo: volutas que salen de la boca hacia el lado `flip` (.{p}-{cls})"""
+    return "".join(f'<path class="{p}-{cls}" d="M{x} {y + q * 16 - 14} q{flip * 50} {-16 + q * 10} {flip * 96} {-4 + q * 12} q{flip * 30} 8 {flip * 26} 24" pathLength="1" stroke-dasharray="1 1.2" stroke-dashoffset="1.1" stroke="{col}" stroke-width="{11 - q * 2}" fill="none" stroke-linecap="round" opacity="{op}"/>' for q in range(n))
+def SOPLOJS(p, t, cls="so", dur=.5, hold=.25): return FT(f".{p}-{cls}", {"strokeDashoffset": 1.1}, {"strokeDashoffset": 0, "duration": dur, "stagger": .07, "ease": "power2.out"}, round(t, 3)) + TO(f".{p}-{cls}", {"opacity": 0, "x": 50, "duration": .45, "ease": "power1.in"}, round(t + dur + hold, 3))
+
+_ROSARIO = '<g transform="translate(0,-122)"><path d="M-12 0 C-26 44 -8 74 0 84 C8 74 26 44 12 0" stroke="#e8d8a0" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round" fill="none"/><path d="M0 84 L0 118 M-11 96 L11 96" stroke="#e8d8a0" stroke-width="6" stroke-linecap="round"/></g>'
+AMURO = ("#4c3423", "#24160e")       # muro ámbar de la alcoba de la minihistoria
+
+def VENTANA_FUERA(p, i, state="calm", pal="amber", closed=.14, face="front", w=430, h=660, by=1590, look=0, fy=1880, s=2.25, enf=.2, k=20):
+    """la ventana del hombre de La Candelaria vista desde la calle, en primer plano, con él adentro (rig {i}), y la luz enferma del Carretón en la cara"""
+    wall, zoc, frame, roof, tile, door, leaf, iron = CAS[pal][1]
+    g = defs(p, "amber") + f'<rect width="1080" height="1920" fill="{wall}"/><rect y="1700" width="1080" height="230" fill="{zoc}"/><rect y="1692" width="1080" height="10" fill="#000" opacity=".25"/>'
+    r = R(31); g += "".join(f'<path d="M{r.randint(0, 1000)} {r.randint(120, 1600)} q{r.randint(14, 40)} {r.randint(-14, 14)} {r.randint(50, 110)} {r.randint(-8, 8)}" stroke="#000" stroke-opacity=".12" stroke-width="{r.randint(3, 7)}" fill="none" stroke-linecap="round"/>' for _ in range(24))
+    g += f'<path d="M-30 150 L1110 150 L1110 -20 L-30 -20Z" fill="{roof}"/>' + "".join(f'<path d="M{x} -20 L{x} 150" stroke="{tile}" stroke-width="22" stroke-linecap="round" opacity=".8"/>' for x in range(6, 1090, 48)) + '<rect y="148" width="1080" height="34" fill="#000" opacity=".35"/>'
+    inner = f'<rect x="{540 - w / 2}" y="{by - h}" width="{w}" height="{h}" fill="#7a5234"/>' + glowc(p, 620, by - h * .62, 330, "#ffc46a", .5, k + 1, "vl") + MV(i, CUR(i, p, 0, 0, 1.0, face, state, None, look=look, shadow=False)) + f'<rect class="{p}-en" x="{540 - w / 2}" y="{by - h}" width="{w}" height="{h}" fill="{ENF}" opacity="{enf}"/>'
+    g += reja(f"{i}w", 540, by, w, h, 0, "#ffb347", inner, frame, iron, closed, 5, leaf)
+    return g + glowc(p, 60, 1700, 820, ENF, .4, k, "gf"), PLACE(i, 540, fy, s) + FLK(f".{p}-en", DUR[p], enf * .6, enf * 1.25, .15, 4) + FLK(f".{p}-gf", DUR[p], .26, .46, .15, 6)
 # =========================================================== ESCENAS 1–11 · el gancho, el nombre, Puerto Cabello y Eustaquio
 # ---------------------------------------------------------------- 1 · una carreta sin caballos acaba de… (rueda sola y frena)
 def s01():
@@ -1978,7 +2010,7 @@ def s17():
     s += f'<g id="{p}-mn">' + mano_arriba(540, 1910, 1.3, 1, "#7a5038", "#3f2618").replace("#cfc8b8", "#a89c80") + '</g>'
     html, css, jn = ETI(p, "NADIE BAJÓ", 292, 156, "#cfd8ea", .15, d - .5)
     js = CAM(p, 1.0, 1.05, 0, 0, 0, 20) + FT(f".{p}-wisp", {"x": -40}, {"x": 40, "duration": d, "ease": "none"}, 0) + jn + FLAMES(f"{p}t", d) + FLK(f".{p}-gl", d, .25, .45, .14, 4) + FGLOW(p, d)
-    for q, (k, x, sc, fl) in enumerate(figs): js += MOVE(f"{p}{k}", x, x + (-50, 10, 70)[q], .5 + q * .1, 1.7, 1142, 1300, sc, sc * .86, "power1.in")
+    for q, (k, x, sc, fl) in enumerate(figs): js += MOVE(f"{p}{k}", x, x + (-50, 10, 70)[q], .5 + q * .1, 1.9, 1142, 1142, sc, sc * .8, "power1.in") + TO(f"#{p}{k}-mv", {"opacity": 0, "duration": .5, "ease": "power1.in"}, 1.15 + q * .1)
     js += FT(f"#{p}-mn", {"y": 260}, {"y": 0, "duration": .7, "ease": "power2.out"}, 0) + TO(f"#{p}-mn", {"y": 320, "duration": .6, "ease": "power2.in"}, 1.15)
     return wrap(p, s, js, html, css)
 
@@ -2048,7 +2080,7 @@ def s24():
     p = "s24"; d = DUR[p]
     s = defs(p, "madrug") + sky(p, "madrug") + stars(p, 24, 60, 700) + glowc(p, 540, 1250, 860, ENF, .5, 2, "gf")
     B = ((230, 1660, 2.3, 2, 3), (890, 1665, 2.3, -3, 5), (560, 1500, 2.4, 3, 1), (60, 1440, 2.2, -5, 4), (1040, 1430, 2.2, 5, 0), (300, 1270, 2.3, 4, 2), (850, 1250, 2.3, -6, 3), (560, 1100, 2.2, 3, 4))
-    s += "".join(bulto(x, y, sc, ro, c, None, f"{p}b{k}") for k, (x, y, sc, ro, c) in enumerate(B)) + f'<rect x="-20" y="1700" width="1120" height="90" fill="{WOOD2}"/><rect x="-20" y="1810" width="1120" height="120" fill="{WOOD}"/><rect x="-20" y="1770" width="1120" height="20" fill="#000" opacity=".3"/><rect x="70" y="1560" width="70" height="380" fill="{WOOD}"/><rect x="930" y="1560" width="70" height="380" fill="{WOOD}"/>'
+    s += "".join(bulto(x, y, sc, ro, c, None, f"{p}b{k}") for k, (x, y, sc, ro, c) in enumerate(B)) + f'<rect x="-20" y="1690" width="1120" height="250" fill="#0c0805"/><rect x="-20" y="1700" width="1120" height="90" fill="{WOOD2}"/><rect x="-20" y="1810" width="1120" height="120" fill="{WOOD}"/><rect x="-20" y="1770" width="1120" height="20" fill="#000" opacity=".3"/><rect x="70" y="1560" width="70" height="380" fill="{WOOD}"/><rect x="930" y="1560" width="70" height="380" fill="{WOOD}"/>'
     s += scrim(p, 740, 1110, .5, "#0c0a06") + POLVO(p, 520, 900, 4, "#d8e0a8", "va", 60, 9, .3)
     js = CAM(p, 1.0, 1.08, 0, 0, 0, 10) + FLK(f".{p}-gf", d, .34, .6, .14, 5) + FT(f".{p}-va", {"opacity": 0, "y": 40}, {"opacity": .45, "y": -90, "duration": 1.2, "stagger": .1, "ease": "sine.out"}, .1)
     for k in range(len(B)): js += FT(f"#{p}b{k}", {"scaleY": 1, "y": 0, "transformOrigin": "50% 100%"}, {"scaleY": 1.09, "y": -5, "duration": .42, "ease": "sine.inOut", "yoyo": True, "repeat": 4}, round(k * .09, 3))
@@ -2065,6 +2097,239 @@ def s25():
     js += PLACE(f"{p}g", 330, 1760, 1.35) + TO(f"#{p}g-mv", {"x": 1240, "duration": 1.0, "ease": "power2.in"}, 1.05) + "".join(FT(f"#{p}g-{l}", {"rotation": a, "svgOrigin": "0 0"}, {"rotation": -a, "duration": .15, "ease": "sine.inOut", "yoyo": True, "repeat": 8}, 1.05) for l, a in (("lf", -30), ("lb", 30))) + FT(f"#{p}g-head", {"rotation": -6, "svgOrigin": "0 0"}, {"rotation": 10, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, 0)
     for c in ("mt", "mu"): js += "".join(FT(f".{p}-{c}{k}", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": (-62, 48, 74)[k], "duration": .9, "ease": "power2.in"}, .95 + k * .1 + (.15 if c == "mu" else 0)) for k in range(3)) + FT(f".{p}-{c}g", {"opacity": 0}, {"opacity": 1, "duration": .8}, 1.0)
     return wrap(p, s, js, html, css)
+# =========================================================== ESCENAS 26–37 · cómo se le teme, y la minihistoria de La Candelaria (hasta que se asoma)
+# ---------------------------------------------------------------- 26 · si pasa de largo, respira (la luz enferma barre el cuarto y sigue)
+def s26():
+    p = "s26"; d = DUR[p]
+    s = ALCOBA(p, wx=740, wy=1590, ww=380, wh=520, cross=False)
+    s += "".join(f'<path class="{p}-bx{k}" d="M{x} 1744 L{x + 34} 1744 L{x + 60} 1920 L{x - 30} 1920Z" fill="{ENF2}" opacity="0" filter="url(#{p}-soft)"/>' for k, x in enumerate((620, 700, 780, 860)))
+    s += MV(f"{p}e", person(f"{p}e", p, 0, 0, 1.0, "woman", "front", "scared", hat=False, skin="#b9825a", hair="#1a1410", shirt="#e8dcc6", skirt="#4a5a6a", hairstyle="braid", tint="night")) + SOPLO(p, 330, 1420, "#dfe8f4", "so", 3, 1, .6)
+    ts = T(p, 9, 4, -.05)
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + PLACE(f"{p}e", 290, 1800, 1.75) + FT(f".{p}-sl", {"opacity": .3}, {"opacity": .95, "duration": .55, "ease": "sine.in"}, 0) + TO(f".{p}-sl", {"opacity": .06, "duration": .8, "ease": "sine.out"}, .75) + FT(f".{p}-ry", {"opacity": .1, "x": -160}, {"opacity": .55, "x": 0, "duration": .55, "ease": "none"}, 0) + TO(f".{p}-ry", {"opacity": .02, "x": 200, "duration": .8, "ease": "none"}, .58) + FT(f".{p}-wg", {"opacity": .3}, {"opacity": .1, "duration": .9}, .7)
+    for k in range(4): js += FT(f".{p}-bx{k}", {"opacity": 0, "x": -120}, {"opacity": .5, "x": 60, "duration": .5, "ease": "none", "yoyo": True, "repeat": 1}, round(.05 + k * .12, 3))
+    js += FT(f"#{p}e-body", {"y": 0}, {"y": -9, "duration": .4, "ease": "sine.out"}, round(ts - .4, 3)) + TO(f"#{p}e-body", {"y": 7, "duration": .6, "ease": "sine.inOut"}, ts) + SOPLOJS(p, ts) + BLINK(f"{p}e", [.4, ts + .1])
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 27 · si se detiene frente a una casa…
+def s27():
+    p = "s27"; d = DUR[p]; ts = 1.25
+    s = CALLE_F(p, "noche", 27, 1480, [dict(x=-220, w=560, v=2, plan="VV"), dict(x=340, w=460, v=0, plan="P"), dict(x=800, w=560, v=1, plan="VV")], None)
+    s += MV(f"{p}c", carreton(f"{p}c", p)) + POLVO(p, 420, 1770, 4)
+    html, css, jn = ETI(p, "SI SE DETIENE…", 292, 134, ENF, T(p, 9, 5, .1), d - .5)
+    js = CAM(p, 1.0, 1.12, 0, -10, 0, -10) + CALLEJS(p, d) + jn + ROLL(f"{p}c", -300, 330, 0, ts, 1780, 1.05, "power2.out") + BUMP(f"{p}c", ts, 5, .3) + STRAPS(f"{p}c", d, 14, .5) + GWFLK(p, d, .24, .46) + POLVOJS(p, ts - .2) + SHAKE(p, ts, 7, 4, .05)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 28 · alguien ahí adentro no verá el amanecer (la vela se apaga sola)
+def s28():
+    p = "s28"; d = DUR[p]; to = T(p, 9, 18, .05)
+    s = ALCOBA(p, wx=560, wy=1420, ww=360, wh=340, cross=False, rayop=0) + cama(f"{p}b", p, 420, 1800, 1.2, "otro", "#4a5a52", "#cfc8b4") + f'<rect x="830" y="1640" width="170" height="24" rx="5" fill="#3a2617"/><path d="M850 1660 L840 1810 M980 1660 L990 1810" stroke="#2c1c11" stroke-width="18" stroke-linecap="round"/>' + candela(f"{p}v", p, 915, 1640, 1.4)
+    s += f'<rect id="{p}-dk" width="1080" height="1920" fill="#02040a" opacity="0"/>'
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + ALCJS(p, d, .55, .95) + CFLICK(f"{p}v", to - .1) + FT(f"#{p}b-cov", {"scaleY": 1, "transformOrigin": "50% 100%"}, {"scaleY": 1.05, "duration": .8, "ease": "sine.inOut", "yoyo": True, "repeat": 1}, 0)
+    js += TO(f"#{p}v-fl", {"opacity": 0, "scaleY": .2, "duration": .16, "ease": "power2.in"}, to) + TO(f"#{p}v-lg", {"opacity": 0, "duration": .22}, to) + FT(f"#{p}v-sm", {"opacity": 0, "y": 0}, {"opacity": .7, "y": -26, "duration": .5, "ease": "power1.out"}, to + .08) + TO(f"#{p}-dk", {"opacity": .55, "duration": .45, "ease": "power2.out"}, to)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 29 · por eso los viejos apagaban la luz
+def s29():
+    p = "s29"; d = DUR[p]; to = T(p, 10, 4, .12)
+    s = ALCOBA(p, wall=("#40321f", "#1e150c"), wx=820, wy=1330, ww=300, wh=300, cross=False, slits=False, lop=.12) + f'<rect x="540" y="1540" width="420" height="30" rx="6" fill="#4a321e"/><path d="M580 1566 L566 1820 M920 1566 L934 1820" stroke="#33210f" stroke-width="24" stroke-linecap="round"/>' + candela(f"{p}v", p, 640, 1540, 1.7)
+    s += MV(f"{p}e", VIEJOC(f"{p}e", p, 0, 0, 1.0, "side", "calm")) + SOPLO(p, 470, 1352, "#e6ecf6", "so", 3, 1, .7) + f'<circle class="{p}-lz" cx="640" cy="1400" r="720" fill="url(#{p}-lamp)" opacity=".32"/><rect id="{p}-dk" width="1080" height="1920" fill="#02040c" opacity="0"/>'
+    html, css, jn = ETI(p, "APAGABAN LA LUZ", 292, 118, "#ffe0a8", .1, d - .5)
+    js = CAM(p, 1.0, 1.07, 0, 0, 0, 0) + jn + PLACE(f"{p}e", 340, 1820, 1.75) + CFLICK(f"{p}v", to) + FT(f"#{p}e-head", {"rotation": -4, "svgOrigin": "0 40"}, {"rotation": 9, "duration": .3, "ease": "power2.out"}, to - .3) + SOPLOJS(p, to - .16, dur=.3, hold=.1)
+    js += TO(f"#{p}v-fl", {"opacity": 0, "scaleX": 1.6, "duration": .14, "ease": "power2.in"}, to + .06) + TO(f"#{p}v-lg", {"opacity": 0, "duration": .2}, to + .06) + TO(f".{p}-lz", {"opacity": 0, "duration": .25}, to + .06) + FT(f"#{p}v-sm", {"opacity": 0, "y": 0}, {"opacity": .7, "y": -26, "duration": .5, "ease": "power1.out"}, to + .14) + TO(f"#{p}-dk", {"opacity": .6, "duration": .35, "ease": "power2.out"}, to + .06)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 30 · se persignaban y rezaban
+def s30():
+    p = "s30"; d = DUR[p]
+    s = ALCOBA(p, wx=540, wy=1330, ww=320, wh=300, cross=False, lop=.4, rayop=.2) + '<path d="M540 470 L540 760 M446 566 L634 566" stroke="#5a4430" stroke-width="26" stroke-linecap="round"/>'
+    s += MV(f"{p}a", VIEJOC(f"{p}a", p, 0, 0, 1.0, "front", "scared", "night")) + MV(f"{p}b", VIEJA(f"{p}b", p, 0, 0, 1.0, "front", "scared", "night", bext=_ROSARIO)) + MV(f"{p}k", person(f"{p}k", p, 0, 0, 1.0, "kid", "front", "scared", hat=False, skin="#b9825a", hair="#1a1410", shirt="#d8cdb0", pants="#4a4a58", tint="night"))
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + ALCJS(p, d, .2, .5) + PLACE(f"{p}a", 270, 1800, 1.65) + PLACE(f"{p}b", 800, 1800, 1.6) + PLACE(f"{p}k", 540, 1830, 1.35) + BLINK(f"{p}a", [.5, 1.5]) + BLINK(f"{p}b", [.9]) + BLINK(f"{p}k", [1.2])
+    js += FT(f"#{p}a-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 158, "duration": .3, "ease": "power2.out"}, .05) + "".join(TO(f"#{p}a-aR", {"rotation": r, "duration": .24, "ease": "sine.inOut"}, round(.42 + q * .28, 3)) for q, r in enumerate((40, 96, 62, 34)))
+    js += FT(f"#{p}b-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -34, "duration": .4, "ease": "power2.out"}, .1) + FT(f"#{p}b-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 34, "duration": .4, "ease": "power2.out"}, .1) + FT(f"#{p}b-head", {"rotation": 0, "y": 0, "svgOrigin": "0 40"}, {"rotation": 4, "y": 6, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, .3)
+    js += FT(f"#{p}k-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -30, "duration": .4, "ease": "power2.out"}, .2) + FT(f"#{p}k-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 30, "duration": .4, "ease": "power2.out"}, .2)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 31 · y nadie miraba (la calle entera se cierra)
+def s31():
+    p = "s31"; d = DUR[p]
+    s = CALLE_F(p, "noche", 31, 1500, [dict(x=-60, w=600, v=0, plan="VV", lit=(0, 1), wh=400, ww=210), dict(x=540, w=640, v=2, plan="VV", lit=(0, 1), wh=400, ww=210)], None) + glowc(p, -60, 1700, 700, ENF, .5, 2, "gf") + NIEBLAS(p, 4, 31, 1600, 1860, .32, "#b8c890", (260, 420))
+    html, css, jn = ETI(p, "NADIE MIRABA", 292, 140, "#f6f1de", .28, d - .5)
+    js = CAM(p, 1.0, 1.07, 0, 0, 0, 0) + CALLEJS(p, d) + NIEBLASJS(p, d, amp=80) + jn + FLK(f".{p}-gf", d, .3, .55, .14, 5)
+    for q, i in enumerate((f"{p}av0", f"{p}av1", f"{p}bv0", f"{p}bv1")): js += POSTIGOS(i, .05 + q * .13, .24, .16, 1.0, "power3.in") + TO(f"#{i}-in", {"opacity": 0, "duration": .1}, round(.24 + q * .13, 3))
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 32 · tarjeta MINIHISTORIA (ámbar)
+def s32():
+    p = "s32"; d = DUR[p]
+    s = CALLE_F(p, "amber", 32, 1500, [dict(x=-60, w=600, v=0, plan="VP", lit=(0,), closed=.4), dict(x=540, w=640, v=1, plan="PV")], None) + DARK(.3, "#120a05") + glowc(p, 540, 1200, 620, "#ffb347", .34, 1, "gl")
+    s += BADGE(p, 540, 560, .3)
+    html = f'<div id="{p}-title"><span class="a">MINIHISTORIA</span></div>'; css = TITLE_CSS(f"#{p}-title", 1060, 118, "#ffd27a")
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + CALLEJS(p, d) + FLK(f".{p}-gl", d, .24, .4, .14, 29)
+    js += FT(f"#{p}-badge", {"opacity": 0, "scale": .8, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .35, "ease": "power2.out"}, .04)
+    js += FT(f"#{p}-title", {"opacity": 0, "y": 26, "scale": .94}, {"opacity": 1, "y": 0, "scale": 1, "duration": .3, "ease": "back.out(1.5)"}, .03) + TO(f"#{p}-title", {"opacity": 0, "duration": .18}, round(d - .25, 3))
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 33 · un hombre de La Candelaria, en Caracas (vuelve a su casa con un farol)
+def s33():
+    p = "s33"; d = DUR[p]
+    s = CALLE_F(p, "amber", 33, 1500, [dict(x=-300, w=560, v=0, plan="VV", lit=(1,), closed=.5), dict(x=820, w=560, v=1, plan="VV", lit=(0,), closed=.5)], (170, 600, 56), h=560) + iglesia_cand(p, 540, 1506, .84)
+    s += "".join(f'<g transform="translate({x},1512)"><path d="M0 0 L0 -250" stroke="#160d08" stroke-width="13"/><path d="M-22 -250 L22 -250 L16 -316 L-16 -316Z" fill="#ffd98a"/><path d="M-26 -316 L0 -346 L26 -316Z" fill="#160d08"/></g>' + glowc(p, x, 1230, 190, "#ffb347", .5, k, "fa") for k, x in ((3, 250), (4, 830)))
+    s += MV(f"{p}e", CUR(f"{p}e", p, 0, 0, 1.0, "side", "calm", "amber", hold=f'<g transform="translate(46,-116) scale(.58)">{farolito(p, f"{p}f", 0, 0, 1.0, "#ffb347", 6, "fg", True, "#ffe0a0")}</g>'))
+    html, css, jn = ETI(p, "LA CANDELARIA", 292, 136, "#ffd27a", .3, d - .5)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + CALLEJS(p, d) + jn + MOVE(f"{p}e", 200, 420, 0, d, 1760, 1760, 1.45, 1.45) + LEGS(f"{p}e", d, .62, 18, 0, ("aL",)) + FLK(f".{p}-fa", d, .4, .6, .16, 5) + FLK(f".{p}-fg", d, .45, .65, .15, 7) + FT(f"#{p}f", {"rotation": -8, "svgOrigin": "0 0"}, {"rotation": 8, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": 5}, 0)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 34 · sí miró (un ojo en la rendija)
+def s34():
+    p = "s34"; d = DUR[p]
+    s = defs(p, "amber") + '<rect width="1080" height="1920" fill="#3a2616"/>' + "".join(f'<rect x="{x}" y="-20" width="186" height="1960" fill="{c}"/><path d="M{x + 40} 60 q22 {h} -6 1700 M{x + 120} 20 q-18 900 10 1840" stroke="#000" stroke-opacity=".2" stroke-width="5" fill="none"/>' for x, c, h in ((-20, "#5a3c24", 700), (172, "#4e3420", 900), (690, "#543822", 800), (882, "#5a3c24", 600)))
+    s += '<rect x="360" y="-20" width="326" height="1960" fill="#120a06"/><rect x="336" y="-20" width="30" height="1960" fill="#24160c"/><rect x="684" y="-20" width="26" height="1960" fill="#24160c"/>' + f'<clipPath id="{p}-cp"><rect x="366" y="-20" width="320" height="1960"/></clipPath><g clip-path="url(#{p}-cp)"><path d="M250 900 C330 720 720 720 820 900 L820 1960 L250 1960Z" fill="#c99470"/><path d="M250 1040 C340 1000 720 1000 820 1040 L820 900 L250 900Z" fill="#000" opacity=".1"/><path d="M640 860 Q600 1400 650 1960 L820 1960 L820 860Z" fill="#000" opacity=".1"/><path d="M250 900 C330 640 720 640 820 900 C720 790 340 790 250 900Z" fill="#2a1c14"/>'
+    s += f'<g id="{p}-br"><path d="M388 1180 Q520 1100 670 1170" stroke="#2a1c14" stroke-width="36" fill="none" stroke-linecap="round"/></g><ellipse cx="530" cy="1350" rx="150" ry="112" fill="#a06a4a" opacity=".6"/><g id="{p}-ey"><path d="M392 1350 Q530 1220 668 1350 Q530 1466 392 1350Z" fill="#fbf4e2"/><g id="{p}-pu"><circle cx="530" cy="1346" r="56" fill="#5a3a1c"/><circle cx="530" cy="1346" r="30" fill="#140c06"/><circle cx="512" cy="1326" r="12" fill="{ENF2}"/><circle cx="546" cy="1362" r="6" fill="{ENF2}" opacity=".8"/></g><path d="M392 1350 Q530 1220 668 1350" stroke="#2a1a10" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M392 1350 Q530 1466 668 1350" stroke="#7a4a30" stroke-width="7" fill="none"/></g></g>'
+    s += glowc(p, 540, 1420, 620, ENF, .45, 2, "gf") + "".join(f'<rect x="-20" y="{y}" width="{w}" height="90" fill="#33200f"/><rect x="{700}" y="{y}" width="400" height="90" fill="#33200f"/>' for y, w in ((560, 372), (1650, 372)))
+    html, css, jn = ETI(p, "SÍ MIRÓ", 292, 186, ENF, T(p, 11, 9, .02), d - .5)
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -30) + jn + FLK(f".{p}-gf", d, .26, .5, .14, 5) + FT(f"#{p}-ey", {"scaleY": .12, "svgOrigin": "530 1350"}, {"scaleY": 1, "duration": .26, "ease": "back.out(1.8)"}, .12) + FT(f"#{p}-pu", {"x": -34}, {"x": 30, "duration": .3, "ease": "power2.inOut"}, .6) + FT(f"#{p}-br", {"y": 24}, {"y": -8, "duration": .3, "ease": "power2.out"}, .12)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 35 · oyó que la carreta paraba (se despierta: la luz enferma en las rendijas)
+def s35():
+    p = "s35"; d = DUR[p]
+    s = ALCOBA(p, wall=AMURO, wx=780, wy=1480, ww=360, wh=430, cross=False, k=70) + cama_vacia(f"{p}b", p, 300, 1840, 1.15, who="otro", cover="#7a4a3a")
+    ws, wj = WAVES(p, 640, 1270, .1, 4, -1, "wv", ENF, 7, .3, 1.3, 6, .8, 60, 60)
+    s += ws + MV(f"{p}e", CUR(f"{p}e", p, 0, 0, 1.0, "side", "scared", "amber"))
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + ALCJS(p, d, .5, .95) + wj + PLACE(f"{p}e", 330, 1840, 1.8) + PBREATH(f"{p}e", d, 6, .7) + FT(f"#{p}e-head", {"rotation": 12, "y": 10, "svgOrigin": "0 40"}, {"rotation": -5, "y": 0, "duration": .3, "ease": "back.out(2)"}, .2) + BLINK(f"{p}e", [.75])
+    js += FT(f"#{p}e-aR", {"rotation": -10, "svgOrigin": "0 0"}, {"rotation": -132, "duration": .4, "ease": "power2.out"}, .45)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 36 · y se asomó (abre los postigos de par en par)
+def s36():
+    p = "s36"; d = DUR[p]
+    s = ALCOBA(p, wall=AMURO, wx=540, wy=1600, ww=560, wh=640, cross=False, lop=.95, rayop=.6) + MV(f"{p}e", CUR(f"{p}e", p, 0, 0, 1.0, "back", "calm", "sil", shadow=False)) + f'<rect id="{p}-fl" width="1080" height="1920" fill="{ENF}" opacity="0"/>'
+    js = CAM(p, 1.0, 1.14, 0, 0, 0, -20) + ALCJS(p, d, .75, 1.0) + PSOPEN(p, .12, .4, 1.0, .12, "power2.out") + PLACE(f"{p}e", 540, 1890, 1.85) + PBREATH(f"{p}e", d, 5, .8) + FT(f"#{p}-fl", {"opacity": 0}, {"opacity": .26, "duration": .16, "ease": "power2.out"}, .16) + TO(f"#{p}-fl", {"opacity": .07, "duration": .5}, .34)
+    js += FT(f"#{p}e-aL", {"rotation": 172, "svgOrigin": "0 0"}, {"rotation": 122, "duration": .4, "ease": "power2.out"}, .12) + FT(f"#{p}e-aR", {"rotation": -172, "svgOrigin": "0 0"}, {"rotation": -122, "duration": .4, "ease": "power2.out"}, .12)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 37 · para ver a quién le tocaba (su cara en la reja, desde la calle)
+def s37():
+    p = "s37"; d = DUR[p]
+    s, jv = VENTANA_FUERA(p, f"{p}e", "surprised")
+    s += scrim(p, 740, 1130, .4, "#1a0e06")
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -10) + jv + BLINK(f"{p}e", [.7]) + PBREATH(f"{p}e", d, 4, .8) + FT(f"#{p}e-head", {"rotation": -6, "x": -10, "svgOrigin": "0 40"}, {"rotation": 6, "x": 12, "duration": .6, "ease": "power2.inOut"}, .45)
+    return wrap(p, s, js)
+# =========================================================== ESCENAS 38–49 · el vecino, la cara entre los bultos, el amanecer y el cierre
+def MARCO(op=1.0):
+    """el marco y los barrotes de su ventana en primer plano (miramos por sus ojos)"""
+    return (f'<g opacity="{op}"><path fill-rule="evenodd" d="M-20 -20 L1100 -20 L1100 1940 L-20 1940Z M70 110 L70 1800 L1010 1800 L1010 110Z" fill="#1a100a"/><path d="M70 110 L1010 110 L1010 1800 L70 1800Z" fill="none" stroke="#4a3020" stroke-width="12"/>'
+            + "".join(f'<rect x="{x}" y="100" width="17" height="1710" fill="#0e0805"/><rect x="{x + 3}" y="100" width="4" height="1710" fill="#7a5a3a" opacity=".45"/>' for x in (218, 376, 690, 848)) + '<rect x="60" y="640" width="960" height="20" fill="#0e0805"/><rect x="60" y="1560" width="960" height="20" fill="#0e0805"/></g>')
+
+# ---------------------------------------------------------------- 38 · estaba frente a la casa del… (por la reja: el Carretón en la acera de enfrente)
+def s38():
+    p = "s38"; d = DUR[p]
+    s = CALLE_F(p, "amber", 38, 1360, [dict(x=-60, w=620, v=0, plan="PV", lit=(0,), closed=.5), dict(x=560, w=620, v=2, plan="VP")], (850, 420, 50), h=560) + MV(f"{p}c", carreton(f"{p}c", p)) + NIEBLAS(p, 4, 38, 1480, 1700, .3, "#c8d08a", (240, 380)) + MARCO()
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, 0) + CALLEJS(p, d) + NIEBLASJS(p, d, amp=70) + PLACE(f"{p}c", 420, 1560, .95) + STRAPS(f"{p}c", d, 10, .7) + GWFLK(p, d, .28, .5) + FT(f"#{p}c-lm", {"rotation": -9, "svgOrigin": "0 0"}, {"rotation": 9, "duration": .7, "ease": "sine.inOut", "yoyo": True, "repeat": 2}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 39 · …vecino enfermo
+def s39():
+    p = "s39"; d = DUR[p]
+    s = ALCOBA(p, wall=("#4a3626", "#22150d"), wx=700, wy=1400, ww=340, wh=340, cross=False, k=70) + cama(f"{p}b", p, 520, 1800, 1.5, "vecino", "#6a4a5a", "#d8ccb4") + f'<g transform="translate(262,1424) rotate(-10)"><rect x="-60" y="-24" width="120" height="44" rx="14" fill="#e6eef0"/><path d="M-46 -4 L46 -6" stroke="#000" stroke-opacity=".14" stroke-width="5"/></g>'
+    s += "".join(f'<ellipse class="{p}-sw" cx="{x}" cy="{y}" rx="7" ry="10" fill="#cfe6f2" opacity=".9"/>' for x, y in ((330, 1470), (214, 1500), (340, 1512))) + candela(f"{p}v", p, 930, 1700, 1.3) + '<rect x="850" y="1700" width="170" height="24" rx="5" fill="#3a2617"/><path d="M870 1720 L860 1830 M1000 1720 L1010 1830" stroke="#2c1c11" stroke-width="18" stroke-linecap="round"/>'
+    js = CAM(p, 1.0, 1.1, 0, 14, 0, -10) + ALCJS(p, d, .5, .95) + CFLICK(f"{p}v", d) + FT(f"#{p}b-cov", {"scaleY": 1, "transformOrigin": "50% 100%"}, {"scaleY": 1.06, "duration": .32, "ease": "sine.inOut", "yoyo": True, "repeat": 4}, 0) + FT(f"#{p}b-head", {"rotation": -3, "svgOrigin": "-168 -180"}, {"rotation": 4, "duration": .4, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, 0) + FT(f".{p}-sw", {"y": 0, "opacity": .9}, {"y": 26, "opacity": 0, "duration": .8, "stagger": .2, "ease": "power1.in"}, .2)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 40 · el hombre respiró, tranquilo
+def s40():
+    p = "s40"; d = DUR[p]; ts = T(p, 13, 10, .05)
+    s, jv = VENTANA_FUERA(p, f"{p}e", "calm")
+    s += SOPLO(p, 590, 1318, "#fdf6e4", "so", 3, 1, .75) + scrim(p, 740, 1130, .4, "#1a0e06")
+    html, css, jn = ETI(p, "NO ERA POR ÉL", 292, 136, "#ffd27a", T(p, 13, 11, -.2), d - .5)
+    js = CAM(p, 1.04, 1.14, 0, 0, 0, -10) + jv + jn + FT(f"#{p}e-body", {"y": 0}, {"y": -8, "duration": .45, "ease": "sine.out"}, round(ts - .45, 3)) + TO(f"#{p}e-body", {"y": 9, "duration": .7, "ease": "sine.inOut"}, ts) + SOPLOJS(p, ts) + BLINK(f"{p}e", [.3, ts + .1, ts + .9]) + FT(f"#{p}e-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 5, "duration": .6, "ease": "sine.inOut"}, ts)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 41 · entonces, entre los cuerpos… (algo se mueve en la carga)
+def s41():
+    p = "s41"; d = DUR[p]
+    s = CALLE_F(p, "amber", 41, 1240, [dict(x=-60, w=620, v=0, plan="VP"), dict(x=560, w=620, v=2, plan="PV")], None, h=600) + DARK(.34, "#0c0703") + MV(f"{p}c", carreton(f"{p}c", p, shafts=False)) + f'<g id="{p}-x">' + MV(f"{p}b", bulto(0, 0, 1.0, 0, 2)) + '</g>' + scrim(p, 740, 1090, .4, "#120a05")
+    js = CAM(p, 1.0, 1.2, 0, 0, 0, -10) + CALLEJS(p, d) + PLACE(f"{p}c", 500, 2060, 1.9) + GWFLK(p, d, .28, .5) + FT(f"#{p}c-lm", {"rotation": -7, "svgOrigin": "0 0"}, {"rotation": 7, "duration": .8, "ease": "sine.inOut", "yoyo": True, "repeat": 2}, 0) + PLACE(f"{p}b", 470, 1180, 1.95)
+    t = T(p, 14, 1); js += FT(f"#{p}-x", {"rotation": 0, "svgOrigin": "700 1200"}, {"rotation": 3, "duration": .16, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, t) + TO(f"#{p}-x", {"rotation": 9, "duration": .7, "ease": "power2.inOut"}, t + .72)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 42 · alguien levantó la cara
+def _BULTOS(p, base=0): return "".join(bulto(x, y + base, sc, ro, c) for x, y, sc, ro, c in ((150, 1660, 2.2, -5, 5), (930, 1650, 2.2, 6, 4), (560, 1740, 2.4, 2, 1), (60, 1850, 2.3, 4, 3), (1000, 1860, 2.3, -4, 0)))
+def s42():
+    p = "s42"; d = DUR[p]
+    s = defs(p, "amber") + sky(p, "amber") + stars(p, 42, 50, 700) + glowc(p, 540, 1300, 900, ENF, .62, 2, "gf") + '<rect x="-20" y="1440" width="1120" height="500" fill="#17100a"/>' + "".join(bulto(x, y, sc, ro, c) for x, y, sc, ro, c in ((200, 1440, 2.1, 5, 0), (900, 1430, 2.1, -6, 2)))
+    s += f'<g id="{p}-up">' + cara_manta(f"{p}f", p, 540, 1350, 1.95) + '</g>' + _BULTOS(p) + scrim(p, 740, 1080, .4, "#0c0a04")
+    to = T(p, 14, 7, .1)
+    js = CAM(p, 1.0, 1.14, 0, 0, 0, -20) + FLK(f".{p}-gf", d, .42, .7, .14, 5) + FT(f"#{p}-up", {"y": 430}, {"y": 0, "duration": 1.15, "ease": "power2.out"}, .05) + FT(f"#{p}f-hd", {"rotation": 14, "svgOrigin": "0 160"}, {"rotation": 0, "duration": 1.15, "ease": "power2.out"}, .05) + FT(f"#{p}f-lid", {"opacity": 1}, {"opacity": 0, "duration": .12, "ease": "none"}, to) + FT(f".{p}-ey", {"opacity": 0}, {"opacity": .55, "duration": .3}, to) + FT(f"#{p}f-pu", {"x": -7}, {"x": -7, "duration": .1}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 43 · y lo miró a él (los ojos)
+def s43():
+    p = "s43"; d = DUR[p]
+    s = defs(p, "amber") + '<rect width="1080" height="1920" fill="#14110a"/>' + glowc(p, 540, 1300, 1000, ENF, .4, 2, "gf") + cara_manta(f"{p}f", p, 540, 1420, 5.0) + scrim(p, 700, 1120, .62, "#0c0a04")
+    t = T(p, 14, 10, -.1)
+    html, css, jn = ETI(p, "A ÉL", 292, 220, ENF, T(p, 14, 11, .05), d - .45)
+    js = CAM(p, 1.0, 1.16, 0, 0, 0, -30) + jn + FLK(f".{p}-gf", d, .26, .46, .12, 5) + FLK(f".{p}-ey", d, .4, .7, .12, 3) + FT(f"#{p}f-pu", {"x": -8, "y": 2}, {"x": 0, "y": 0, "duration": .22, "ease": "power4.inOut"}, t) + FT(f"#{p}f-lid", {"opacity": 0}, {"opacity": 0, "duration": .1}, 0) + FT(f"#{p}f-hd", {"rotation": -4, "svgOrigin": "0 100"}, {"rotation": 0, "duration": .3, "ease": "power3.out"}, t) + SHAKE(p, t + .16, 7, 5, .05)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 44 · al amanecer, el vecino despertó sin fiebre
+def s44():
+    p = "s44"; d = DUR[p]
+    s = ALCOBA(p, wall=("#e0c49a", "#b8946a"), wx=740, wy=1330, ww=400, wh=520, cross=False, slits=False, light="#ffe9b0", floor="#8a6240", view=f'<rect x="500" y="780" width="480" height="560" fill="#ffd9a0"/><circle cx="800" cy="1010" r="70" fill="#fff6d8"/><path d="M500 1230 Q640 1170 760 1220 Q880 1180 980 1240 L980 1340 L500 1340Z" fill="#7a9a7a"/>', closed=1.0)
+    s = s.replace('fill="#0f0b09"', 'fill="#6a4630"') + f'<path class="{p}-sol" d="M560 830 L930 830 L520 1920 L-160 1920Z" fill="#fff2c0" opacity=".28"/>' + cama_vacia(f"{p}b", p, 360, 1760, 1.35, who="otro", cover="#6a4a5a", sheet="#f2e8d2") + MV(f"{p}e", VEC(f"{p}e", p, 0, 0, 1.0, "front", "laugh")) + scrim(p, 740, 1130, .55, "#2a1a0e")
+    html, css, jn = ETI(p, "SIN FIEBRE", 292, 160, "#fff6e0", T(p, 15, 5, -.05), d - .5)
+    js = CAM(p, 1.0, 1.07, 0, 0, 0, 0) + jn + PSOPEN(p, 0, .5, .6, .12, "power2.out") + FLK(f".{p}-sol", d, .22, .34, .3, 4) + FLK(f".{p}-wg", d, .2, .3, .3, 5) + MOVE(f"{p}e", 560, 560, .2, 1.1, 1960, 1840, 1.7, 1.7, "back.out(1.2)")
+    js += FT(f"#{p}e-aL", {"rotation": 10, "svgOrigin": "0 0"}, {"rotation": 150, "duration": .7, "ease": "power2.out"}, .7) + FT(f"#{p}e-aR", {"rotation": -10, "svgOrigin": "0 0"}, {"rotation": -150, "duration": .7, "ease": "power2.out"}, .7) + TO(f"#{p}e-aL", {"rotation": 24, "duration": .5, "ease": "sine.inOut"}, 1.9) + TO(f"#{p}e-aR", {"rotation": -24, "duration": .5, "ease": "sine.inOut"}, 1.9)
+    return wrap(p, s, js, html, css.replace("text-shadow:0 6px 30px rgba(0,0,0,.85)", "text-shadow:0 4px 14px rgba(40,22,8,.95), 0 6px 30px rgba(0,0,0,.85)"))
+
+# ---------------------------------------------------------------- 45 · y en la casa de enfrente…
+def s45():
+    p = "s45"; d = DUR[p]
+    s = CALLE_F(p, "alba", 45, 1470, [dict(x=-80, w=520, v=2, plan="P"), dict(x=440, w=640, v=1, plan="V", closed=.14, inner=cortina(p, 615, 860, 190, 400), wh=440, ww=300)], None, (190, 640, 66), h=640)
+    s += scrim(p, 740, 1130, .5, "#241810") + MV(f"{p}e", VEC(f"{p}e", p, 0, 0, 1.0, "back", "calm"))
+    js = CAM(p, 1.0, 1.14, 0, -36, 0, -10) + CALLEJS(p, d, fogs=False) + CORTJS(p, d) + MOVE(f"{p}e", 180, 250, 0, .8, 1880, 1880, 1.7, 1.7, "power1.out") + LEGS(f"{p}e", .8, .5, 10) + FT(f"#{p}e-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 6, "duration": .4, "ease": "sine.inOut"}, .7)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 46 · la ventana seguía abierta (y un pañuelo rojo en la reja)
+def s46():
+    p = "s46"; d = DUR[p]
+    wall, zoc, frame, roof, tile, door, leaf, iron = CAS["alba"][1]
+    s = defs(p, "dawn") + f'<rect width="1080" height="1920" fill="{wall}"/><rect y="1760" width="1080" height="180" fill="{zoc}"/><path d="M-30 150 L1110 150 L1110 -20 L-30 -20Z" fill="{roof}"/>' + "".join(f'<path d="M{x} -20 L{x} 150" stroke="{tile}" stroke-width="22" stroke-linecap="round" opacity=".8"/>' for x in range(6, 1090, 48)) + '<rect y="148" width="1080" height="34" fill="#000" opacity=".25"/>'
+    inn = '<rect x="250" y="700" width="580" height="960" fill="#17100c"/><rect x="250" y="700" width="580" height="960" fill="#3a2a20" opacity=".5"/>' + f'<g transform="translate(610,1650) rotate(-78)"><path d="M-60 0 L-60 -250 M60 0 L60 -130 M-60 -130 L60 -130 M-60 -240 L-60 -130" stroke="#6a4a30" stroke-width="24" stroke-linecap="round"/><path d="M-60 -170 L-60 -230" stroke="#8a6440" stroke-width="34"/></g>' + candela(f"{p}v", p, 700, 1650, 1.5, lit=False) + cortina(p, 268, 690, 300, 760, "cu") + cortina(p, 812, 690, 190, 800, "cv", flip=-1)
+    s += reja(f"{p}w", 540, 1660, 560, 960, 0, "#ffb347", inn, frame, iron, .1, 5, leaf)
+    s += f'<g transform="translate(633,1290)"><g class="{p}-pn"><path d="M-16 -10 L16 -10 L118 74 Q70 92 52 150 Q20 96 -6 82Z" fill="#a8322a"/><path d="M-16 -10 L16 -10 L118 74 Q60 60 -6 82Z" fill="#000" opacity=".14"/><path d="M8 20 Q30 60 52 130" stroke="#000" stroke-opacity=".2" stroke-width="4" fill="none"/><ellipse cx="0" cy="-8" rx="24" ry="17" fill="#8a241e"/></g></g>' + f'<path class="{p}-sol" d="M-40 300 L420 -20 L1120 1100 L700 1920 L300 1920Z" fill="#fff2c0" opacity=".12"/>' + scrim(p, 650, 1220, .5, "#1c120a")
+    html, css, jn = ETI(p, "ABIERTA", 292, 190, "#fff1d8", T(p, 15, 16, -.1), d - .5)
+    js = CAM(p, 1.0, 1.14, 0, 0, 0, -20) + jn + CORTJS(p, d, "cu", -4, 12, .9) + CORTJS(p, d, "cv", -3, 9, 1.05) + FT(f".{p}-pn", {"rotation": -16, "skewX": -5, "svgOrigin": "0 0"}, {"rotation": 12, "skewX": 9, "duration": .62, "ease": "sine.inOut", "yoyo": True, "repeat": 4}, 0) + FLK(f".{p}-sol", d, .08, .16, .3, 4) + FT(f"#{p}v-sm", {"opacity": .5, "y": 0}, {"opacity": 0, "y": -50, "duration": 1.6, "ease": "power1.out"}, .1)
+    return wrap(p, s, js, html, css.replace("text-shadow:0 6px 30px rgba(0,0,0,.85)", "text-shadow:0 4px 14px rgba(40,22,8,.95), 0 6px 30px rgba(0,0,0,.85)"))
+
+# ---------------------------------------------------------------- 47 · y tú… si se detiene en tu calle
+def s47():
+    p = "s47"; d = DUR[p]
+    s = CALLE_P(p, 47, (), "madrug") + MV(f"{p}c", carreton_f(f"{p}c", p)) + NIEBLAS(p, 6, 47, 1240, 1800, .34, "#c8d49a", (260, 440))
+    html, css, jn = ETI(p, "¿Y TÚ?", 292, 210, "#f6f1de", .28, 1.5)
+    js = CAM(p, 1.0, 1.05, 0, 0, 0, 0) + VIENE(f"{p}c", .34, 1.32, 0, 1.95, "power1.out") + BUMP(f"{p}c", 1.9, 7, .32, lamp=0) + FT(f"#{p}c-lm", {"rotation": -12, "svgOrigin": "0 0"}, {"rotation": 12, "duration": .55, "ease": "sine.inOut", "yoyo": True, "repeat": 4}, 0) + GWFLK(p, d, .3, .52) + NIEBLASJS(p, d) + FOG(p, 120) + jn + SHAKE(p, 1.95, 7, 4, .05)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 48 · ¿te asomas? (tu mano, tu postigo)
+def s48():
+    p = "s48"; d = DUR[p]
+    s = ALCOBA(p, wx=540, wy=1660, ww=520, wh=600, cross=False, lop=1.0, rayop=.6) + f'<g id="{p}-mn">' + mano_arriba(610, 1880, 1.35, 1, "#7a5a44", "#4a3222").replace("#cfc8b8", "#3a3844") + '</g>'
+    html, css, jn = ETI(p, "¿TE ASOMAS?", 292, 158, ENF, .1, d - .35)
+    js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + jn + ALCJS(p, d, .7, 1.0) + FT(f"#{p}-mn", {"y": 330}, {"y": 0, "duration": .6, "ease": "power2.out"}, 0) + PSOPEN(p, .65, .5, 1.0, .9, "power1.inOut")
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 49 · tarjeta final (la ventana que se cierra sola)
+def s49():
+    p = "s49"; d = DUR[p]
+    s = ALCOBA(p, wx=540, wy=1700, ww=340, wh=330, cross=False, lop=.9, rayop=.5, wall=("#1a1c28", "#0a0c14"), closed=1.0) + BADGE(p, 540, 690, .36)
+    html = (f'<div id="{p}-top"><span>¿TE ASOMARÍAS?</span></div><div id="{p}-name"><span class="n">SUSURROS DEL PUEBLO</span><span class="t">Leyendas y mitos de Latinoamérica</span></div><div id="{p}-black"></div>')
+    css = (TITLE_CSS(f"#{p}-top", 330, 60, ENF) + TITLE_CSS(f"#{p}-name", 1090, 92) +
+           f' #{p}-name {{ line-height:1.18; }} #{p}-name .t {{ font-size:34px; font-weight:400; letter-spacing:.2em; text-transform:uppercase; margin-top:12px; color:#c8d4ea; }} #{p}-black {{ position:absolute; inset:0; background:#000; opacity:0; }}')
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + FLK(f".{p}-sl", 2.6, .6, .95, .15, 5) + FLK(f".{p}-ry", 2.6, .25, .5, .15, 5) + PSOPEN(p, 2.1, .38, .14, 1.0, "power3.in") + TO(f".{p}-ry", {"opacity": .06, "duration": .5}, 2.64) + TO(f".{p}-sl", {"opacity": .5, "duration": .4}, 2.64) + TO(f".{p}-wg", {"opacity": .08, "duration": .5}, 2.5)
+    js += FT(f"#{p}-badge", {"opacity": 0, "scale": .85, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .9, "ease": "power2.out"}, .2)
+    js += FT(f"#{p}-top", {"opacity": 0, "y": 16}, {"opacity": 1, "y": 0, "duration": .6, "ease": "power2.out"}, .7) + FT(f"#{p}-name", {"opacity": 0, "y": 24}, {"opacity": 1, "y": 0, "duration": .8, "ease": "power2.out"}, .9)
+    js += TO(f"#{p}-black", {"opacity": 1, "duration": 2.0, "ease": "power1.in"}, round(d - 2.0, 3))
+    return wrap(p, s, js, html, css, fade=False)
 # ==== FIN ESCENAS ====
 def _stub(sid):
     def f():

@@ -61,7 +61,7 @@ def s17():
     s += f'<g id="{p}-mn">' + mano_arriba(540, 1910, 1.3, 1, "#7a5038", "#3f2618").replace("#cfc8b8", "#a89c80") + '</g>'
     html, css, jn = ETI(p, "NADIE BAJÓ", 292, 156, "#cfd8ea", .15, d - .5)
     js = CAM(p, 1.0, 1.05, 0, 0, 0, 20) + FT(f".{p}-wisp", {"x": -40}, {"x": 40, "duration": d, "ease": "none"}, 0) + jn + FLAMES(f"{p}t", d) + FLK(f".{p}-gl", d, .25, .45, .14, 4) + FGLOW(p, d)
-    for q, (k, x, sc, fl) in enumerate(figs): js += MOVE(f"{p}{k}", x, x + (-50, 10, 70)[q], .5 + q * .1, 1.7, 1142, 1300, sc, sc * .86, "power1.in")
+    for q, (k, x, sc, fl) in enumerate(figs): js += MOVE(f"{p}{k}", x, x + (-50, 10, 70)[q], .5 + q * .1, 1.9, 1142, 1142, sc, sc * .8, "power1.in") + TO(f"#{p}{k}-mv", {"opacity": 0, "duration": .5, "ease": "power1.in"}, 1.15 + q * .1)
     js += FT(f"#{p}-mn", {"y": 260}, {"y": 0, "duration": .7, "ease": "power2.out"}, 0) + TO(f"#{p}-mn", {"y": 320, "duration": .6, "ease": "power2.in"}, 1.15)
     return wrap(p, s, js, html, css)
 
@@ -131,7 +131,7 @@ def s24():
     p = "s24"; d = DUR[p]
     s = defs(p, "madrug") + sky(p, "madrug") + stars(p, 24, 60, 700) + glowc(p, 540, 1250, 860, ENF, .5, 2, "gf")
     B = ((230, 1660, 2.3, 2, 3), (890, 1665, 2.3, -3, 5), (560, 1500, 2.4, 3, 1), (60, 1440, 2.2, -5, 4), (1040, 1430, 2.2, 5, 0), (300, 1270, 2.3, 4, 2), (850, 1250, 2.3, -6, 3), (560, 1100, 2.2, 3, 4))
-    s += "".join(bulto(x, y, sc, ro, c, None, f"{p}b{k}") for k, (x, y, sc, ro, c) in enumerate(B)) + f'<rect x="-20" y="1700" width="1120" height="90" fill="{WOOD2}"/><rect x="-20" y="1810" width="1120" height="120" fill="{WOOD}"/><rect x="-20" y="1770" width="1120" height="20" fill="#000" opacity=".3"/><rect x="70" y="1560" width="70" height="380" fill="{WOOD}"/><rect x="930" y="1560" width="70" height="380" fill="{WOOD}"/>'
+    s += "".join(bulto(x, y, sc, ro, c, None, f"{p}b{k}") for k, (x, y, sc, ro, c) in enumerate(B)) + f'<rect x="-20" y="1690" width="1120" height="250" fill="#0c0805"/><rect x="-20" y="1700" width="1120" height="90" fill="{WOOD2}"/><rect x="-20" y="1810" width="1120" height="120" fill="{WOOD}"/><rect x="-20" y="1770" width="1120" height="20" fill="#000" opacity=".3"/><rect x="70" y="1560" width="70" height="380" fill="{WOOD}"/><rect x="930" y="1560" width="70" height="380" fill="{WOOD}"/>'
     s += scrim(p, 740, 1110, .5, "#0c0a06") + POLVO(p, 520, 900, 4, "#d8e0a8", "va", 60, 9, .3)
     js = CAM(p, 1.0, 1.08, 0, 0, 0, 10) + FLK(f".{p}-gf", d, .34, .6, .14, 5) + FT(f".{p}-va", {"opacity": 0, "y": 40}, {"opacity": .45, "y": -90, "duration": 1.2, "stagger": .1, "ease": "sine.out"}, .1)
     for k in range(len(B)): js += FT(f"#{p}b{k}", {"scaleY": 1, "y": 0, "transformOrigin": "50% 100%"}, {"scaleY": 1.09, "y": -5, "duration": .42, "ease": "sine.inOut", "yoyo": True, "repeat": 4}, round(k * .09, 3))

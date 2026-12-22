@@ -346,3 +346,35 @@ def ONDAS(p, cx, cy, t0, n=4, col=None, w=7, gap=.3, dur=1.3, sc=7, op=.8, ang=7
     """ondas de sonido hacia los dos lados desde (cx,cy) → (svg, js)"""
     a, ja = WAVES(p, cx, cy, t0, n, 1, "wv", col or ENF, w, gap, dur, sc, op, ang, r0); b, jb = WAVES(p, cx, cy, t0, n, -1, "wx", col or ENF, w, gap, dur, sc, op, ang, r0)
     return a + b, ja + jb
+
+def VEC(i, p, x, y, s=1.0, face="front", state="calm", tint=None, flip=1, **kw):
+    """el vecino enfermo (y luego sano): camisa de dormir gris verdosa, sin bigote"""
+    return person(i, p, x, y, s, "man", face, state, hat=False, skin="#b9825f", hair="#3a261a", shirt="#c3cfc4", pants="#7a8478", mustache=False, flip=flip, tint=tint, **kw)
+
+def cama_vacia(i, p, x, y, s=1.0, **kw):
+    """la cama del kit sin nadie (la cobija corrida)"""
+    g = cama(i, p, x, y, s, **kw); a = g.index(f'<g id="{i}-head">'); b = g.index(f'<g id="{i}-cov">'); return g[:a] + g[b:]
+
+def cortina(p, x, y, w, h, cls="cu", col="#f3ecdc", flip=1, k=5):
+    """cortina de tela clara colgada en (x,y) (esquina superior); .{p}-{cls} se mece con skewX desde arriba"""
+    d = f"M0 0 L{w} 0 " + f"C{w * 1.08:.0f} {h * .35:.0f} {w * .86:.0f} {h * .7:.0f} {w * 1.02:.0f} {h} " + " ".join(f"Q{w * (1 - (q + .5) / k):.0f} {h + (26 if q % 2 else -10)} {w * (1 - (q + 1) / k):.0f} {h}" for q in range(k)) + f" C{-w * .12:.0f} {h * .66:.0f} {w * .08:.0f} {h * .3:.0f} 0 0Z"
+    return (f'<g transform="translate({x},{y}) scale({flip},1)"><g class="{p}-{cls}"><path d="{d}" fill="{col}"/>' + "".join(f'<path d="M{w * (q + .7) / k:.0f} 6 C{w * (q + .9) / k:.0f} {h * .35:.0f} {w * (q + .5) / k:.0f} {h * .7:.0f} {w * (q + .8) / k:.0f} {h - 6}" stroke="#000" stroke-opacity=".12" stroke-width="{max(6, w // 16)}" fill="none"/>' for q in range(k)) + '</g></g>')
+def CORTJS(p, d, cls="cu", a=-3, b=14, per=.9): return FT(f".{p}-{cls}", {"skewX": a, "scaleX": 1, "svgOrigin": "0 0"}, {"skewX": b, "scaleX": 1.1, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per))}, 0)
+
+def SOPLO(p, x, y, col="#e6ecf6", cls="so", n=3, flip=1, op=.6):
+    """aliento o soplo: volutas que salen de la boca hacia el lado `flip` (.{p}-{cls})"""
+    return "".join(f'<path class="{p}-{cls}" d="M{x} {y + q * 16 - 14} q{flip * 50} {-16 + q * 10} {flip * 96} {-4 + q * 12} q{flip * 30} 8 {flip * 26} 24" pathLength="1" stroke-dasharray="1 1.2" stroke-dashoffset="1.1" stroke="{col}" stroke-width="{11 - q * 2}" fill="none" stroke-linecap="round" opacity="{op}"/>' for q in range(n))
+def SOPLOJS(p, t, cls="so", dur=.5, hold=.25): return FT(f".{p}-{cls}", {"strokeDashoffset": 1.1}, {"strokeDashoffset": 0, "duration": dur, "stagger": .07, "ease": "power2.out"}, round(t, 3)) + TO(f".{p}-{cls}", {"opacity": 0, "x": 50, "duration": .45, "ease": "power1.in"}, round(t + dur + hold, 3))
+
+_ROSARIO = '<g transform="translate(0,-122)"><path d="M-12 0 C-26 44 -8 74 0 84 C8 74 26 44 12 0" stroke="#e8d8a0" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round" fill="none"/><path d="M0 84 L0 118 M-11 96 L11 96" stroke="#e8d8a0" stroke-width="6" stroke-linecap="round"/></g>'
+AMURO = ("#4c3423", "#24160e")       # muro ámbar de la alcoba de la minihistoria
+
+def VENTANA_FUERA(p, i, state="calm", pal="amber", closed=.14, face="front", w=430, h=660, by=1590, look=0, fy=1880, s=2.25, enf=.2, k=20):
+    """la ventana del hombre de La Candelaria vista desde la calle, en primer plano, con él adentro (rig {i}), y la luz enferma del Carretón en la cara"""
+    wall, zoc, frame, roof, tile, door, leaf, iron = CAS[pal][1]
+    g = defs(p, "amber") + f'<rect width="1080" height="1920" fill="{wall}"/><rect y="1700" width="1080" height="230" fill="{zoc}"/><rect y="1692" width="1080" height="10" fill="#000" opacity=".25"/>'
+    r = R(31); g += "".join(f'<path d="M{r.randint(0, 1000)} {r.randint(120, 1600)} q{r.randint(14, 40)} {r.randint(-14, 14)} {r.randint(50, 110)} {r.randint(-8, 8)}" stroke="#000" stroke-opacity=".12" stroke-width="{r.randint(3, 7)}" fill="none" stroke-linecap="round"/>' for _ in range(24))
+    g += f'<path d="M-30 150 L1110 150 L1110 -20 L-30 -20Z" fill="{roof}"/>' + "".join(f'<path d="M{x} -20 L{x} 150" stroke="{tile}" stroke-width="22" stroke-linecap="round" opacity=".8"/>' for x in range(6, 1090, 48)) + '<rect y="148" width="1080" height="34" fill="#000" opacity=".35"/>'
+    inner = f'<rect x="{540 - w / 2}" y="{by - h}" width="{w}" height="{h}" fill="#7a5234"/>' + glowc(p, 620, by - h * .62, 330, "#ffc46a", .5, k + 1, "vl") + MV(i, CUR(i, p, 0, 0, 1.0, face, state, None, look=look, shadow=False)) + f'<rect class="{p}-en" x="{540 - w / 2}" y="{by - h}" width="{w}" height="{h}" fill="{ENF}" opacity="{enf}"/>'
+    g += reja(f"{i}w", 540, by, w, h, 0, "#ffb347", inner, frame, iron, closed, 5, leaf)
+    return g + glowc(p, 60, 1700, 820, ENF, .4, k, "gf"), PLACE(i, 540, fy, s) + FLK(f".{p}-en", DUR[p], enf * .6, enf * 1.25, .15, 4) + FLK(f".{p}-gf", DUR[p], .26, .46, .15, 6)
