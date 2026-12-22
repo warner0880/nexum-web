@@ -254,7 +254,7 @@ videos/amalivaca/renders/*.mp4
 videos/amalivaca/renders/work-*/
 videos/amalivaca/renders/.*hf-transaction-*/
 videos/amalivaca/assets/audio/el/master.wav
-videos/amalivaca/renders/snap*/
+videos/amalivaca/renders/snap*
 videos/amalivaca/renders/final/
 videos/amalivaca/renders/final_chk/
 videos/amalivaca/renders/*.log

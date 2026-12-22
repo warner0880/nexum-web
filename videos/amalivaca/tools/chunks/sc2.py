@@ -13,7 +13,7 @@ def s14():
 def s15():
     p = "s15"; d = DUR[p]
     s = BG_ORI(p, "ori_oro", 15, 1230, sun_xy=(170, 720, 74), domes=((230, 420, 160),), jungle=False)
-    s += roca(p, 960, 1900, 960, 1330, "ori_oro", False) + glowc(p, 800, 1300, 330, "#ffe08a", .5, 6, "gw") + glifo_sol(p, 805, 1300, .84, hid=True)
+    s += roca(p, 960, 1900, 960, 1330, "ori_oro", False) + glowc(p, 800, 1300, 330, "#ffe08a", .5, 6, "gw") + glifo_sol(p, 805, 1300, .84, hid=True) + scrim(p, 740, 1110, .42, "#2a1c28")
     s += AVCAN(f"{p}k", p, "side", "front") + AGUA(p, 1640, "ori_oro", amp=14)
     js = CAMAT(p, 640, 1330, 1.02, 1.2, 660, 1330, 540, 1330) + ORIJS(p, d) + AGUAJS(p, d) + PLACE(f"{p}k", 390, 1560, 1.25) + ROCK(f"{p}kc", d, 1.2) + REMAR(f"{p}kpd", d, 4, 12, 1.4) + VIVO(f"{p}kv", d, 1.0, 1.6, (.6,)) + GLOWPULSE(f".{p}-gw", d, .3, .75, .5)
     js += FT(f"#{p}ka-aR", {"rotation": -96, "svgOrigin": "0 0"}, {"rotation": -124, "duration": .26, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .26))}, 0) + TRAZA(f".{p}-gs", .08, .32, .05)

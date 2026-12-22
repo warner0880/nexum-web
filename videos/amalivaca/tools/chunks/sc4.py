@@ -2,7 +2,7 @@
 # ---------------------------------------------------------------- 39 · años después, una noche (las semillas se vuelven palmas mientras anochece)
 def s39():
     p = "s39"; d = DUR[p]
-    s = BG_ORI(p, "ori_amber", 39, 1130, sun_xy=(220, 760, 76), domes=((860, 440, 300),)) + PLAYA(p, 1500, "ori_amber", 39, 0, grass=False, sand="#4a2a14")
+    s = BG_ORI(p, "ori_amber", 39, 1130, sun_xy=(220, 760, 76), rays_on=False, domes=((860, 440, 300),)) + PLAYA(p, 1500, "ori_amber", 39, 0, grass=False, sand="#4a2a14")
     s += f'<g class="{p}-nt" opacity="0"><rect width="1080" height="1920" fill="#0a1638" opacity=".78"/>' + stars(p, 39, 90, 900) + '</g>' + f'<g class="{p}-mn" opacity="0">' + moon(p, 860, 640, 66) + '</g>'
     P = ((150, 1640, .92, 1), (390, 1580, .74, 4), (640, 1570, .7, 6), (900, 1650, .95, 2)); Q = ((270, 1800, .9), (760, 1790, .9), (520, 1700, .7))
     for k, (x, y, q, sd) in enumerate(P): s += f'<g transform="translate({x},{y})"><g class="{p}-g{k}">{PAL_MOR(p, 0, 0, q, "ori_noche", "mor", 620, sd)}</g></g>'

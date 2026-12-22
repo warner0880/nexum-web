@@ -1,4 +1,4 @@
-# Episodio 22 — Amalivaca (décimo de Venezuela) · PROPUESTA (pendiente del «sí»)
+# Episodio 22 — Amalivaca (décimo de Venezuela) · APROBADA (2026-12-22, «Aprobado») · producida en `videos/amalivaca`
 
 **Registro de narración: NO TERROR** (mito de origen). Abre con `[curious]`, sin susurro ni suspenso; `[dramatically]` en el diluvio, `[warmly]` en las semillas y en la minihistoria, `[softly]` en la anciana que dudó, `[warmly]` en la pregunta final. Sin capa «sting». Luz de amanecer y dorada; el diluvio en azul verdoso, sin sustos.
 

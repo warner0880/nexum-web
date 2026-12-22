@@ -38,7 +38,7 @@ def s28():
 # ---------------------------------------------------------------- 29 · una anciana dudó (primer plano)
 def s29():
     p = "s29"; d = DUR[p]
-    s = BG_ORI(p, "ori_ocaso", 29, 1180, sun_xy=(880, 760, 70), domes=((200, 420, 280),)) + TAW(f"{p}w", p, 540, 2010, 2.55, "front", "blank", k=3, old=True, tint="dusk")
+    s = BG_ORI(p, "ori_ocaso", 29, 1180, sun_xy=(880, 760, 70), domes=((200, 420, 280),)) + TAW(f"{p}w", p, 540, 2010, 2.55, "front", "blank", k=3, old=True)
     s += "".join(f'<g transform="translate({x},{y})"><g class="{p}-q"><text x="0" y="0" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="{z}" fill="#ffe2a4" stroke="#2a1430" stroke-width="10" paint-order="stroke" data-layout-ignore="true">?</text></g></g>' for x, y, z in ((250, 1330, 150), (860, 1300, 180)))
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + ORIJS(p, d) + BLINK(f"{p}w", [.5, 1.3]) + PBREATH(f"{p}w", d, 3, 1.4) + FT(f"#{p}w-head", {"rotation": -5, "svgOrigin": "0 40"}, {"rotation": 6, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .5)}, .1)
     js += FT(f"#{p}w-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 158, "duration": .5, "ease": "power2.out"}, .1) + FT(f".{p}-q", {"opacity": 0, "y": 50, "scale": .5, "svgOrigin": "0 0"}, {"opacity": 1, "y": 0, "scale": 1, "duration": .4, "ease": "back.out(2)", "stagger": .22}, .35)

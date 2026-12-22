@@ -1779,7 +1779,7 @@ def s02():
 def s03():
     p = "s03"; d = DUR[p]; tq = T(p, 0, 14, -.1)
     s = BG_ORI(p, "ori_alba", 3, 1240, sun_xy=(150, 900, 70), domes=((200, 380, 230),)) + roca(p, 580, 1640, 900, 1330, "ori_alba", gs=1.05, glow=.4)
-    s += AGUA(p, 1650, "ori_alba", amp=10) + f'<g>{boulder(420, 1700, 1.5, "#4a4456", "#9a8a94")}{boulder(700, 1716, 1.3, "#3e3a4a", "#8a7c8a")}</g>'
+    s += f'<g>{boulder(420, 1712, 1.5, "#4a4456", "#9a8a94")}{boulder(700, 1716, 1.3, "#3e3a4a", "#8a7c8a")}</g>' + AGUA(p, 1690, "ori_alba", amp=10)
     s += TAM(f"{p}a", p, 380, 1650, .82, "back", tint="dawn") + TNI(f"{p}b", p, 500, 1660, 1.0, tint="dawn", face="back") + TAW(f"{p}c", p, 650, 1668, .78, "back", tint="dawn", k=1)
     js = CAMAT(p, 520, 1560, 1.6, 1.42, 560, 690, 540, 600, .0, d, "power2.inOut") + ORIJS(p, d) + AGUAJS(p, d) + GLOWPULSE(f".{p}-gw", d, .3, .65, 1.0)
     for i, a, b in ((f"{p}a", -150, 1), (f"{p}b", -160, 1), (f"{p}c", -146, 1)):
@@ -1792,7 +1792,7 @@ def s04():
     p = "s04"; d = DUR[p]
     s = BG_ORI(p, "ori_ocaso", 4, 1130, sun_xy=(230, 820, 70), domes=((180, 380, 230),)) + roca(p, 800, 1200, 400, 620, "ori_ocaso", gs=.46, glow=.6) + AGUA(p, 1206, "ori_ocaso", "ag0", amp=5, k=2, h=300)
     s += PLAYA(p, 1420, "ori_ocaso", 4, 0) + glowc(p, 560, 1640, 520, "#ff9a3a", .5, 3, "fg2")
-    s += TAM(f"{p}e", p, 300, 1660, 1.35, "front", "calm", old=True, k=1, tint="dusk") + TAW(f"{p}b", p, 850, 1700, 1.2, "front", "calm", k=0, tint="dusk", flip=-1) + TNI(f"{p}n", p, 700, 1740, 1.5, tint="dusk", state="surprised")
+    s += TAM(f"{p}e", p, 300, 1660, 1.35, "front", "calm", old=True, k=1) + TAW(f"{p}b", p, 850, 1700, 1.2, "front", "calm", k=0, tint="dusk", flip=-1) + TNI(f"{p}n", p, 700, 1740, 1.5, tint="dusk", state="surprised")
     s += fogata(f"{p}f", p, 530, 1730, 1.0) + brasas(p, 8, 4, 430, 640, 1480, 1700)
     html, css, jn = NOMBRE(p, "LOS TAMANACOS", 292, 128, "#ffd98a", .15, d - .55)
     js = CAM(p, 1.0, 1.1, 0, -20, 0, -10) + ORIJS(p, d) + FLAMES(f"{p}f", d) + FLK(f".{p}-fg2", d, .35, .6, .13, 3) + EMBERS(p, d) + GLOWPULSE(f".{p}-gw", d, .3, .8, .8) + jn
@@ -1908,7 +1908,7 @@ def s14():
 def s15():
     p = "s15"; d = DUR[p]
     s = BG_ORI(p, "ori_oro", 15, 1230, sun_xy=(170, 720, 74), domes=((230, 420, 160),), jungle=False)
-    s += roca(p, 960, 1900, 960, 1330, "ori_oro", False) + glowc(p, 800, 1300, 330, "#ffe08a", .5, 6, "gw") + glifo_sol(p, 805, 1300, .84, hid=True)
+    s += roca(p, 960, 1900, 960, 1330, "ori_oro", False) + glowc(p, 800, 1300, 330, "#ffe08a", .5, 6, "gw") + glifo_sol(p, 805, 1300, .84, hid=True) + scrim(p, 740, 1110, .42, "#2a1c28")
     s += AVCAN(f"{p}k", p, "side", "front") + AGUA(p, 1640, "ori_oro", amp=14)
     js = CAMAT(p, 640, 1330, 1.02, 1.2, 660, 1330, 540, 1330) + ORIJS(p, d) + AGUAJS(p, d) + PLACE(f"{p}k", 390, 1560, 1.25) + ROCK(f"{p}kc", d, 1.2) + REMAR(f"{p}kpd", d, 4, 12, 1.4) + VIVO(f"{p}kv", d, 1.0, 1.6, (.6,)) + GLOWPULSE(f".{p}-gw", d, .3, .75, .5)
     js += FT(f"#{p}ka-aR", {"rotation": -96, "svgOrigin": "0 0"}, {"rotation": -124, "duration": .26, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .26))}, 0) + TRAZA(f".{p}-gs", .08, .32, .05)
@@ -2062,7 +2062,7 @@ def s28():
 # ---------------------------------------------------------------- 29 · una anciana dudó (primer plano)
 def s29():
     p = "s29"; d = DUR[p]
-    s = BG_ORI(p, "ori_ocaso", 29, 1180, sun_xy=(880, 760, 70), domes=((200, 420, 280),)) + TAW(f"{p}w", p, 540, 2010, 2.55, "front", "blank", k=3, old=True, tint="dusk")
+    s = BG_ORI(p, "ori_ocaso", 29, 1180, sun_xy=(880, 760, 70), domes=((200, 420, 280),)) + TAW(f"{p}w", p, 540, 2010, 2.55, "front", "blank", k=3, old=True)
     s += "".join(f'<g transform="translate({x},{y})"><g class="{p}-q"><text x="0" y="0" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="700" font-size="{z}" fill="#ffe2a4" stroke="#2a1430" stroke-width="10" paint-order="stroke" data-layout-ignore="true">?</text></g></g>' for x, y, z in ((250, 1330, 150), (860, 1300, 180)))
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + ORIJS(p, d) + BLINK(f"{p}w", [.5, 1.3]) + PBREATH(f"{p}w", d, 3, 1.4) + FT(f"#{p}w-head", {"rotation": -5, "svgOrigin": "0 40"}, {"rotation": 6, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": int(d / .5)}, .1)
     js += FT(f"#{p}w-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 158, "duration": .5, "ease": "power2.out"}, .1) + FT(f".{p}-q", {"opacity": 0, "y": 50, "scale": .5, "svgOrigin": "0 0"}, {"opacity": 1, "y": 0, "scale": 1, "duration": .4, "ease": "back.out(2)", "stagger": .22}, .35)
@@ -2168,7 +2168,7 @@ def s38():
 # ---------------------------------------------------------------- 39 · años después, una noche (las semillas se vuelven palmas mientras anochece)
 def s39():
     p = "s39"; d = DUR[p]
-    s = BG_ORI(p, "ori_amber", 39, 1130, sun_xy=(220, 760, 76), domes=((860, 440, 300),)) + PLAYA(p, 1500, "ori_amber", 39, 0, grass=False, sand="#4a2a14")
+    s = BG_ORI(p, "ori_amber", 39, 1130, sun_xy=(220, 760, 76), rays_on=False, domes=((860, 440, 300),)) + PLAYA(p, 1500, "ori_amber", 39, 0, grass=False, sand="#4a2a14")
     s += f'<g class="{p}-nt" opacity="0"><rect width="1080" height="1920" fill="#0a1638" opacity=".78"/>' + stars(p, 39, 90, 900) + '</g>' + f'<g class="{p}-mn" opacity="0">' + moon(p, 860, 640, 66) + '</g>'
     P = ((150, 1640, .92, 1), (390, 1580, .74, 4), (640, 1570, .7, 6), (900, 1650, .95, 2)); Q = ((270, 1800, .9), (760, 1790, .9), (520, 1700, .7))
     for k, (x, y, q, sd) in enumerate(P): s += f'<g transform="translate({x},{y})"><g class="{p}-g{k}">{PAL_MOR(p, 0, 0, q, "ori_noche", "mor", 620, sd)}</g></g>'

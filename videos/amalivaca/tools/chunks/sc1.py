@@ -26,7 +26,7 @@ def s02():
 def s03():
     p = "s03"; d = DUR[p]; tq = T(p, 0, 14, -.1)
     s = BG_ORI(p, "ori_alba", 3, 1240, sun_xy=(150, 900, 70), domes=((200, 380, 230),)) + roca(p, 580, 1640, 900, 1330, "ori_alba", gs=1.05, glow=.4)
-    s += AGUA(p, 1650, "ori_alba", amp=10) + f'<g>{boulder(420, 1700, 1.5, "#4a4456", "#9a8a94")}{boulder(700, 1716, 1.3, "#3e3a4a", "#8a7c8a")}</g>'
+    s += f'<g>{boulder(420, 1712, 1.5, "#4a4456", "#9a8a94")}{boulder(700, 1716, 1.3, "#3e3a4a", "#8a7c8a")}</g>' + AGUA(p, 1690, "ori_alba", amp=10)
     s += TAM(f"{p}a", p, 380, 1650, .82, "back", tint="dawn") + TNI(f"{p}b", p, 500, 1660, 1.0, tint="dawn", face="back") + TAW(f"{p}c", p, 650, 1668, .78, "back", tint="dawn", k=1)
     js = CAMAT(p, 520, 1560, 1.6, 1.42, 560, 690, 540, 600, .0, d, "power2.inOut") + ORIJS(p, d) + AGUAJS(p, d) + GLOWPULSE(f".{p}-gw", d, .3, .65, 1.0)
     for i, a, b in ((f"{p}a", -150, 1), (f"{p}b", -160, 1), (f"{p}c", -146, 1)):
@@ -39,7 +39,7 @@ def s04():
     p = "s04"; d = DUR[p]
     s = BG_ORI(p, "ori_ocaso", 4, 1130, sun_xy=(230, 820, 70), domes=((180, 380, 230),)) + roca(p, 800, 1200, 400, 620, "ori_ocaso", gs=.46, glow=.6) + AGUA(p, 1206, "ori_ocaso", "ag0", amp=5, k=2, h=300)
     s += PLAYA(p, 1420, "ori_ocaso", 4, 0) + glowc(p, 560, 1640, 520, "#ff9a3a", .5, 3, "fg2")
-    s += TAM(f"{p}e", p, 300, 1660, 1.35, "front", "calm", old=True, k=1, tint="dusk") + TAW(f"{p}b", p, 850, 1700, 1.2, "front", "calm", k=0, tint="dusk", flip=-1) + TNI(f"{p}n", p, 700, 1740, 1.5, tint="dusk", state="surprised")
+    s += TAM(f"{p}e", p, 300, 1660, 1.35, "front", "calm", old=True, k=1) + TAW(f"{p}b", p, 850, 1700, 1.2, "front", "calm", k=0, tint="dusk", flip=-1) + TNI(f"{p}n", p, 700, 1740, 1.5, tint="dusk", state="surprised")
     s += fogata(f"{p}f", p, 530, 1730, 1.0) + brasas(p, 8, 4, 430, 640, 1480, 1700)
     html, css, jn = NOMBRE(p, "LOS TAMANACOS", 292, 128, "#ffd98a", .15, d - .55)
     js = CAM(p, 1.0, 1.1, 0, -20, 0, -10) + ORIJS(p, d) + FLAMES(f"{p}f", d) + FLK(f".{p}-fg2", d, .35, .6, .13, 3) + EMBERS(p, d) + GLOWPULSE(f".{p}-gw", d, .3, .8, .8) + jn
