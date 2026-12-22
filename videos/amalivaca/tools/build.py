@@ -1732,7 +1732,7 @@ def VCAN(i, p, face="front", state="calm", L=300, tint=None, lamp=False, basket=
     v = VIEJO(f"{i}v", p, 36, 62, .98, face, state, ext=(f'<g transform="translate(46,-206)"><g id="{i}v-eat"><path d="M0 0 L22 48" stroke="#e6d8b4" stroke-width="25" stroke-linecap="round"/><path d="M24 50 Q-4 26 -36 -18" stroke="#a06a45" stroke-width="19" fill="none" stroke-linecap="round"/>{moriche(-46, -42, .62, -20)}<ellipse cx="-38" cy="-24" rx="15" ry="12" fill="#a06a45"/><path d="M-50 -26 q8 -7 20 -1" stroke="#6a4028" stroke-width="3" fill="none"/></g></g>' if eat else ""))
     if eat: v = v.replace(f'<g id="{i}v-aR">', f'<g id="{i}v-aR" opacity="0">')
     cr += v
-    fr = canalete(f"{i}pd", 112, -138, .72, -10) + (LINT(p, 232, -110, .9, k) + '<path d="M232 -170 L232 -40" stroke="#3a2414" stroke-width="7"/>' if lamp else "")
+    fr = canalete(f"{i}pd", 112, -138, .72, -10) + ('<path d="M232 -170 L232 -40" stroke="#3a2414" stroke-width="7"/>' + LINT(p, 232, -110, .9, k) if lamp else "")
     return MV(i, curiara(f"{i}c", p, cr, L, tint, fr))
 def GCAN(i, p, who, L=260, tint=None, lamp=True, k=0, state="scared"):
     """curiara con vecinos: who = [(k, x, escala, cara)]; farolito en la proa. ids {i}c, {i}w{n}, {i}pd"""
@@ -2109,7 +2109,7 @@ def s33():
 # ---------------------------------------------------------------- 34 · tarjeta MINIHISTORIA (luz ámbar)
 def s34():
     p = "s34"; d = DUR[p]
-    s = BG_ORI(p, "ori_amber", 34, 1380, sun_xy=(540, 1390, 118), domes=((160, 420, 290), (940, 400, 260))) + DARK(.16) + RINGS_SVG(p, 540, 1640, 3, "#ffe0a0", "ring", 3) + BADGE(p, 540, 480, .34) + VCAN(f"{p}k", p, "side", tint="sil")
+    s = BG_ORI(p, "ori_amber", 34, 1380, sun_xy=(540, 1432, 118), domes=((160, 420, 290), (940, 400, 260))) + DARK(.16) + RINGS_SVG(p, 540, 1640, 3, "#ffe0a0", "ring", 3) + BADGE(p, 540, 480, .34) + VCAN(f"{p}k", p, "side", tint="sil")
     html = f'<div id="{p}-title"><span class="a">MINIHISTORIA</span></div>'; css = TITLE_CSS(f"#{p}-title", 1060, 118, "#ffd27a")
     js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + ORIJS(p, d) + RINGS_JS(p, 540, 1640, .1, 3, .3, 1.0, 5, .5, "ring", 1.8) + MOVE(f"{p}k", 500, 590, 0, d, 1660, 1656, .95, .95) + ROCK(f"{p}kc", d) + REMAR(f"{p}kpd", d) + BOGA(f"{p}kv", d)
     js += FT(f"#{p}-badge", {"opacity": 0, "scale": .8, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .4, "ease": "power2.out"}, .04)
@@ -2217,7 +2217,7 @@ def s42():
 # ---------------------------------------------------------------- 43 · les marcaron el camino al cerro (la fila de palmas, vista desde lo alto, lleva a tierra firme)
 def s43():
     p = "s43"; d = DUR[p]
-    s = BG_ORI(p, "ori_madrug", 43, 1080, sun_xy=(560, 1010, 84), domes=((100, 340, 170), (1000, 320, 150)), jungle=False, fog_op=.26) + _dome(560, 1190, 660, 330, "#26304c", "#ffd0a0") + scrim(p, 740, 1090, .5, "#141838")
+    s = BG_ORI(p, "ori_madrug", 43, 1080, sun_xy=(560, 1010, 84), domes=((100, 340, 170), (1000, 320, 150)), jungle=False, fog_op=.26) + _dome(560, 1190, 660, 330, "#26304c", "#ffd0a0") + "".join(bruma(p, x, 1190, 330, 34, .55, 80 + j, "br2", "#d8a8b4") for j, x in enumerate((330, 790))) + scrim(p, 740, 1090, .5, "#141838")
     P = ((520, 1235, .22), (640, 1275, .27), (470, 1330, .33), (690, 1395, .42), (390, 1480, .54), (770, 1590, .70), (280, 1720, .88))
     pts = [(250, 1890), (430, 1740), (640, 1610), (500, 1500), (600, 1400), (560, 1320), (580, 1250), (560, 1190)]
     s += f'<path class="{p}-ca" d="M250 1890 C420 1760 720 1700 620 1570 C540 1470 660 1420 570 1330 C540 1290 590 1250 560 1190" pathLength="1" stroke="#ffe2a0" stroke-width="13" stroke-linecap="round" fill="none" stroke-dasharray="1 1.2" stroke-dashoffset="1.1" opacity=".55"/>'
@@ -2256,7 +2256,7 @@ def s45():
 # ---------------------------------------------------------------- 46 · y tú… ¿qué estás sembrando para los que vienen detrás? (una semilla que brota en la mano abierta)
 def s46():
     p = "s46"; d = DUR[p]
-    s = BG_ORI(p, "ori_oro", 46, 1180, sun_xy=(200, 780, 80), domes=((860, 440, 300),)) + scrim(p, 740, 1110, .45, "#2a1c28") + glowc(p, 540, 1560, 520, "#ffe8a0", .6, 4, "au")
+    s = BG_ORI(p, "ori_oro", 46, 1180, sun_xy=(190, 802, 76), domes=((860, 440, 300),)) + scrim(p, 740, 1110, .45, "#2a1c28") + glowc(p, 540, 1560, 520, "#ffe8a0", .6, 4, "au")
     s += palma(f"{p}m", 560, 1990, 1.75, 0, "#a06a45", "#6a4028") + brote(f"{p}b", 550, 1800, 2.3) + semilla(550, 1810, 2.0, 12) + TWINK(p, [(330, 1420, 1.1), (780, 1380, 1.3), (300, 1640, .9), (820, 1600, 1.0)])
     html, css = TITLE2(p, "¿QUÉ ESTÁS", "SEMBRANDO?", 292, 142, "#f6f1de", "#ffcf6e")
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + ORIJS(p, d) + GLOWPULSE(f".{p}-au", d, .35, .7, .9) + BROTA(f"{p}b", .7, 1.3) + TWJS(p, d, t0=.8) + FT(f"#{p}m", {"y": 40}, {"y": 0, "duration": .6, "ease": "power2.out"}, 0) + TIN(f"#{p}-t", T(p, 15, 2, -.1), d - .5)

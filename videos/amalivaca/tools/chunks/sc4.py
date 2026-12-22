@@ -51,7 +51,7 @@ def s42():
 # ---------------------------------------------------------------- 43 · les marcaron el camino al cerro (la fila de palmas, vista desde lo alto, lleva a tierra firme)
 def s43():
     p = "s43"; d = DUR[p]
-    s = BG_ORI(p, "ori_madrug", 43, 1080, sun_xy=(560, 1010, 84), domes=((100, 340, 170), (1000, 320, 150)), jungle=False, fog_op=.26) + _dome(560, 1190, 660, 330, "#26304c", "#ffd0a0") + scrim(p, 740, 1090, .5, "#141838")
+    s = BG_ORI(p, "ori_madrug", 43, 1080, sun_xy=(560, 1010, 84), domes=((100, 340, 170), (1000, 320, 150)), jungle=False, fog_op=.26) + _dome(560, 1190, 660, 330, "#26304c", "#ffd0a0") + "".join(bruma(p, x, 1190, 330, 34, .55, 80 + j, "br2", "#d8a8b4") for j, x in enumerate((330, 790))) + scrim(p, 740, 1090, .5, "#141838")
     P = ((520, 1235, .22), (640, 1275, .27), (470, 1330, .33), (690, 1395, .42), (390, 1480, .54), (770, 1590, .70), (280, 1720, .88))
     pts = [(250, 1890), (430, 1740), (640, 1610), (500, 1500), (600, 1400), (560, 1320), (580, 1250), (560, 1190)]
     s += f'<path class="{p}-ca" d="M250 1890 C420 1760 720 1700 620 1570 C540 1470 660 1420 570 1330 C540 1290 590 1250 560 1190" pathLength="1" stroke="#ffe2a0" stroke-width="13" stroke-linecap="round" fill="none" stroke-dasharray="1 1.2" stroke-dashoffset="1.1" opacity=".55"/>'
@@ -90,7 +90,7 @@ def s45():
 # ---------------------------------------------------------------- 46 · y tú… ¿qué estás sembrando para los que vienen detrás? (una semilla que brota en la mano abierta)
 def s46():
     p = "s46"; d = DUR[p]
-    s = BG_ORI(p, "ori_oro", 46, 1180, sun_xy=(200, 780, 80), domes=((860, 440, 300),)) + scrim(p, 740, 1110, .45, "#2a1c28") + glowc(p, 540, 1560, 520, "#ffe8a0", .6, 4, "au")
+    s = BG_ORI(p, "ori_oro", 46, 1180, sun_xy=(190, 802, 76), domes=((860, 440, 300),)) + scrim(p, 740, 1110, .45, "#2a1c28") + glowc(p, 540, 1560, 520, "#ffe8a0", .6, 4, "au")
     s += palma(f"{p}m", 560, 1990, 1.75, 0, "#a06a45", "#6a4028") + brote(f"{p}b", 550, 1800, 2.3) + semilla(550, 1810, 2.0, 12) + TWINK(p, [(330, 1420, 1.1), (780, 1380, 1.3), (300, 1640, .9), (820, 1600, 1.0)])
     html, css = TITLE2(p, "¿QUÉ ESTÁS", "SEMBRANDO?", 292, 142, "#f6f1de", "#ffcf6e")
     js = CAM(p, 1.0, 1.1, 0, 0, 0, -20) + ORIJS(p, d) + GLOWPULSE(f".{p}-au", d, .35, .7, .9) + BROTA(f"{p}b", .7, 1.3) + TWJS(p, d, t0=.8) + FT(f"#{p}m", {"y": 40}, {"y": 0, "duration": .6, "ease": "power2.out"}, 0) + TIN(f"#{p}-t", T(p, 15, 2, -.1), d - .5)

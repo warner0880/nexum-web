@@ -85,7 +85,7 @@ def s33():
 # ---------------------------------------------------------------- 34 · tarjeta MINIHISTORIA (luz ámbar)
 def s34():
     p = "s34"; d = DUR[p]
-    s = BG_ORI(p, "ori_amber", 34, 1380, sun_xy=(540, 1390, 118), domes=((160, 420, 290), (940, 400, 260))) + DARK(.16) + RINGS_SVG(p, 540, 1640, 3, "#ffe0a0", "ring", 3) + BADGE(p, 540, 480, .34) + VCAN(f"{p}k", p, "side", tint="sil")
+    s = BG_ORI(p, "ori_amber", 34, 1380, sun_xy=(540, 1432, 118), domes=((160, 420, 290), (940, 400, 260))) + DARK(.16) + RINGS_SVG(p, 540, 1640, 3, "#ffe0a0", "ring", 3) + BADGE(p, 540, 480, .34) + VCAN(f"{p}k", p, "side", tint="sil")
     html = f'<div id="{p}-title"><span class="a">MINIHISTORIA</span></div>'; css = TITLE_CSS(f"#{p}-title", 1060, 118, "#ffd27a")
     js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + ORIJS(p, d) + RINGS_JS(p, 540, 1640, .1, 3, .3, 1.0, 5, .5, "ring", 1.8) + MOVE(f"{p}k", 500, 590, 0, d, 1660, 1656, .95, .95) + ROCK(f"{p}kc", d) + REMAR(f"{p}kpd", d) + BOGA(f"{p}kv", d)
     js += FT(f"#{p}-badge", {"opacity": 0, "scale": .8, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .4, "ease": "power2.out"}, .04)

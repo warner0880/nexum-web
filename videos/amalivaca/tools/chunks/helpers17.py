@@ -281,7 +281,7 @@ def VCAN(i, p, face="front", state="calm", L=300, tint=None, lamp=False, basket=
     v = VIEJO(f"{i}v", p, 36, 62, .98, face, state, ext=(f'<g transform="translate(46,-206)"><g id="{i}v-eat"><path d="M0 0 L22 48" stroke="#e6d8b4" stroke-width="25" stroke-linecap="round"/><path d="M24 50 Q-4 26 -36 -18" stroke="#a06a45" stroke-width="19" fill="none" stroke-linecap="round"/>{moriche(-46, -42, .62, -20)}<ellipse cx="-38" cy="-24" rx="15" ry="12" fill="#a06a45"/><path d="M-50 -26 q8 -7 20 -1" stroke="#6a4028" stroke-width="3" fill="none"/></g></g>' if eat else ""))
     if eat: v = v.replace(f'<g id="{i}v-aR">', f'<g id="{i}v-aR" opacity="0">')
     cr += v
-    fr = canalete(f"{i}pd", 112, -138, .72, -10) + (LINT(p, 232, -110, .9, k) + '<path d="M232 -170 L232 -40" stroke="#3a2414" stroke-width="7"/>' if lamp else "")
+    fr = canalete(f"{i}pd", 112, -138, .72, -10) + ('<path d="M232 -170 L232 -40" stroke="#3a2414" stroke-width="7"/>' + LINT(p, 232, -110, .9, k) if lamp else "")
     return MV(i, curiara(f"{i}c", p, cr, L, tint, fr))
 def GCAN(i, p, who, L=260, tint=None, lamp=True, k=0, state="scared"):
     """curiara con vecinos: who = [(k, x, escala, cara)]; farolito en la proa. ids {i}c, {i}w{n}, {i}pd"""
