@@ -1938,7 +1938,7 @@ def s10():
 # ---------------------------------------------------------------- 11 · no lo hacía por gusto: lo obligaban (los soldados del rey)
 def s11():
     p = "s11"; d = DUR[p]
-    s = CALLE_F(p, "noche", 11, 1450, [dict(x=-60, w=620, v=0, plan="PV", mark=True), dict(x=560, w=620, v=1, plan="VP")], (210, 535, 56))
+    s = CALLE_F(p, "noche", 11, 1450, [dict(x=-60, w=620, v=0, plan="PV", mark=True), dict(x=560, w=620, v=1, plan="VP")], None)
     s += "".join(bulto(x, y, sc, ro, c) for x, y, sc, ro, c in ((560, 1580, .9, 3, 1), (420, 1620, .95, -4, 4)))
     s += MV(f"{p}e", EUS(f"{p}e", p, 0, 0, 1.0, "front", "sad", "night", look=0)) + MV(f"{p}a", SOLC(f"{p}a", p, 0, 0, 1.0, "side", "angry", "night")) + MV(f"{p}b", SOLC(f"{p}b", p, 0, 0, 1.0, "side", "angry", "night", flip=-1, rifle=False))
     html, css, jn = ETI(p, "LO OBLIGABAN", 292, 140, "#ff9a7a", T(p, 3, 16, -.15), d - .5)
@@ -1971,7 +1971,7 @@ def s13():
 def s14():
     p = "s14"; d = DUR[p]
     IN = f'<g transform="translate(196,1412) scale(.78)">{carreton(f"{p}c", p, straps=False, load=False, shafts=False, **FAR)}</g>' + MV(f"{p}e", EUS(f"{p}e", p, 0, 0, 1.0, "front", "sad", "night", stains=True, mask=False))
-    s = FOSA(p, 1160, 14, glow=IN, moon_xy=(860, 600, 64))
+    s = FOSA(p, 1160, 14, glow=IN, moon_xy=(920, 720, 60))
     html, css, jn = ETI(p, "LA FOSA", 292, 170, "#cfd8ea", T(p, 5, 4, .1), d - .5)
     js = CAM(p, 1.0, 1.1, 0, -10, 0, -16) + CAMPOJS(p, d) + jn + GWFLK(p, d, .18, .32) + FT(f"#{p}c-lm", {"rotation": -5, "svgOrigin": "0 0"}, {"rotation": 5, "duration": .9, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, 0)
     js += MOVE(f"{p}e", 470, 600, 0, 1.5, 1440, 1440, 1.2, 1.2, "power1.out") + LEGS(f"{p}e", 1.5, .75, 10, 0, ("aL",), 5) + FT(f"#{p}e", {"rotation": -5, "svgOrigin": "0 0"}, {"rotation": 6, "duration": .62, "ease": "sine.inOut", "yoyo": True, "repeat": 4}, 0)
@@ -2241,7 +2241,7 @@ def s40():
     p = "s40"; d = DUR[p]; ts = T(p, 13, 10, .05)
     s, jv = VENTANA_FUERA(p, f"{p}e", "calm")
     s += SOPLO(p, 590, 1318, "#fdf6e4", "so", 3, 1, .75) + scrim(p, 740, 1130, .4, "#1a0e06")
-    html, css, jn = ETI(p, "NO ERA POR ÉL", 292, 136, "#ffd27a", T(p, 13, 11, -.2), d - .5)
+    html, css, jn = ETI(p, "NO ERA POR ÉL", 292, 136, "#ffd27a", .4, d - .5)
     js = CAM(p, 1.04, 1.14, 0, 0, 0, -10) + jv + jn + FT(f"#{p}e-body", {"y": 0}, {"y": -8, "duration": .45, "ease": "sine.out"}, round(ts - .45, 3)) + TO(f"#{p}e-body", {"y": 9, "duration": .7, "ease": "sine.inOut"}, ts) + SOPLOJS(p, ts) + BLINK(f"{p}e", [.3, ts + .1, ts + .9]) + FT(f"#{p}e-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 5, "duration": .6, "ease": "sine.inOut"}, ts)
     return wrap(p, s, js, html, css)
 

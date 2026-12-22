@@ -21,7 +21,13 @@ if pgrep -f "hyperframes/dist/warmCheck.js" >/dev/null 2>&1; then
   echo "render: cierro el warmCheck de check/snapshot (Chromium en caché) para no competir con el render"; pkill -f "hyperframes/dist/warmCheck.js" || true; sleep 3
 fi
 n=$(pgrep -fc "chrom" || true); [ "${n:-0}" -gt 0 ] && echo "render: AVISO — hay $n procesos Chromium vivos (de otra tarea); pueden ralentizar el render 4K"
-ARGS=(render -o "renders/${NAME}-tiktok.mp4" --resolution "$RES" --crf "$CRF" --skill hyperframes)
+# ep. 23: la captura rápida (BeginFrame) exige chrome-headless-shell y NO pasar --resolution. El entorno apunta PUPPETEER_EXECUTABLE_PATH a google-chrome, que solo captura por pantallazo («Screenshot capture (slower)»).
+# Medido en el mismo tramo de 6 s: google-chrome 58 s de captura (con o sin --resolution) → headless_shell 31,5 s, misma imagen (SSIM). Se usa solo si el binario existe; HYPERFRAMES_BROWSER_PATH ya definido manda.
+SHELL_BIN="${PLAYWRIGHT_BROWSERS_PATH:-/opt/pw-browsers}/chromium_headless_shell"
+if [ -z "${HYPERFRAMES_BROWSER_PATH:-}" ] && [ -x "$SHELL_BIN" ]; then export HYPERFRAMES_BROWSER_PATH="$SHELL_BIN"; echo "render: navegador $SHELL_BIN (captura BeginFrame)"; fi
+ARGS=(render -o "renders/${NAME}-tiktok.mp4" --crf "$CRF" --skill hyperframes)
+[ "$RES" != portrait ] && ARGS+=(--resolution "$RES")      # portrait = tamaño nativo: sin el parámetro
+[ -n "${START:-}" ] && ARGS+=(--start "$START"); [ -n "${STOP:-}" ] && ARGS+=(--end "$STOP")      # START=43 STOP=49 bash tools/render.sh prueba → tramo corto
 [ -n "$WORKERS" ] && ARGS+=(--workers "$WORKERS")
 echo "render: $NAME · $RES · CRF $CRF · workers ${WORKERS:-auto}"
 exec node "$CLI" "${ARGS[@]}"

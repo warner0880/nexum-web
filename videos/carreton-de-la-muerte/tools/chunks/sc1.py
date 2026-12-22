@@ -106,7 +106,7 @@ def s10():
 # ---------------------------------------------------------------- 11 · no lo hacía por gusto: lo obligaban (los soldados del rey)
 def s11():
     p = "s11"; d = DUR[p]
-    s = CALLE_F(p, "noche", 11, 1450, [dict(x=-60, w=620, v=0, plan="PV", mark=True), dict(x=560, w=620, v=1, plan="VP")], (210, 535, 56))
+    s = CALLE_F(p, "noche", 11, 1450, [dict(x=-60, w=620, v=0, plan="PV", mark=True), dict(x=560, w=620, v=1, plan="VP")], None)
     s += "".join(bulto(x, y, sc, ro, c) for x, y, sc, ro, c in ((560, 1580, .9, 3, 1), (420, 1620, .95, -4, 4)))
     s += MV(f"{p}e", EUS(f"{p}e", p, 0, 0, 1.0, "front", "sad", "night", look=0)) + MV(f"{p}a", SOLC(f"{p}a", p, 0, 0, 1.0, "side", "angry", "night")) + MV(f"{p}b", SOLC(f"{p}b", p, 0, 0, 1.0, "side", "angry", "night", flip=-1, rifle=False))
     html, css, jn = ETI(p, "LO OBLIGABAN", 292, 140, "#ff9a7a", T(p, 3, 16, -.15), d - .5)

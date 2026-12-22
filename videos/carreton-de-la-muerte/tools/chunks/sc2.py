@@ -22,7 +22,7 @@ def s13():
 def s14():
     p = "s14"; d = DUR[p]
     IN = f'<g transform="translate(196,1412) scale(.78)">{carreton(f"{p}c", p, straps=False, load=False, shafts=False, **FAR)}</g>' + MV(f"{p}e", EUS(f"{p}e", p, 0, 0, 1.0, "front", "sad", "night", stains=True, mask=False))
-    s = FOSA(p, 1160, 14, glow=IN, moon_xy=(860, 600, 64))
+    s = FOSA(p, 1160, 14, glow=IN, moon_xy=(920, 720, 60))
     html, css, jn = ETI(p, "LA FOSA", 292, 170, "#cfd8ea", T(p, 5, 4, .1), d - .5)
     js = CAM(p, 1.0, 1.1, 0, -10, 0, -16) + CAMPOJS(p, d) + jn + GWFLK(p, d, .18, .32) + FT(f"#{p}c-lm", {"rotation": -5, "svgOrigin": "0 0"}, {"rotation": 5, "duration": .9, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, 0)
     js += MOVE(f"{p}e", 470, 600, 0, 1.5, 1440, 1440, 1.2, 1.2, "power1.out") + LEGS(f"{p}e", 1.5, .75, 10, 0, ("aL",), 5) + FT(f"#{p}e", {"rotation": -5, "svgOrigin": "0 0"}, {"rotation": 6, "duration": .62, "ease": "sine.inOut", "yoyo": True, "repeat": 4}, 0)
