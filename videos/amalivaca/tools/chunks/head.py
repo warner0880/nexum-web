@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera index.html y compositions/*.html de 'El Tirano Aguirre' (9:16, episodio 21, noveno de Venezuela, registro TERROR: ~98,7 s, con minihistoria; se renderiza en FHD 1080x1920 con tools/render.sh). """
+"""Genera index.html y compositions/*.html de 'Amalivaca' (9:16, episodio 22, décimo de Venezuela, registro NO TERROR: ~95 s, con minihistoria; se renderiza en FHD 1080x1920 con tools/render.sh). """
 import json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
@@ -14,7 +14,7 @@ for i, d in enumerate(D):
     starts.append(round(t, 3)); t += d + 0.42 + GAP.get(i, 0)
 EL = json.load(open("tools/el.json")) if os.path.exists("tools/el.json") else None   # narración continua importada (el_import.py)
 if EL: starts = EL["starts"]
-END = round(starts[-1] + D[-1] + 4.4, 2)     # cola de 4,4 s (ep. 21: la voz dura 94,33 s; la tarjeta final queda ≈ 98,7 s)
+END = round(starts[-1] + D[-1] + 4.8, 2)     # cola de 4,8 s: la voz termina en 90,41 s → el vídeo dura 95,21 s
 def at(l, f=0.0): return starts[l] + D[l] * f
 
 
@@ -23,21 +23,23 @@ def W(l, k): return round(WORDS[l][k][1] / D[l], 4)          # fracción de la l
 def F(l, k, off=0.0): return round((WORDS[l][k][1] + off) / D[l], 4)   # ... con un desfase en segundos
 def AFT(l, off): return round(1 + off / D[l], 4)                 # fracción de la línea l que cae 'off' s después de que termina
 def wk(l, w): return next(k for k, x in enumerate(LINES[l].split()) if x.lower().strip('.,…¿?:;').startswith(w))   # índice de la palabra que empieza por w (primera coincidencia)
-SCENE_DEF = [("s01",0,0),("s02",0,W(0,6)),("s03",0,W(0,12)),                # gancho: el llano y un caminante · una luz que camina sola · «NO LE GRITES»
-             ("s04",1,0),("s05",1,W(1,11)),("s06",1,W(1,15)),("s07",1,W(1,17)),   # Lope de Aguirre, el Tirano · un soldado español · 1561 · se alzó contra su propio rey
-             ("s08",2,0),("s09",2,W(2,8)),("s10",2,W(2,13)),("s11",2,W(2,19)),     # expedición y El Dorado · por el camino · mató a quien dudó · incluso a los suyos
-             ("s12",3,0),("s13",3,W(3,7)),                                         # «la ira de Dios» · la carta al rey Felipe
-             ("s14",4,0),("s15",4,W(4,3)),("s16",4,W(4,6)),("s17",4,W(4,13)),      # Barquisimeto · rodeado · su hija · los enemigos
-             ("s18",5,0),("s19",5,W(5,4)),                                         # murió en esas tierras · su alma sin reposo
-             ("s20",6,0),("s21",6,W(6,5)),("s22",6,W(6,12)),("s23",6,W(6,14)),("s24",6,W(6,16)),   # noches oscuras · vaga como un fuego · se apaga · se enciende · se mueve solo
-             ("s25",7,0),("s26",7,W(7,5)),                                         # camina solo · se acerca despacio
-             ("s27",8,0),("s28",8,W(8,6)),                                         # gases del pantano · los campesinos: de Aguirre
-             ("s29",9,0),("s30",9,W(9,3)),("s31",9,W(9,9)),("s32",9,W(9,15)),      # MINIHISTORIA · hacienda de Lara · peones a gritos · «Aquí mando yo»
-             ("s33",10,0),("s34",10,W(10,4)),("s35",10,W(10,10)),("s36",10,W(10,13)),   # volviendo solo · una luz · le gritó · «¡Quítate!»
-             ("s37",11,0),("s38",11,W(11,5)),("s39",11,W(11,7)),("s40",11,W(11,17)),   # no se quitó · se acercó · una voz · «Yo también mandaba»
-             ("s41",12,0),("s42",12,W(12,2)),("s43",12,W(12,8)),("s44",12,W(12,12)),("s45",12,W(12,17)),   # amanecer · sentado en el camino · pelo blanco · desde esa noche · no volvió a gritar
-             ("s46",13,0),                                                         # ¿le gritarías a la luz?
-             ("s47",14,0)]                                                         # cierre: Sígueme
+SCENE_DEF = [("s01",0,0),("s02",0,W(0,6)),("s03",0,W(0,12)),                       # gancho: la roca del Orinoco · un sol y una luna dibujados · tan alto que nadie alcanza
+             ("s04",1,0),("s05",1,W(1,7)),                                                # los tamanacos contaban · llegó en canoa
+             ("s06",2,0),("s07",2,W(2,4)),("s08",2,W(2,9)),("s09",2,W(2,17)),             # una vez · el agua lo cubrió todo · un hombre y una mujer · en la cima de un monte
+             ("s10",3,0),("s11",3,W(3,4)),("s12",3,W(3,6)),("s13",3,W(3,11)),             # apareció una canoa · Amalivaca · el padre de los tamanacos · su hermano Vochi
+             ("s14",4,0),("s15",4,W(4,4)),("s16",4,W(4,8)),                               # entre las cumbres · dibujó en la roca · el sol y la luna
+             ("s17",5,0),("s18",5,W(5,4)),("s19",5,W(5,9)),                               # bajó el agua · la pareja lanzó hacia atrás · los frutos del moriche
+             ("s20",6,0),("s21",6,W(6,6)),                                                # de cada semilla se levantó alguien · la tierra volvió a tener gente
+             ("s22",7,0),("s23",7,W(7,5)),("s24",7,W(7,11)),("s25",7,W(7,18)),            # los hermanos quisieron · el Orinoco en dos direcciones · que nadie se cansara · no pudieron
+             ("s26",8,0),("s27",8,W(8,4)),("s28",8,W(8,7)),("s29",8,W(8,11)),("s30",8,W(8,14)),("s31",8,W(8,19)),   # al irse · nadie moriría · cambiar de piel · una anciana dudó · por esa duda · todos morimos
+             ("s32",9,0),("s33",9,W(9,10)),                                               # la lengua ya no se habla · la roca sigue contando
+             ("s34",10,0),("s35",10,W(10,5)),("s36",10,W(10,9)),                          # MINIHISTORIA · comía moriche mientras remaba · lanzaba las semillas hacia atrás
+             ("s37",11,0),("s38",11,W(11,8)),                                             # se reían · «No son para mí»
+             ("s39",12,0),("s40",12,W(12,4)),("s41",12,W(12,11)),                         # años después · el río se metió en las casas · huyeron en canoas
+             ("s42",13,0),("s43",13,W(13,9)),                                             # las palmas asoman una tras otra · el camino al cerro
+             ("s44",14,0),("s45",14,W(14,7)),                                             # la última canoa · lanzando semillas hacia atrás
+             ("s46",15,0),                                                                # ¿qué estás sembrando…?
+             ("s47",16,0)]                                                                # cierre: Sígueme
 ST, DUR = {}, {}
 for k, (sid, l, f) in enumerate(SCENE_DEF):
     ST[sid] = 0.0 if k == 0 else round(at(l, f) - 0.3, 3)
