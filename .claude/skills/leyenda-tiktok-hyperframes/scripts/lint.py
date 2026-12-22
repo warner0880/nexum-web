@@ -17,6 +17,8 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
       cinturón quedó justo detrás de la palabra «y»). Solo ve coordenadas de escena; las piezas dentro de personajes (grupos con translate) se revisan a ojo.
   W4  (ep. 6) títulos de escenas contiguas que se pisan en el fundido cruzado de 0,45 s: la escena saliente no apaga su título
       (opacity 0) ≥ 0,45 s antes de su final y la entrante muestra el suyo en los primeros 0,5 s. Necesita las duraciones (`run(folder, DUR)`).
+      Desde el ep. 22 también compara el FINAL del apagado (salida + duración del tween) con la entrada real del siguiente: en el ep. 21 el título de s30
+      empezó a apagarse a tiempo (1,71 s) pero terminó a 2,01 s, cuando el de s31 ya entraba (1,96 s).
   W7  (ep. 10) tween con svgOrigin sobre un elemento que vive DENTRO de un <g transform="translate(..)">: svgOrigin va en coordenadas del
       PADRE (locales), no de la escena. Si el origen coincide con la traslación acumulada de los ancestros (≈ el ancla del grupo en la escena)
       casi seguro debía ser "0 0" (en el ep. 10 un «puff» con svgOrigin "770 1470" dentro de un grupo trasladado a (770,1470) dibujó una mancha
@@ -128,20 +130,22 @@ def _w10(html, tweens, sid, issues):
 
 
 def _title_times(html, sid):
-    """(entrada, salida) del título de la escena: entrada = primer tween con opacity 0 de partida sobre #sid-t / #sid-w* / #sid-title / #sid-lab;
-    salida = primer tween que lleva ese contenedor a opacity 0 (None si nunca se apaga). (None, None) si la escena no tiene título."""
+    """(entrada, salida, fin de la salida) del título de la escena: entrada = primer tween con opacity 0 de partida sobre #sid-t / #sid-w* / #sid-title / #sid-lab;
+    salida = primer tween que lleva ese contenedor a opacity 0 (None si nunca se apaga); fin = salida + duración de ese tween (ep. 22). (None, None, None) si la escena no tiene título."""
     cont = None
     for c in ("%s-t" % sid, "%s-title" % sid, "%s-lab" % sid):
         if re.search(r'\bid="%s"' % re.escape(c), html): cont = c; break
-    if not cont: return None, None
-    t_in, t_out = None, None
+    if not cont: return None, None, None
+    t_in, t_out, t_end = None, None, None
     for kind, sel, a, b, pos in TWEEN.findall(html):
         sel = sel.strip('"')
         if not (sel == "#" + cont or sel.startswith("#%s-w" % sid) or sel.startswith("#" + cont + " ")): continue
         pos = float(pos)
         if kind == "fromTo" and re.search(r'"opacity":\s*0[,}]', a or ""): t_in = pos if t_in is None else min(t_in, pos)
-        if kind == "to" and sel == "#" + cont and re.search(r'"opacity":\s*0[,}]', a or ""): t_out = pos if t_out is None else min(t_out, pos)
-    return t_in, t_out
+        if kind == "to" and sel == "#" + cont and re.search(r'"opacity":\s*0[,}]', a or ""):
+            if t_out is None or pos < t_out:
+                du = re.search(r'"duration":\s*([\d.]+)', a or ""); t_out, t_end = pos, pos + (float(du.group(1)) if du else .5)
+    return t_in, t_out, t_end
 
 
 def _title_top(html, sid):
@@ -256,11 +260,13 @@ def run(folder="compositions", durs=None):
     if durs:
         ids_sorted = sorted(titles)
         for a, b in zip(ids_sorted, ids_sorted[1:]):
-            (ina, outa, topa), (inb, outb, topb) = titles[a], titles[b]
+            (ina, outa, enda, topa), (inb, outb, endb, topb) = titles[a], titles[b]
             if ina is None or inb is None or a not in durs: continue
             if topa is not None and topb is not None and abs(topa - topb) > 250: continue      # en otra zona de la pantalla no se pisan
             if inb < .5 and (outa is None or outa > durs[a] - .45):
                 issues.append(("W", b, "W4", "su título entra a %.2fs y el de %s sigue visible en el fundido (apágalo a %.2fs)" % (inb, a, durs[a] - .5)))
+            elif outa is not None and enda > durs[a] - .45 + inb + .02:      # ep. 22: empezó a apagarse a tiempo, pero TERMINA cuando el siguiente ya entró
+                issues.append(("W", b, "W4", "su título entra a %.2fs (%.2fs de %s) y el de %s termina de apagarse a %.2fs: adelanta su salida a %.2fs o retrasa la entrada a %.2fs" % (inb, durs[a] - .45 + inb, a, a, enda, durs[a] - .45 + inb - (enda - outa), inb + enda - (durs[a] - .45 + inb) + .02)))
     return issues
 
 
