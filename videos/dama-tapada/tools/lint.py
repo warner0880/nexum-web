@@ -11,6 +11,7 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
       con los valores y/scale de los tweens `#{i}-mv`/`#{i}-sc`. Solo avisa de figuras con `{i}-head` en la escena.
   W6  (ep. 9; ep. 14 también el sol `sNN-sun`) la luna (disco de moon()) choca con el título/etiqueta de la escena: el título ocupa ≈ y 290-450 y su ancho depende del texto;
       pon la luna por debajo de y≈520 o a un lado (el aviso calcula la caja del texto: nº de letras × tamaño × .52).
+  E4  (ep. 26) los subtítulos quedan detrás de alguna escena (z-index): `capas("index.html")`, lo llama build.py al final.
   E3  (ep. 9) la escena usa BADGE (insignia) pero falta `assets/brand/icono.svg` -> la insignia sale como un círculo vacío.
   W8  (ep. 12) pieza CLARA y pequeña (círculo/elipse (r 6-45; el sol y la luna quedan fuera) con relleno de luminancia > .78, opacidad ≥ .6) con el centro en la franja de subtítulos
       (y≈830-1030), fuera de cualquier grupo trasladado: el subtítulo blanco la tapa o se confunde con ella (en el ep. 11 la hebilla amarilla de un
@@ -200,6 +201,13 @@ def _w14(html, tweens, sid, issues):
         for (a0, a1), (b0, b1) in zip(L, L[1:]):
             if b0 > a0 and a1 > b1 + .004: issues.append(("W", sid, "W14", "%s: el tween de %.2f s acaba en %.2f, después de la salida (%.2f): los últimos elementos se quedan pintados" % (t, a0, a1, b1))); break
 
+
+def capas(index="index.html"):
+    """E4 (ep. 26): los subtítulos, la viñeta y el grano deben quedar por ENCIMA de todas las escenas. Con > 50 escenas y `z-index:50` fijo, las últimas tapaban los subtítulos (pasó en el ep. 25)"""
+    h = open(index, encoding="utf-8").read(); zs = [int(z) for z in re.findall(r'data-composition-src="compositions/s\d+\.html"[^>]*z-index:(\d+)', h)]
+    m = re.search(r'id="captions"[^>]*z-index:(\d+)', h); z = int(m.group(1)) if m else 0
+    if zs and z <= max(zs): print(f"  ✗ index E4 los subtítulos (z-index {z}) quedan detrás de la escena {max(zs)}: súbelos"); return False
+    return True
 
 def run(folder="compositions", durs=None):
     issues = []

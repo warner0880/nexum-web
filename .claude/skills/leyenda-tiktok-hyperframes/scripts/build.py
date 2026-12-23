@@ -636,13 +636,13 @@ index = f'''<!doctype html>
       html, body {{ margin:0; width:1080px; height:1920px; overflow:hidden; background:#000; }}
       #root {{ position:relative; width:1080px; height:1920px; background:#000; }}
       #root > div[data-composition-src] {{ position:absolute; left:0; top:0; width:1080px; height:1920px; }}
-      #vig {{ position:absolute; inset:0; z-index:40; pointer-events:none; background:radial-gradient(ellipse at 50% 52%, rgba(0,0,0,0) 48%, rgba(0,0,0,.55) 100%); }}
-      #grain {{ position:absolute; left:-80px; top:-80px; width:1240px; height:2080px; z-index:41; pointer-events:none; opacity:.09; mix-blend-mode:overlay; }}
+      #vig {{ position:absolute; inset:0; z-index:140; pointer-events:none; background:radial-gradient(ellipse at 50% 52%, rgba(0,0,0,0) 48%, rgba(0,0,0,.55) 100%); }}
+      #grain {{ position:absolute; left:-80px; top:-80px; width:1240px; height:2080px; z-index:141; pointer-events:none; opacity:.09; mix-blend-mode:overlay; }}
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="{END}" data-width="1080" data-height="1920">
-{hosts}      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="{END}" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index:50"></div>
+{hosts}      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="{END}" data-track-index="2" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index:150"></div>
       <div id="vig"></div>
       <svg id="grain" viewBox="0 0 1240 2080" xmlns="http://www.w3.org/2000/svg"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/></filter><rect width="1240" height="2080" filter="url(#gn)"/></svg>
       <audio id="voice" src="assets/audio/voice.wav" data-start="0" data-duration="{END}" data-track-index="3" data-volume="0.92"></audio>
@@ -662,6 +662,7 @@ write("index.html", index)
 # --- (ep. 5) verificador de errores conocidos: se corre solo; con ERRORES sale con código 2 (usa --force para seguir)
 try:
     import lint as _lint
+    if not _lint.capas("index.html"): sys.exit(2)
     _issues = _lint.run("compositions", DUR)
     if _lint.report(_issues) and "--force" not in sys.argv:
         print("lint: hay ERRORES (usa --force para continuar igualmente)"); sys.exit(2)

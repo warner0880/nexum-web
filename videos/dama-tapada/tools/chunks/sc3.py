@@ -23,8 +23,8 @@ def s40():
 # ---------------------------------------------------------------- 41 · en la puerta del cementerio (se abre el plano: dónde está el puesto)
 def s41():
     p = "s41"; d = DUR[p]; a, b = PUESTO(p, 700, 1720, 1.15)
-    s = NOCHE_AMB(p, 1480, 1.2, .3, 41) + a + CIEGO(f"{p}c", p, 700, 1700, 1.42) + b + scrim(p, 780, 1080, .42, "#1c0a08")
-    js = CAMAT(p, 640, 1420, 1.4, 1.0, 540, 1200, 540, 1300, ease="power2.out") + FLK(f".{p}-fz", d, .6, .95, .14, 3) + PBREATH(f"{p}c", d, 4, 1.1) + FT(f"#{p}c-head", {"rotation": -5, "svgOrigin": "0 40"}, {"rotation": 6, "duration": d, "ease": "sine.inOut"}, 0) + "".join(FT(f".{p}-bk{k}", {"rotation": -2, "svgOrigin": "0 -88"}, {"rotation": 3, "duration": 1.0, "ease": "sine.inOut", "yoyo": True, "repeat": 1}, k * .09) for k in range(4))
+    s = NOCHE_AMB(p, 1480, 1.2, .3, 41) + a + b + BASTON(150, 1500, .86, 0) + CIEGO(f"{p}c", p, 262, 1790, 1.6) + scrim(p, 780, 1080, .42, "#1c0a08")
+    js = CAMAT(p, 540, 1420, 1.3, 1.0, 540, 1200, 540, 1300, ease="power2.out") + FLK(f".{p}-fz", d, .6, .95, .14, 3) + PBREATH(f"{p}c", d, 4, 1.1) + FT(f"#{p}c-head", {"rotation": -5, "svgOrigin": "0 40"}, {"rotation": 6, "duration": d, "ease": "sine.inOut"}, 0) + "".join(FT(f".{p}-bk{k}", {"rotation": -2, "svgOrigin": "0 -88"}, {"rotation": 3, "duration": 1.0, "ease": "sine.inOut", "yoyo": True, "repeat": 1}, k * .09) for k in range(4))
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 42 · una noche, sus amigos vieron pasar… (los tres del sombrero de paja)
@@ -37,8 +37,8 @@ def s42():
 
 # ---------------------------------------------------------------- 43 · …a una mujer con velo, y la siguieron
 def s43():
-    p = "s43"; d = DUR[p]; ts = T(p, 14, 11, -.1); a, b = PUESTO(p, 210, 1520, .8)
-    s = NOCHE_AMB(p, 1440, 1.0, .5, 43) + a + CIEGO(f"{p}c", p, 210, 1505, .98) + b + scrim(p, 780, 1080, .42, "#1c0a08")
+    p = "s43"; d = DUR[p]; ts = T(p, 14, 11, -.1); a, b = PUESTO(p, 850, 1530, .82)
+    s = NOCHE_AMB(p, 1440, 1.0, .5, 43) + a + b + CIEGO(f"{p}c", p, 560, 1560, 1.14) + scrim(p, 780, 1080, .42, "#1c0a08")
     s += "".join(MV(f"{p}{q}", AMI(f"{p}{q}", p, k=k, face="side", state="calm")) for k, q in enumerate("tuv")) + MV(f"{p}w", PERF(p, [(-60, -240), (-190, -130), (-330, -250), (-480, -120), (-660, -230), (-860, -130)], 64, fs=.9, n=8) + DAMA(f"{p}a", p, face="side"))
     js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + FLK(f".{p}-fz", d, .6, .95, .14, 3) + MOVE(f"{p}w", 40, 960, 0, d, 1800, 1800, 1.4, 1.4) + DAMJS(f"{p}a", d) + PERFJS(p, d, n=8) + PBREATH(f"{p}c", d, 3, 1.1)
     js += "".join(MOVE(f"{p}{q}", x, x + dx, round(ts + k * .1, 3), d, 1790 - 14 * k, 1790 - 14 * k, 1.35, 1.35, "power1.in") + "".join(FT(f"#{p}{q}-{m}", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": g, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, round(ts + k * .1, 3)) for m, g in (("lL", 24), ("lR", -24))) for k, (q, x, dx) in enumerate((("t", 560, 180), ("u", 370, 190), ("v", 180, 200))))
@@ -64,7 +64,7 @@ def s45():
 def s46():
     p = "s46"; d = DUR[p]
     s = CALLE_G(p, "g_amb", 46, 1300, [dict(x=-140, w=620, v=1), dict(x=540, w=640, v=0, lit=(0,))], hill=None, stars_n=40, charcos=((700, 1780, 220),)) + scrim(p, 780, 1080, .46, "#1c0a08") + PERF(p, [(1180, 1360), (980, 1430), (780, 1370), (600, 1440)], 50, fs=.7, n=5)
-    s += "".join(MV(f"{p}{q}", AMI(f"{p}{q}", p, k=k, face="side")) for k, q in enumerate("tuv")) + CIEGO(f"{p}c", p, 250, 1790, 6.6) + BASTON(610, 1150, 1.9, 0, 340)
+    s += "".join(MV(f"{p}{q}", AMI(f"{p}{q}", p, k=k, face="side")) for k, q in enumerate("tuv")) + CIEGO(f"{p}c", p, 220, 1800, 7.7) + BASTON(640, 1090, 2.05, 0, 345)
     js = CAM(p, 1.0, 1.05, 0, 0, 0, 0) + CGJS(p, d, hill=False) + PERFJS(p, d, n=5) + "".join(MOVE(f"{p}{q}", x, x + 330, 0, d, 1500, 1480, 1.15, 1.1) + LEGS(f"{p}{q}", d, .5 + .04 * k, 24) for k, (q, x) in enumerate((("t", 900), ("u", 760), ("v", 620)))) + PBREATH(f"{p}c", d, 1.2, 1.2)
     return wrap(p, s, js)
 
@@ -101,9 +101,9 @@ def LUTO(i, p, k, **kw):
     a = (dict(kind="woman", shirt="#23222c", skirt="#1b1a24", hairstyle="bun", hair="#2a1c16", skin="#b5805c"), dict(kind="man", shirt="#26252f", pants="#1b1a22", vest="#17161e", hat=False, skin="#a8704c"), dict(kind="woman", shirt="#201f29", skirt="#181720", hairstyle="long", hair="#17110e", skin="#c08a62"))[k % 3]
     return person(i, p, 0, 0, 1.0, face="side", state="sad", flip=-1, **{**dict(hat=False), **a, **kw})
 def s50():
-    p = "s50"; d = DUR[p]; a, b = PUESTO(p, 270, 1700, 1.02, "g_alba", lamp=False)
-    s = defs(p, "g_alba") + sky(p, "g_alba") + clouds_g(p) + glowc(p, 540, 1240, 760, "#ffe6c0", .5, 6, "bg") + CAMPOS(p, 1420, "g_alba", 6, 7) + REJAC(p, 560, 1450, 1.15, "g_alba", .25, lamp=False) + TIERRAG(p, 1450, "g_alba", 540, 50, CEM) + scrim(p, 760, 1100, .66, "#2c2838") + a + CIEGO(f"{p}c", p, 270, 1680, 1.26) + b + "".join(MV(f"{p}{q}", LUTO(f"{p}{q}", p, k)) for k, q in enumerate("tuv"))
-    js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + PBREATH(f"{p}c", d, 4, 1.1) + "".join(MOVE(f"{p}{q}", x + 120, x, 0, d, 1760 + 16 * (k % 2), 1760 + 16 * (k % 2), 1.42, 1.42, "power1.out") + LEGS(f"{p}{q}", d, .72 + .05 * k, 11) for k, (q, x) in enumerate((("t", 610), ("u", 790), ("v", 965)))) + FT(f".{p}-wisp", {"x": -40}, {"x": 40, "duration": d, "ease": "none"}, 0)
+    p = "s50"; d = DUR[p]; a, b = PUESTO(p, 170, 1700, 1.02, "g_alba", lamp=False)
+    s = defs(p, "g_alba") + sky(p, "g_alba") + clouds_g(p) + glowc(p, 540, 1240, 760, "#ffe6c0", .5, 6, "bg") + CAMPOS(p, 1420, "g_alba", 6, 7) + REJAC(p, 560, 1450, 1.15, "g_alba", .25, lamp=False) + TIERRAG(p, 1450, "g_alba", 540, 50, CEM) + scrim(p, 760, 1100, .66, "#2c2838") + a + b + CIEGO(f"{p}c", p, 470, 1770, 1.46) + f'<g id="{p}-dr">{ramito(584, 1588, .95, 14)}</g>' + "".join(MV(f"{p}{q}", LUTO(f"{p}{q}", p, k)) for k, q in enumerate("tuv"))
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + PBREATH(f"{p}c", d, 4, 1.1) + "".join(MOVE(f"{p}{q}", x + 120, x, 0, d, 1760 + 16 * (k % 2), 1760 + 16 * (k % 2), 1.42, 1.42, "power1.out") + LEGS(f"{p}{q}", d, .72 + .05 * k, 11) for k, (q, x) in enumerate((("t", 722), ("u", 880), ("v", 1030)))) + FT(f"#{p}c-aL", {"rotation": -20, "svgOrigin": "0 0"}, {"rotation": -52, "duration": .5, "ease": "power2.out"}, .15) + FT(f"#{p}-dr", {"y": 60, "x": -40}, {"y": 0, "x": 0, "duration": .5, "ease": "power2.out"}, .15) + FT(f".{p}-wisp", {"x": -40}, {"x": 40, "duration": d, "ease": "none"}, 0)
     return wrap(p, s, js)
 def clouds_g(p): return wisps(p, 5, (300, 420, 560), "#e8dce4", .35)
 
@@ -123,10 +123,11 @@ def s51():
 # ---------------------------------------------------------------- 52 · ¿cuántas veces has seguido algo…? (hoy: el perfume sale de una pantalla)
 def s52():
     p = "s52"; d = DUR[p]
-    s = CALLEJON(p, "g_hoy", 1120, 1.7, 1000, 2.5, 52, lit=((1, -1), (2, 1), (3, -1)), lamps=((1, 1),)) + scrim(p, 780, 1080, .36) + MV(f"{p}a", DAMA(f"{p}a", p)) + PERF(p, [(540, 1400), (620, 1450), (520, 1540), (700, 1600), (760, 1500), (745, 1400)], 60, fs=.8, n=6, hid=True)
-    s += person(f"{p}t", p, 480, 2030, 2.6, face="back", hat=False, hair="#2a1c16", shirt="#3a7a86", pants="#23283c", skin="#b5805c") + glowc(p, 748, 1420, 330, "#a9d8ff", .7, 9, "ph") + f'<g id="{p}-ph" ><g transform="translate(748,1420) rotate(8)"><path d="M-40 210 Q-90 260 -170 330 L-90 400 Q0 330 44 220Z" fill="#3a7a86"/><rect x="-62" y="-118" width="124" height="232" rx="20" fill="#12141f"/><rect x="-52" y="-106" width="104" height="208" rx="12" fill="#cfe6ff"/><g>{ramito(0, 44, .92)}</g><path d="M-66 40 q-26 40 -8 96 q16 44 70 52 q56 0 70 -48 q8 -44 -4 -70" fill="none" stroke="#b5805c" stroke-width="30" stroke-linecap="round"/></g></g>'
+    s = CALLEJON(p, "g_hoy", 1120, 1.7, 1000, 2.5, 52, lit=((1, -1), (2, 1), (3, -1)), lamps=((1, 1),)) + scrim(p, 780, 1080, .36) + glowc(p, 560, 1300, 320, VIO2, .45, 8, "bg") + MV(f"{p}a", DAMA(f"{p}a", p)) + PERF(p, [(560, 1440), (470, 1520), (560, 1640), (720, 1740), (860, 1660), (770, 1520)], 62, fs=.85, n=6, hid=True)
+    s += person(f"{p}t", p, 300, 2040, 2.6, face="back", hat=False, hair="#2a1c16", shirt="#3a7a86", pants="#23283c", skin="#b5805c") + glowc(p, 730, 1500, 330, "#a9d8ff", .6, 9, "ph")
+    s += f'<g id="{p}-ph"><path d="M426 1580 L560 1770" stroke="#3a7a86" stroke-width="74" stroke-linecap="round"/><path d="M560 1770 L700 1630" stroke="#b5805c" stroke-width="46" stroke-linecap="round"/><path d="M548 1782 L612 1718" stroke="#3a7a86" stroke-width="72" stroke-linecap="round"/><path d="M588 1690 L640 1742" stroke="#2c5f69" stroke-width="10" stroke-linecap="round"/><g transform="translate(730,1500) rotate(8)"><rect x="-66" y="-126" width="132" height="248" rx="20" fill="#12141f"/><rect x="-55" y="-113" width="110" height="222" rx="12" fill="#cfe6ff"/>{ramito(0, 50, .96)}<path d="M-58 150 Q-10 96 66 104" stroke="#b5805c" stroke-width="42" fill="none" stroke-linecap="round"/><path d="M-60 150 Q-86 100 -66 50" stroke="#b5805c" stroke-width="30" fill="none" stroke-linecap="round"/><path d="M20 112 L70 84 M28 142 L78 122" stroke="#b5805c" stroke-width="24" stroke-linecap="round"/></g></g>'
     html, css, jn = TITLE_ONE(p, "¿A QUIÉN SIGUES?", 300, 120, "#f6f1de", T(p, 18, 2, -.16), d - .47)
-    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + CJJS(p, d) + MOVE(f"{p}a", 540, 542, 0, d, 1420, 1390, .66, .58) + DAMJS(f"{p}a", d) + PERFJS(p, d, t0=.1, dur=1.2, n=6) + PBREATH(f"{p}t", d, 4, 1.1) + FT(f"#{p}-ph", {"y": 0}, {"y": -10, "duration": 1.1, "ease": "sine.inOut", "yoyo": True, "repeat": 1}, 0) + PULSE(f".{p}-ph", d, .7, .7) + jn
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + CJJS(p, d) + SET(f"#{p}t-aR", {"opacity": 0}, 0) + MOVE(f"{p}a", 560, 562, 0, d, 1470, 1440, .74, .66) + DAMJS(f"{p}a", d) + PERFJS(p, d, t0=.1, dur=1.2, n=6) + PBREATH(f"{p}t", d, 4, 1.1) + FT(f"#{p}-ph", {"y": 0}, {"y": -10, "duration": 1.1, "ease": "sine.inOut", "yoyo": True, "repeat": 1}, 0) + PULSE(f".{p}-ph", d, .7, .7) + jn
     return wrap(p, s, js, html, css)
 
 # ---------------------------------------------------------------- 53 · …sin verle la cara (el velo empieza a levantarse; corte)
