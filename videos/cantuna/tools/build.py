@@ -2438,7 +2438,7 @@ def CHISPAS(p, x, y, n=16, seed=3, cls="ch", col="#ffd27a", r0=90, r1=260, up=1.
     for k in range(n):
         a = r.uniform(-math.pi*.98, -math.pi*.02) if up else r.uniform(0, 6.28); L = r.uniform(r0, r1); g += f'<path class="{p}-{cls}" d="M{x + math.cos(a)*L*.4:.0f} {y + math.sin(a)*L*.4:.0f} L{x + math.cos(a)*L:.0f} {y + math.sin(a)*L:.0f}" stroke="{col}" stroke-width="{r.uniform(4, 8):.1f}" stroke-linecap="round" opacity="0" pathLength="1" stroke-dasharray=".35 2"/>'
     return g
-def CHJS(p, t, cls="ch"): return FT(f".{p}-{cls}", {"strokeDashoffset": .3, "opacity": 1}, {"strokeDashoffset": -1.0, "opacity": .9, "duration": .34, "ease": "power2.out", "stagger": .006, "immediateRender": False}, round(t, 3)) + TO(f".{p}-{cls}", {"opacity": 0, "duration": .08}, round(t + .36, 3))
+def CHJS(p, t, cls="ch"): return FT(f".{p}-{cls}", {"strokeDashoffset": .3, "opacity": 1}, {"strokeDashoffset": -1.0, "opacity": .9, "duration": .34, "ease": "power2.out", "stagger": .005, "immediateRender": False}, round(t, 3)) + TO(f".{p}-{cls}", {"opacity": 0, "duration": .06}, round(t + .47, 3))
 def SOLB(p, x, y, r=90, cls="so"):
     """sol naciente en un grupo sin transform `.{p}-{cls}` (muévelo con y): disco + halo ancho"""
     return f'<g class="{p}-{cls}">{glowc(p, x, y, r*5.2, "#ffd88a", .85, 44, "sog")}<circle cx="{x}" cy="{y}" r="{r}" fill="#fff4cf"/></g>'
@@ -2520,7 +2520,7 @@ def s08():
     ts = [.02, T(p, 2, 1, -.12), T(p, 2, 2, -.12)]
     for k in range(3): js += FT(f".{p}-fr{k}", {"y": 1960 if k % 2 == 0 else -1960}, {"y": 0, "duration": .34, "ease": "power3.out"}, ts[k]) + FT(f".{p}-sl{k}", {"y": 30}, {"y": -30, "duration": d, "ease": "none"}, 0) + FT(f".{p}{'abc'[k]}-ce", {"x": -8}, {"x": 8, "duration": d, "ease": "none"}, 0)
     js += MOVE(f"{p}a", 100, 240, 0, d, 1800, 1800, 1, 1) + STEP(f"{p}a", 0, d, .62, 22, arms=()) + ARMS(f"{p}a", 168, -168) + PBREATH(f"{p}b", d, 4, .8) + FT(f"#{p}b-aR", {"rotation": -20, "svgOrigin": "0 0"}, {"rotation": -146, "duration": .3, "ease": "power2.out"}, ts[1] + .1) + FT(f"#{p}b-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 18, "duration": .3, "ease": "power2.out"}, ts[1] + .1) + FT(f".{p}-cu", {"rotation": 16, "opacity": 0, "svgOrigin": "0 0"}, {"rotation": -9, "opacity": 1, "duration": .42, "ease": "sine.inOut"}, ts[1] + .2) + TO(f".{p}-cu", {"rotation": 5, "duration": .45, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, ts[1] + .62) + FT(f"#{p}b-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 8, "duration": .3, "ease": "power2.out"}, ts[1] + .2) + BLINK(f"{p}b", [1.4])
-    hit = [ts[2] + .5, ts[2] + .95]
+    hit = [ts[2] + .38, ts[2] + .92]
     js += SET(f"#{p}c-aL", {"rotation": -46, "svgOrigin": "0 0"}, 0) + FT(f"#{p}c-aR", {"rotation": -150, "svgOrigin": "0 0"}, {"rotation": -52, "duration": .14, "ease": "power3.in"}, hit[0] - .14) + TO(f"#{p}c-aR", {"rotation": -150, "duration": .28, "ease": "power2.out"}, hit[0] + .03) + TO(f"#{p}c-aR", {"rotation": -52, "duration": .14, "ease": "power3.in"}, hit[1] - .14) + CHJS(p, hit[0]) + CHJS(p, hit[1])
     return wrap(p, s, js)
 
@@ -2665,7 +2665,7 @@ def s23():
         s += DLL(f"{p}q{k}", p, x, 1800 - (k % 2)*14, 1.25, 1, k % 4, pose="carga", load=False, mood="risa" if k % 2 == 0 else "esfuerzo"); js += FT(f"#{p}q{k}-body", {"rotation": -13, "svgOrigin": "0 0"}, {"rotation": 13, "duration": .22, "ease": "sine.inOut", "yoyo": True, "repeat": int(d/.22)}, round(.05*(k % 2), 2)) + FT(f"#{p}q{k}-tail", {"rotation": -16, "svgOrigin": "0 0"}, {"rotation": 18, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": 6}, 0)
     for k in range(7):
         t0 = -.0 + k*.24; s += f'<g class="{p}-px{k}"><g class="{p}-py{k}">{BLQ(0, 0, 124, 76, "q_noche", k % 3, 20)}</g></g>'
-        js += FT(f".{p}-px{k}", {"x": -140}, {"x": 1220, "duration": 1.3, "ease": "none"}, round(t0, 3)) + FT(f".{p}-py{k}", {"y": 1574}, {"y": 1510, "duration": .11, "ease": "sine.out", "yoyo": True, "repeat": 11}, round(t0, 3))
+        js += FT(f".{p}-px{k}", {"x": -140}, {"x": 1220, "duration": 1.3, "ease": "none"}, round(t0, 3)) + FT(f".{p}-py{k}", {"y": 1578}, {"y": 1536, "duration": .11, "ease": "sine.out", "yoyo": True, "repeat": 11}, round(t0, 3))
     s += scrim(p, 750, 1085, .3, "#060a22")
     js += CAM(p, 1.0, 1.05, 0, 0, 0, -8) + ATJS(p, d) + "".join(ALZA(p, k, .12 + k*.24, .2, "rw", -150) for k in range(6))
     return wrap(p, s, js)
@@ -2770,14 +2770,14 @@ def _TABLAS(p, y0=-20, col=MADERA, h=190):
 def s34():
     p = "s34"; d = DUR[p]
     s = defs(p, "interior") + _TABLAS(p) + glowc(p, 300, 1500, 1000, "#ffb050", .5, 4, "fg2") + DARK(.12) + f'<g class="{p}-dc">{CONTRATO(p, 560, 1190, 1.2, 4, 8, signed=True, seal=False).replace("#ecd9ae", "#d9c08c").replace("#7a0f14", "#3a2010").replace("#8a1a1a", "#3a2010")}</g>' + candela(f"{p}v", p, 130, 1700, 1.7, r_glow=260) + pluma(f"{p}-pl", 800, 1800, 1.5, 40) + scrim(p, 740, 1090, .72, "#241408") + scrim(p, 180, 560, .62, "#241408").replace(f"{p}-scr", f"{p}-scr2")
-    html, css, jn = TITLE_ONE(p, "EXISTIÓ", 296, 210, "#ffd77a", T(p, 12, 2, -.12), d - .5)
+    html, css, jn = TITLE_ONE(p, "EXISTIÓ", 296, 210, "#ffd77a", .9, d - .26)
     js = CAM(p, 1.0, 1.09, 0, 0, 0, -14) + SET(f".{p}-ln", {"strokeDashoffset": 0}, 0) + CFLICK(f"{p}v", d) + FLK(f".{p}-fg2", d, .36, .54, .13, 3) + FT(f".{p}-dc", {"y": 260, "rotation": 7, "svgOrigin": "560 1190"}, {"y": 0, "rotation": 0, "duration": .5, "ease": "power2.out"}, 0) + jn
     return wrap(p, s, js, html, css)
 
 # ---------------------------------------------------------------- 35 · fue un herrero indígena (la fragua)
 def YUNQUE(x, y, s=1.0): return f'<g transform="translate({x},{y}) scale({s})"><path d="M-70 0 L70 0 L54 -90 L-54 -90Z" fill="#4a3020"/><path d="M-70 0 L70 0 L66 -22 L-66 -22Z" fill="#2c1a12"/><path d="M-34 -90 L34 -90 L26 -128 L64 -138 L64 -172 L-70 -172 Q-128 -166 -150 -150 Q-110 -134 -64 -136 L-26 -128Z" fill="#59616e"/><path d="M-146 -152 Q-112 -168 -70 -172 L64 -172" stroke="#c4ccd8" stroke-width="7" fill="none"/></g>'
 def s35():
-    p = "s35"; d = DUR[p]; hits = [.42, .94, 1.44]
+    p = "s35"; d = DUR[p]; hits = [.40, .96, 1.52]
     s = defs(p, "interior") + ADOBE(p, -40, -20, 1180, 16, 104, seed=4, tone="n") + '<rect x="-20" y="1560" width="1120" height="400" fill="#20140e"/>' + '<path d="M600 1580 L600 1010 Q800 830 1000 1010 L1000 1580Z" fill="#120a08"/><path d="M600 1580 L600 1010 Q800 830 1000 1010 L1000 1580" stroke="#6e4c38" stroke-width="34" fill="none"/>' + fogata(f"{p}fo", p, 800, 1570, 1.9, r_glow=300) + glowc(p, 760, 1400, 780, "#ff8a30", .5, 4, "fg2")
     s += CANT(f"{p}c", p, 330, 1840, 2.0, poncho=False, delantal=True) + YUNQUE(610, 1850, 1.35) + f'<path class="{p}-hi" d="M560 1608 L700 1608" stroke="#ff8a30" stroke-width="20" stroke-linecap="round"/>' + f'<g transform="translate(422,1410)"><g class="{p}-mz"><path d="M0 0 L196 34" stroke="#7a5230" stroke-width="18" stroke-linecap="round"/><rect x="166" y="-12" width="62" height="104" rx="8" fill="#8a93a2"/><rect x="166" y="-12" width="16" height="104" rx="6" fill="#c4ccd8"/></g></g>' + CHISPAS(p, 628, 1600, 20, 6, "ch", "#ffe08a", 90, 330) + scrim(p, 750, 1090, .3, "#140a06")
     js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + FLAMES(f"{p}fo", d) + FLK(f".{p}-fg2", d, .36, .6, .11, 3) + QUIETO(f"{p}c", d, (.7,)) + FLK(f".{p}-hi", d, .75, 1.0, .1, 2) + "".join(CHJS(p, t) for t in hits)

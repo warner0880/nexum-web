@@ -564,7 +564,7 @@ def make(starts, D, END, ST, DUR, SCENE_DEF):
     # ---------- cargó, midió, talló
     for k in range(3): whoosh(wk(2, k) - .2, .3, .07); drum(wk(2, k) - .04, .13, (84, 96, 108)[k])
     for q in (.1, .55, 1.0): stone_step(ST["s08"] + q, .07)
-    pluck(wk(2, 1), 440, .05); ting(wk(2, 1) + .3, 1319, .03); chisel(wk(2, 2) + .38, .13); chisel(wk(2, 2) + .83, .12)
+    pluck(wk(2, 1), 440, .05); ting(wk(2, 1) + .3, 1319, .03); chisel(wk(2, 2) + .26, .13); chisel(wk(2, 2) + .80, .12)
     # ---------- pero el plazo se acababa; y si no cumplía, la cárcel
     for k in range(5): ting(ST["s09"] + .14 + k * .24, 523.25 * 2 ** (-(0, 2, 4, 7, 9)[k] / 12), .05); clack(ST["s09"] + .14 + k * .24, .02)
     heart(ST["s09"] + .3, ST["s10"] + 1.5, .8, .6, .05, .09); chain(ST["s10"] + .3, 6, .035); lap(ST["s10"], ST["s11"], .012)
@@ -621,7 +621,7 @@ def make(starts, D, END, ST, DUR, SCENE_DEF):
     # ---------- Francisco Cantuña existió: fue un herrero indígena
     rustle(ST["s34"] + .05, .5, .06); drum(wk(12, 2) - .05, .15, 88); zampona(wk(12, 2) - .05, 293.66, 1.3, .045); fires(ST["s34"], ST["s35"], .025)
     fire_roar_ = bp(noise(), 90, 700, 2) * (.6 + .4 * np.sin(2 * np.pi * 1.7 * t)); out += fire_roar_ * .035 * mask(["s35"], .6); crackle(ST["s35"], ST["s36"], .04, 18)
-    for q in (.42, .94, 1.44): anvil(ST["s35"] + q, .13); chispa(ST["s35"] + q, .05)
+    for q in (.40, .96, 1.52): anvil(ST["s35"] + q, .13); chispa(ST["s35"] + q, .05)
     # ---------- lo del diablo lo cuenta la gente, que todavía busca el hueco
     murmur(ST["s36"], ST["s38"], .042, 1700); pop(ST["s36"] + .32, .06); diabolo(wk(12, 9) - .04, .05, .15, 5, .3); laugh(ST["s36"] + 1.0, 200, 4, .025); giggle(ST["s36"] + 1.4, 3, .02, 700, .3); coo(ST["s36"] + .3, .02)
     for q in (.15, .5, .85, 1.2, 1.6): place(bp(rng.standard_normal(int(.14 * SR)), 900, 4200) * np.hanning(int(.14 * SR)), ST["s37"] + q, .035); thud(ST["s37"] + q + .1, .03, 210, .08)

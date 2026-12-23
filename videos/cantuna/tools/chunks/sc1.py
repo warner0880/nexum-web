@@ -76,7 +76,7 @@ def s08():
     ts = [.02, T(p, 2, 1, -.12), T(p, 2, 2, -.12)]
     for k in range(3): js += FT(f".{p}-fr{k}", {"y": 1960 if k % 2 == 0 else -1960}, {"y": 0, "duration": .34, "ease": "power3.out"}, ts[k]) + FT(f".{p}-sl{k}", {"y": 30}, {"y": -30, "duration": d, "ease": "none"}, 0) + FT(f".{p}{'abc'[k]}-ce", {"x": -8}, {"x": 8, "duration": d, "ease": "none"}, 0)
     js += MOVE(f"{p}a", 100, 240, 0, d, 1800, 1800, 1, 1) + STEP(f"{p}a", 0, d, .62, 22, arms=()) + ARMS(f"{p}a", 168, -168) + PBREATH(f"{p}b", d, 4, .8) + FT(f"#{p}b-aR", {"rotation": -20, "svgOrigin": "0 0"}, {"rotation": -146, "duration": .3, "ease": "power2.out"}, ts[1] + .1) + FT(f"#{p}b-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 18, "duration": .3, "ease": "power2.out"}, ts[1] + .1) + FT(f".{p}-cu", {"rotation": 16, "opacity": 0, "svgOrigin": "0 0"}, {"rotation": -9, "opacity": 1, "duration": .42, "ease": "sine.inOut"}, ts[1] + .2) + TO(f".{p}-cu", {"rotation": 5, "duration": .45, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, ts[1] + .62) + FT(f"#{p}b-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 8, "duration": .3, "ease": "power2.out"}, ts[1] + .2) + BLINK(f"{p}b", [1.4])
-    hit = [ts[2] + .5, ts[2] + .95]
+    hit = [ts[2] + .38, ts[2] + .92]
     js += SET(f"#{p}c-aL", {"rotation": -46, "svgOrigin": "0 0"}, 0) + FT(f"#{p}c-aR", {"rotation": -150, "svgOrigin": "0 0"}, {"rotation": -52, "duration": .14, "ease": "power3.in"}, hit[0] - .14) + TO(f"#{p}c-aR", {"rotation": -150, "duration": .28, "ease": "power2.out"}, hit[0] + .03) + TO(f"#{p}c-aR", {"rotation": -52, "duration": .14, "ease": "power3.in"}, hit[1] - .14) + CHJS(p, hit[0]) + CHJS(p, hit[1])
     return wrap(p, s, js)
 

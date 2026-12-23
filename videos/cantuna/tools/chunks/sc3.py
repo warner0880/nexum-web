@@ -9,14 +9,14 @@ def _TABLAS(p, y0=-20, col=MADERA, h=190):
 def s34():
     p = "s34"; d = DUR[p]
     s = defs(p, "interior") + _TABLAS(p) + glowc(p, 300, 1500, 1000, "#ffb050", .5, 4, "fg2") + DARK(.12) + f'<g class="{p}-dc">{CONTRATO(p, 560, 1190, 1.2, 4, 8, signed=True, seal=False).replace("#ecd9ae", "#d9c08c").replace("#7a0f14", "#3a2010").replace("#8a1a1a", "#3a2010")}</g>' + candela(f"{p}v", p, 130, 1700, 1.7, r_glow=260) + pluma(f"{p}-pl", 800, 1800, 1.5, 40) + scrim(p, 740, 1090, .72, "#241408") + scrim(p, 180, 560, .62, "#241408").replace(f"{p}-scr", f"{p}-scr2")
-    html, css, jn = TITLE_ONE(p, "EXISTIÓ", 296, 210, "#ffd77a", T(p, 12, 2, -.12), d - .5)
+    html, css, jn = TITLE_ONE(p, "EXISTIÓ", 296, 210, "#ffd77a", .9, d - .26)
     js = CAM(p, 1.0, 1.09, 0, 0, 0, -14) + SET(f".{p}-ln", {"strokeDashoffset": 0}, 0) + CFLICK(f"{p}v", d) + FLK(f".{p}-fg2", d, .36, .54, .13, 3) + FT(f".{p}-dc", {"y": 260, "rotation": 7, "svgOrigin": "560 1190"}, {"y": 0, "rotation": 0, "duration": .5, "ease": "power2.out"}, 0) + jn
     return wrap(p, s, js, html, css)
 
 # ---------------------------------------------------------------- 35 · fue un herrero indígena (la fragua)
 def YUNQUE(x, y, s=1.0): return f'<g transform="translate({x},{y}) scale({s})"><path d="M-70 0 L70 0 L54 -90 L-54 -90Z" fill="#4a3020"/><path d="M-70 0 L70 0 L66 -22 L-66 -22Z" fill="#2c1a12"/><path d="M-34 -90 L34 -90 L26 -128 L64 -138 L64 -172 L-70 -172 Q-128 -166 -150 -150 Q-110 -134 -64 -136 L-26 -128Z" fill="#59616e"/><path d="M-146 -152 Q-112 -168 -70 -172 L64 -172" stroke="#c4ccd8" stroke-width="7" fill="none"/></g>'
 def s35():
-    p = "s35"; d = DUR[p]; hits = [.42, .94, 1.44]
+    p = "s35"; d = DUR[p]; hits = [.40, .96, 1.52]
     s = defs(p, "interior") + ADOBE(p, -40, -20, 1180, 16, 104, seed=4, tone="n") + '<rect x="-20" y="1560" width="1120" height="400" fill="#20140e"/>' + '<path d="M600 1580 L600 1010 Q800 830 1000 1010 L1000 1580Z" fill="#120a08"/><path d="M600 1580 L600 1010 Q800 830 1000 1010 L1000 1580" stroke="#6e4c38" stroke-width="34" fill="none"/>' + fogata(f"{p}fo", p, 800, 1570, 1.9, r_glow=300) + glowc(p, 760, 1400, 780, "#ff8a30", .5, 4, "fg2")
     s += CANT(f"{p}c", p, 330, 1840, 2.0, poncho=False, delantal=True) + YUNQUE(610, 1850, 1.35) + f'<path class="{p}-hi" d="M560 1608 L700 1608" stroke="#ff8a30" stroke-width="20" stroke-linecap="round"/>' + f'<g transform="translate(422,1410)"><g class="{p}-mz"><path d="M0 0 L196 34" stroke="#7a5230" stroke-width="18" stroke-linecap="round"/><rect x="166" y="-12" width="62" height="104" rx="8" fill="#8a93a2"/><rect x="166" y="-12" width="16" height="104" rx="6" fill="#c4ccd8"/></g></g>' + CHISPAS(p, 628, 1600, 20, 6, "ch", "#ffe08a", 90, 330) + scrim(p, 750, 1090, .3, "#140a06")
     js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + FLAMES(f"{p}fo", d) + FLK(f".{p}-fg2", d, .36, .6, .11, 3) + QUIETO(f"{p}c", d, (.7,)) + FLK(f".{p}-hi", d, .75, 1.0, .1, 2) + "".join(CHJS(p, t) for t in hits)

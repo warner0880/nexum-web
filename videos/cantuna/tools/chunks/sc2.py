@@ -70,7 +70,7 @@ def s23():
         s += DLL(f"{p}q{k}", p, x, 1800 - (k % 2)*14, 1.25, 1, k % 4, pose="carga", load=False, mood="risa" if k % 2 == 0 else "esfuerzo"); js += FT(f"#{p}q{k}-body", {"rotation": -13, "svgOrigin": "0 0"}, {"rotation": 13, "duration": .22, "ease": "sine.inOut", "yoyo": True, "repeat": int(d/.22)}, round(.05*(k % 2), 2)) + FT(f"#{p}q{k}-tail", {"rotation": -16, "svgOrigin": "0 0"}, {"rotation": 18, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": 6}, 0)
     for k in range(7):
         t0 = -.0 + k*.24; s += f'<g class="{p}-px{k}"><g class="{p}-py{k}">{BLQ(0, 0, 124, 76, "q_noche", k % 3, 20)}</g></g>'
-        js += FT(f".{p}-px{k}", {"x": -140}, {"x": 1220, "duration": 1.3, "ease": "none"}, round(t0, 3)) + FT(f".{p}-py{k}", {"y": 1574}, {"y": 1510, "duration": .11, "ease": "sine.out", "yoyo": True, "repeat": 11}, round(t0, 3))
+        js += FT(f".{p}-px{k}", {"x": -140}, {"x": 1220, "duration": 1.3, "ease": "none"}, round(t0, 3)) + FT(f".{p}-py{k}", {"y": 1578}, {"y": 1536, "duration": .11, "ease": "sine.out", "yoyo": True, "repeat": 11}, round(t0, 3))
     s += scrim(p, 750, 1085, .3, "#060a22")
     js += CAM(p, 1.0, 1.05, 0, 0, 0, -8) + ATJS(p, d) + "".join(ALZA(p, k, .12 + k*.24, .2, "rw", -150) for k in range(6))
     return wrap(p, s, js)

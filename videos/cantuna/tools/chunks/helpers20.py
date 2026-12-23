@@ -368,7 +368,7 @@ def CHISPAS(p, x, y, n=16, seed=3, cls="ch", col="#ffd27a", r0=90, r1=260, up=1.
     for k in range(n):
         a = r.uniform(-math.pi*.98, -math.pi*.02) if up else r.uniform(0, 6.28); L = r.uniform(r0, r1); g += f'<path class="{p}-{cls}" d="M{x + math.cos(a)*L*.4:.0f} {y + math.sin(a)*L*.4:.0f} L{x + math.cos(a)*L:.0f} {y + math.sin(a)*L:.0f}" stroke="{col}" stroke-width="{r.uniform(4, 8):.1f}" stroke-linecap="round" opacity="0" pathLength="1" stroke-dasharray=".35 2"/>'
     return g
-def CHJS(p, t, cls="ch"): return FT(f".{p}-{cls}", {"strokeDashoffset": .3, "opacity": 1}, {"strokeDashoffset": -1.0, "opacity": .9, "duration": .34, "ease": "power2.out", "stagger": .006, "immediateRender": False}, round(t, 3)) + TO(f".{p}-{cls}", {"opacity": 0, "duration": .08}, round(t + .36, 3))
+def CHJS(p, t, cls="ch"): return FT(f".{p}-{cls}", {"strokeDashoffset": .3, "opacity": 1}, {"strokeDashoffset": -1.0, "opacity": .9, "duration": .34, "ease": "power2.out", "stagger": .005, "immediateRender": False}, round(t, 3)) + TO(f".{p}-{cls}", {"opacity": 0, "duration": .06}, round(t + .47, 3))
 def SOLB(p, x, y, r=90, cls="so"):
     """sol naciente en un grupo sin transform `.{p}-{cls}` (muévelo con y): disco + halo ancho"""
     return f'<g class="{p}-{cls}">{glowc(p, x, y, r*5.2, "#ffd88a", .85, 44, "sog")}<circle cx="{x}" cy="{y}" r="{r}" fill="#fff4cf"/></g>'
