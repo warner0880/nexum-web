@@ -1,4 +1,4 @@
-# Episodio 26 — La Dama Tapada (segundo de Ecuador) · PENDIENTE de aprobación (2026-12-23)
+# Episodio 26 — La Dama Tapada (segundo de Ecuador) · APROBADO por el usuario (2026-12-23: «Sí, aprobado, genera la voz con una toma»)
 
 **Registro de narración: TERROR.** Abre en `[whispers]`; `[pause]` antes de «Y entonces el perfume cambiaba»; `[slowly]` al levantarse el velo; `[whispers]` en la calavera; `[softly]` en la minihistoria, con una pausa antes de «A la mañana siguiente». Capa «sting» solo en dos golpes: el velo que se levanta y el eco final.
 

@@ -588,6 +588,19 @@ def make(starts, D, END, ST, DUR, SCENE_DEF):
         while tt < b:
             n = int(.5 * SR); u = np.arange(n) / SR; fr = f * 2 ** (int(rng.choice(PENTA[:9])) / 12)
             place(verb(np.sin(2 * np.pi * fr * u) * np.exp(-u * 13) * np.minimum(1, u / .006), .7, .4), tt, g * rng.uniform(.35, 1.0)); tt += rng.exponential(1 / dens)
+    def drum(at, g=.2, f=105, d=.5):                        # tambor de tronco hueco con parche de cuero: golpe grave que cae + cuerpo de madera
+        n = int(d * SR); tt = np.arange(n) / SR
+        x = np.sin(2 * np.pi * np.cumsum(f * (1 + .35 * np.exp(-tt * 40))) / SR) * np.exp(-tt * 9) + lp(burst(d, 120, 900, 30), 900) * .9 * (tt < .12) + .25 * np.sin(2 * np.pi * f * 2.1 * tt) * np.exp(-tt * 18)
+        place(verb(x * np.minimum(1, tt / .003), .6, .2), at, g)
+    def choir(at, dur=2.4, g=.08, f=196, wet=.5):          # «ah» de coro suave: armónicos con formantes, vibrato leve, ataque lento (la presencia de la reina)
+        n = int(dur * SR); tt = np.arange(n) / SR
+        ph = 2 * np.pi * np.cumsum(f * (1 + .004 * np.sin(2 * np.pi * 5.2 * tt + f))) / SR
+        w = sum(np.sin(h * ph) / h ** .7 for h in range(1, 13))
+        x = bp(w, 480, 1150) * .9 + bp(w, 1750, 3100) * .3 + lp(w, 380, 1) * .35
+        x = x * np.minimum(1, tt / (dur * .4)) * np.minimum(1, (dur - tt) / (dur * .45))
+        place(verb(x, 2.2, wet), at, g)
+    def choir3(at, dur=2.6, g=.08, f=196, wet=.5):         # tres voces en acorde mayor (1, 5/4, 3/2)
+        for m_, gg in ((1.0, 1.0), (1.25, .8), (1.5, .7)): choir(at + rng.uniform(0, .05), dur, g * gg, f * m_, wet)
     PF = (880.0, 1046.5, 1318.5, 1244.5, 1568.0)             # el tema del perfume: cinco notas de cristal; la cuarta (re sostenido) avisa de que algo no va bien
     def glassn(at, f, g=.05, d=1.8, det=0.0):
         n = int(d * SR); u = np.arange(n) / SR
@@ -685,11 +698,11 @@ def make(starts, D, END, ST, DUR, SCENE_DEF):
     # ---------- Y entonces el perfume cambiaba
     perf(ST["s26"] + .02, .06, .13); perf_mal(wk(8, 4) - .2, .075, .16); hiss(wk(8, 4) - .1, 1.0, .03); termites(wk(8, 4), ST["s27"] + .1, .02, 26)
     # ---------- Ella se volvía, despacio. Y se levantaba el velo
-    silk(ST["s27"] + .2, 1.3, .08); drag(ST["s27"] + .3, ST["s27"] + 1.0, .04); eerie(ST["s27"], ST["s30"], .06); heart(ST["s27"], ST["s30"], .8, .55, .07, .13); hush(ST["s28"], ST["s29"], .03)
-    veilup(wk(9, 6) - .25, max(.6, ST["s30"] - wk(9, 6) + .1), .10); riser(wk(9, 6) - .2, 1.3, .06, 1500)
+    silk(ST["s27"] + .2, 1.3, .08); drag(ST["s27"] + .3, ST["s27"] + 1.0, .04); eerie(ST["s27"], ST["s30"], .042); heart(ST["s27"], ST["s30"], .8, .55, .06, .09); hush(ST["s28"], ST["s29"], .03)
+    veilup(wk(9, 6) - .25, max(.6, ST["s30"] - wk(9, 6) + .1), .06); riser(wk(9, 6) - .2, 1.3, .035, 1500)
     # ---------- No había rostro. Había una calavera. Y un olor a tumba
     hot_wind(ST["s30"], 1.3, .06); rumble(ST["s30"], 1.4, .09, 34, 52); hiss(ST["s30"] + .1, .9, .04)
-    bones(wk(10, 5) + .45, 5, .07); eerie(ST["s31"], ST["s33"], .05); perf_mal(ST["s32"] + .1, .05, .2, 4); gasp(ST["s32"] + .3, .10); heart(ST["s32"], ST["s33"], .45, .38, .12, .15); hot_wind(ST["s32"], 1.6, .05)
+    bones(wk(10, 5) + .45, 5, .07); eerie(ST["s31"], ST["s33"], .05); perf_mal(ST["s32"] + .1, .032, .2, 4); gasp(ST["s32"] + .3, .06); heart(ST["s32"], ST["s33"], .45, .38, .07, .09); hot_wind(ST["s32"], 1.6, .03)
     # ---------- Unos morían del susto. Los pocos que volvieron, volvieron temblando
     body_fall(ST["s33"] + .38, .20); clank(ST["s33"] + .5, .05); hiss(wk(11, 3) + .15, .7, .08); hush(ST["s33"] + .6, ST["s34"], .04)
     rooster(ST["s34"] + .2, .05); steps(ST["s34"] + .1, ST["s35"], .4, .05); birds(ST["s34"], ST["s36"], .018, 2.4); exhale(ST["s34"] + .8, .8, .05)
@@ -728,7 +741,7 @@ def make(starts, D, END, ST, DUR, SCENE_DEF):
 
     # ---------- capa «sting» (suena SOBRE la voz): solo la calavera, la caída del susto y la última vuelta
     main = out; out = np.zeros(N)
-    tk = wk(10, 5) - .06; boom(tk, .50, 2.4); whoosh2(tk - .22, .3, .12, (300, 5200)); jaw(tk + .42, .22); wail(tk + .05, 1.8, .07, 233); ghost_voice(tk + .1, 2.0, .10, 98); rumble(tk, 1.6, .10, 34, 54)
+    tk = wk(10, 5) - .06; boom(tk, .50, 2.4); whoosh2(tk - .22, .3, .12, (300, 5200)); jaw(tk + .42, .22); wail(tk + .05, 1.2, .06, 233); ghost_voice(tk + .1, 1.2, .09, 98); rumble(tk, 1.6, .10, 34, 54)
     boom(ST["s33"] + .4, .26, 1.6)
     boom(ST["s54"] + 3.62, .24, 2.0)
     sting = out; out = main
