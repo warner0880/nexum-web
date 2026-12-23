@@ -97,7 +97,7 @@ def HUECO(p, x, y, w, h, light="#ffd98a", op=0.0, k=0, cls="hu", r=1.7, deep="#0
     d = min(w, h)*.16
     return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h*.07:.0f}" fill="{deep}"/><path d="M{x} {y} L{x + w} {y} L{x + w - d:.0f} {y + d:.0f} L{x + d:.0f} {y + d:.0f}Z" fill="#000" opacity=".55"/><path d="M{x} {y} L{x + d:.0f} {y + d:.0f} L{x + d:.0f} {y + h - d*.6:.0f} L{x} {y + h}Z" fill="#000" opacity=".35"/>'
             f'<path d="M{x} {y + h} L{x + d:.0f} {y + h - d*.6:.0f} L{x + w - d:.0f} {y + h - d*.6:.0f} L{x + w} {y + h}Z" fill="{light}" opacity=".22"/>'
-            f'<g class="{p}-{cls}" opacity="{op}"><rect x="{x + d*.7:.0f}" y="{y + d*.7:.0f}" width="{w - d*1.4:.0f}" height="{h - d*1.2:.0f}" rx="{h*.06:.0f}" fill="#fff4cc"/>' + glowc(p, x + w/2, y + h/2, max(w, h)*r, light, .85, 60 + k, f"{cls}g") + '</g>')
+            f'<radialGradient id="{p}-hq{k}{cls}" r=".62"><stop offset="0" stop-color="#fff6d4"/><stop offset=".38" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff9e36"/></radialGradient><g class="{p}-{cls}" opacity="{op}"><rect x="{x + d*.7:.0f}" y="{y + d*.7:.0f}" width="{w - d*1.4:.0f}" height="{h - d*1.2:.0f}" rx="{h*.06:.0f}" fill="url(#{p}-hq{k}{cls})"/>' + glowc(p, x + w/2, y + h/2, max(w, h)*r, light, .85, 60 + k, f"{cls}g") + '</g>')
 
 def PLAZA(p, y0, pal="q_noche", vx=540, y1=1930, cls="pz"):
     """piso de losas de la plaza en fuga (de y0 hacia abajo)"""

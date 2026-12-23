@@ -8,9 +8,9 @@ def _TABLAS(p, y0=-20, col=MADERA, h=190):
 # ---------------------------------------------------------------- 34 · Francisco Cantuña existió (un papel viejo de archivo)
 def s34():
     p = "s34"; d = DUR[p]
-    s = defs(p, "interior") + _TABLAS(p) + glowc(p, 300, 1500, 1000, "#ffb050", .5, 4, "fg2") + DARK(.12) + f'<g class="{p}-dc">{CONTRATO(p, 570, 1130, 1.28, 4, 8, signed=True, seal=False).replace("#ecd9ae", "#d9c08c").replace("#7a0f14", "#3a2010").replace("#8a1a1a", "#3a2010")}</g>' + candela(f"{p}v", p, 130, 1700, 1.7, r_glow=260) + pluma(f"{p}-pl", 860, 1700, 1.5, 48) + scrim(p, 740, 1090, .72, "#241408") + scrim(p, 180, 560, .62, "#241408").replace(f"{p}-scr", f"{p}-scr2")
-    html, css = TITLE2(p, "FRANCISCO", "CANTUÑA", 296, 150, "#f6f1de", "#ffd77a")
-    js = CAM(p, 1.0, 1.09, 0, 0, 0, -14) + SET(f".{p}-ln", {"strokeDashoffset": 0}, 0) + CFLICK(f"{p}v", d) + FLK(f".{p}-fg2", d, .36, .54, .13, 3) + FT(f".{p}-dc", {"y": 260, "rotation": 7, "svgOrigin": "570 1130"}, {"y": 0, "rotation": 0, "duration": .5, "ease": "power2.out"}, 0) + TIN(f"#{p}-t", .28, d - .55)
+    s = defs(p, "interior") + _TABLAS(p) + glowc(p, 300, 1500, 1000, "#ffb050", .5, 4, "fg2") + DARK(.12) + f'<g class="{p}-dc">{CONTRATO(p, 560, 1190, 1.2, 4, 8, signed=True, seal=False).replace("#ecd9ae", "#d9c08c").replace("#7a0f14", "#3a2010").replace("#8a1a1a", "#3a2010")}</g>' + candela(f"{p}v", p, 130, 1700, 1.7, r_glow=260) + pluma(f"{p}-pl", 800, 1800, 1.5, 40) + scrim(p, 740, 1090, .72, "#241408") + scrim(p, 180, 560, .62, "#241408").replace(f"{p}-scr", f"{p}-scr2")
+    html, css, jn = TITLE_ONE(p, "EXISTIÓ", 296, 210, "#ffd77a", T(p, 12, 2, -.12), d - .5)
+    js = CAM(p, 1.0, 1.09, 0, 0, 0, -14) + SET(f".{p}-ln", {"strokeDashoffset": 0}, 0) + CFLICK(f"{p}v", d) + FLK(f".{p}-fg2", d, .36, .54, .13, 3) + FT(f".{p}-dc", {"y": 260, "rotation": 7, "svgOrigin": "560 1190"}, {"y": 0, "rotation": 0, "duration": .5, "ease": "power2.out"}, 0) + jn
     return wrap(p, s, js, html, css)
 
 # ---------------------------------------------------------------- 35 · fue un herrero indígena (la fragua)
@@ -37,7 +37,7 @@ def s36():
 def s37():
     p = "s37"; d = DUR[p]
     s = QS(p, "q_tarde") + SILLARES(p, -40, -20, 1180, 14, 118, (170, 270), 37, "q_tarde", (850, 190, 2), detail=1) + HUECO(p, 850, 1278 + 118, 190, 118, op=.6) + PLAZA(p, 1632, "q_tarde") + scrim(p, 750, 1090, .42, "#2a1a3a") + GENTE(f"{p}a", p, 215, 1850, 1.95, 0) + GENTE(f"{p}b", p, 470, 1830, 1.85, 1) + GENTE(f"{p}c", p, 680, 1850, 1.9, 3)
-    js = CAM(p, 1.0, 1.08, -20, 20, 0, -8) + FT(f".{p}-hu", {"opacity": .2}, {"opacity": .9, "duration": .6, "ease": "sine.inOut", "yoyo": True, "repeat": 2}, .2) + "".join(PBREATH(f"{p}{q}", d, 3, 1.1) for q in "abc")
+    js = CAM(p, 1.0, 1.08, -20, 20, 0, -8) + FT(f".{p}-hu", {"opacity": .35}, {"opacity": 1, "duration": .6, "ease": "sine.inOut", "yoyo": True, "repeat": 2}, .1) + "".join(PBREATH(f"{p}{q}", d, 3, 1.1) for q in "abc")
     for q, a0, a1, b0, b1, per in (("a", -170, -140, 160, 128, .55), ("b", -160, -128, 172, 140, .48), ("c", -174, -146, 150, 176, .4)): js += FT(f"#{p}{q}-aR", {"rotation": a0, "svgOrigin": "0 0"}, {"rotation": a1, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": int(d/per)}, 0) + FT(f"#{p}{q}-aL", {"rotation": b0, "svgOrigin": "0 0"}, {"rotation": b1, "duration": per*1.2, "ease": "sine.inOut", "yoyo": True, "repeat": int(d/per/1.2)}, .05)
     js += FT(f"#{p}b-head", {"rotation": -7, "svgOrigin": "0 40"}, {"rotation": 7, "duration": .7, "ease": "sine.inOut", "yoyo": True, "repeat": 2}, 0) + FT(f"#{p}c-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": -10, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, .1)
     return wrap(p, s, js)
@@ -45,9 +45,9 @@ def s37():
 # ---------------------------------------------------------------- 38 · tarjeta MINIHISTORIA (la casa de adobe con su hueco)
 def s38():
     p = "s38"; d = DUR[p]
-    s = QS(p, "q_amb") + ADOBE(p, -60, -40, 1220, 13, 160, (220, 330), 38, "c", (400, 280, 3)) + DARK(.42, "#2a1408") + HUECO(p, 400, 1400, 280, 160, op=1) + BADGE(p, 540, 520, .34) + scrim(p, 860, 1240, .5, "#2a1408")
-    html = f'<div id="{p}-title"><span class="a">MINIHISTORIA</span></div>'; css = TITLE_CSS(f"#{p}-title", 1040, 118, "#ffd27a")
-    js = CAMAT(p, 540, 1480, 1.0, 1.08, 540, 1480, 540, 1460) + FT(f".{p}-hu", {"opacity": .5}, {"opacity": 1, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": 1}, 0)
+    s = QS(p, "q_amb") + ADOBE(p, -60, -40, 1220, 13, 160, (220, 330), 38, "c", (400, 280, 3)) + DARK(.42, "#2a1408") + HUECO(p, 400, 1400, 280, 160, "#fff0b8", op=1) + BADGE(p, 540, 520, .34) + scrim(p, 780, 1260, .55, "#2a1408")
+    html = f'<div id="{p}-title"><span class="a">MINIHISTORIA</span></div>'; css = TITLE_CSS(f"#{p}-title", 1074, 118, "#ffd27a")
+    js = CAMAT(p, 540, 1480, 1.0, 1.08, 540, 1480, 540, 1460) + FT(f".{p}-hu", {"opacity": .82}, {"opacity": 1, "duration": .45, "ease": "sine.inOut", "yoyo": True, "repeat": 2}, 0)
     js += FT(f"#{p}-badge", {"opacity": 0, "scale": .8, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .4, "ease": "power2.out"}, .04)
     js += FT(f"#{p}-title", {"opacity": 0, "y": 26, "scale": .94}, {"opacity": 1, "y": 0, "scale": 1, "duration": .3, "ease": "back.out(1.5)"}, .03) + TO(f"#{p}-title", {"opacity": 0, "duration": .18}, round(d - .2, 3))
     return wrap(p, s, js, html, css)
@@ -113,7 +113,7 @@ def s44():
     s = b + DARK(.4, "#080410") + glowc(p, 250, 1400, 760, "#ffb050", .5, 4, "fg2") + ELLA(f"{p}e", p, 560, 2010, 2.3, state="sad") + '<path d="M-20 1650 L1100 1650 L1100 1960 L-20 1960Z" fill="#3a2418"/><path d="M-20 1652 L1100 1652" stroke="#7a5236" stroke-width="16"/><path d="M-20 1760 L1100 1764" stroke="#2c1a12" stroke-width="7"/>'
     s += "".join(_PAPEL(f"{p}-pa", k, r_) for k, r_ in enumerate((-14, 9, -5, 18, -22))) + candela(f"{p}v", p, 170, 1690, 1.9, r_glow=230) + scrim(p, 750, 1090, .3, "#080410")
     js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + CFLICK(f"{p}v", d) + FLK(f".{p}-fg2", d, .34, .54, .13, 3) + QUIETO(f"{p}e", d, (.5, 2.4)) + FT(f"#{p}e-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": -7, "y": 10, "duration": .9, "ease": "sine.inOut"}, .4)
-    for k, (x, y, t0) in enumerate(((340, 1770, .5), (900, 1760, .9), (560, 1800, 1.4), (760, 1830, 1.85), (420, 1840, 2.2))): js += FT(f".{p}-pa{k}", {"x": x + 90*(-1)**k, "y": 1080 - k*50, "rotation": 26*(-1)**k, "opacity": 0, "svgOrigin": "0 0"}, {"x": x, "y": y, "rotation": 0, "opacity": 1, "duration": .5, "ease": "power1.in"}, t0)
+    for k, (xa, x, y, t0) in enumerate(((250, 340, 1770, .5), (990, 900, 1760, .9), (900, 740, 1800, 1.4), (1010, 560, 1830, 1.85), (200, 420, 1850, 2.2))): js += FT(f".{p}-pa{k}", {"x": xa, "y": 1080 - k*50, "rotation": 26*(-1)**k, "opacity": 0, "svgOrigin": "0 0"}, {"x": x, "y": y, "rotation": 0, "opacity": 1, "duration": .5, "ease": "power1.in"}, t0)
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 45 · ella oyó una voz a su espalda (las mismas brasas)
@@ -152,9 +152,9 @@ def s48():
 # ---------------------------------------------------------------- 49 · «Falta una» (el hueco del abuelo, y las brasas que se apagan)
 def s49():
     p = "s49"; d = DUR[p]
-    s = defs(p, "interior") + ADOBE(p, -60, -40, 1220, 12, 176, (260, 360), 49, "a", (400, 290, 4)) + DARK(.36, "#140a06") + rays(p, 545, 1280, 13, "#ffe6a8", .14, 340, 1700) + HUECO(p, 400, 1192, 290, 176, op=1) + scrim(p, 740, 1080, .36, "#140a06") + scrim(p, 180, 520, .45, "#140a06").replace(f"{p}-scr", f"{p}-scr2")
+    s = defs(p, "interior") + ADOBE(p, -60, -40, 1220, 12, 176, (260, 360), 49, "a", (400, 290, 4)) + DARK(.36, "#140a06") + rays(p, 545, 1280, 13, "#ffe6a8", .14, 340, 1700) + HUECO(p, 400, 1192, 290, 176, "#fff0b8", op=1) + scrim(p, 740, 1080, .36, "#140a06") + scrim(p, 180, 520, .45, "#140a06").replace(f"{p}-scr", f"{p}-scr2")
     html, css, jn = TITLE_ONE(p, "FALTA UNA", 296, 196, "#ffd77a", T(p, 16, 11, -.12), d - .47)
-    js = CAMAT(p, 545, 1280, 1.0, 1.18, 545, 1280, 540, 1300) + jn + FT(f".{p}-hu", {"opacity": .6}, {"opacity": 1, "duration": .6, "ease": "sine.inOut", "yoyo": True, "repeat": 1}, 0) + FT(f".{p}-rays", {"rotation": -7, "svgOrigin": "545 1280", "opacity": .3}, {"rotation": 7, "opacity": 1, "duration": d, "ease": "sine.out"}, 0)
+    js = CAMAT(p, 545, 1280, 1.0, 1.18, 545, 1280, 540, 1300) + jn + FT(f".{p}-hu", {"opacity": .86}, {"opacity": 1, "duration": .5, "ease": "sine.inOut", "yoyo": True, "repeat": 2}, 0) + FT(f".{p}-rays", {"rotation": -7, "svgOrigin": "545 1280", "opacity": .3}, {"rotation": 7, "opacity": 1, "duration": d, "ease": "sine.out"}, 0)
     return wrap(p, s, js, html, css)
 
 # ---------------------------------------------------------------- 50 · ¿y si eso que a ti te falta… (una persona hecha de sillares, con su hueco en el pecho)
