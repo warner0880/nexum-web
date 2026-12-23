@@ -31,9 +31,11 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
       (el `check` avisa `svg_round_cap_hidden_dash`; en la hoja del poeta quedaban puntitos tras borrar los renglones). Usa `stroke-dasharray="1 1.2"` con
       `stroke-dashoffset="1.1"` (y anima 1,1→0; para borrar, −1,1 y `opacity:0`).
   W12 (ep. 24) texto que vive poco en pantalla: el `check` da `line_unread` si una línea de n palabras se ve menos de .75·(.5 + .3·n) s (3 palabras 1,05 s; 4 palabras 1,28 s;
-      1–2 palabras .4 s). Aquí se calcula ANTES, con la entrada y la salida del título y el fundido de la escena siguiente (ep. 23: s40 se descubrió tras 4 min de `check`).
+      1–2 palabras .4 s; aquí se piden .85 s desde el ep. 25: «EXISTIÓ» cumplía con el `check` y casi no se veía). Aquí se calcula ANTES, con la entrada y la salida del título y el fundido de la escena siguiente (ep. 23: s40 se descubrió tras 4 min de `check`).
   W13 (ep. 24) dos tweens de `rotation` sobre la misma cabeza (`-head`) que se solapan: el balanceo de VIVO()/IDLE() sigue vivo cuando termina el giro propio y la cabeza da un salto
       (6 figuras del ep. 24). Usa QUIETO() (respira y parpadea, sin balanceo) en las figuras con giro propio.
+  W14 (ep. 25) un tween con `stagger` que termina DESPUÉS del fundido de salida de la misma clase: los últimos elementos recuperan la opacidad y se quedan pintados
+      (las chispas de la fragua; el `check` da `gsap_tween_tail`). Empieza la salida cuando acabe el último: t + duración + stagger·(n−1).
 Devuelve la lista de problemas; build.py imprime y, si hay errores E*, termina con código 2 (salvo --force)."""
 import glob, os, re
 from html.parser import HTMLParser
@@ -163,7 +165,7 @@ def _w12(words, t_in, t_out, t_end, dur, last=False):
     """(visible, mínimo) en segundos: visible = con opacidad ≥ .5 y antes de que la escena siguiente la tape (dur − .45 + ≈ .25)"""
     a = t_in + .06; b = dur if last else dur - .2
     if t_out is not None: b = min(b, t_out + .7 * (t_end - t_out))
-    n = len(words); return b - a, (.4 if n <= 2 else .75 * (.5 + .3 * n))
+    n = len(words); return b - a, (.85 if n <= 2 else .75 * (.5 + .3 * n))
 
 
 def _title_top(html, sid):
@@ -183,6 +185,20 @@ def _w13(tweens, sid, issues):
         for i, (a0, a1) in enumerate(L):
             hit = next((q for q in L[i + 1:] if q[0] < a1 - .12), None)
             if hit: issues.append(("W", sid, "W13", "%s: dos giros a la vez (%.2f–%.2f y %.2f–%.2f s), la cabeza salta: usa QUIETO() en vez de VIVO()/IDLE()" % (t, a0, a1, hit[0], hit[1]))); break
+
+
+def _w14(html, tweens, sid, issues):
+    """W14: un tween escalonado sobre la opacidad de una clase acaba más tarde que el siguiente de la misma clase."""
+    T = {}
+    for kind, sel, a, b, pos in tweens:
+        t = sel.strip('"'); v = b or a
+        if kind == "set" or not re.fullmatch(r"\.[\w-]+", t) or '"opacity"' not in v or _num(v, "repeat"): continue
+        n = len(re.findall(r'class="(?:[^"]* )?%s(?: [^"]*)?"' % re.escape(t[1:]), html))
+        T.setdefault(t, []).append((float(pos), float(pos) + (_num(v, "duration") or .5) + (_num(v, "stagger") or 0) * max(0, n - 1)))
+    for t, L in T.items():
+        L.sort()
+        for (a0, a1), (b0, b1) in zip(L, L[1:]):
+            if b0 > a0 and a1 > b1 + .004: issues.append(("W", sid, "W14", "%s: el tween de %.2f s acaba en %.2f, después de la salida (%.2f): los últimos elementos se quedan pintados" % (t, a0, a1, b1))); break
 
 
 def run(folder="compositions", durs=None):
@@ -221,6 +237,7 @@ def run(folder="compositions", durs=None):
         _w9(html, tweens, sid, issues)
         _w10(html, tweens, sid, issues)
         _w13(tweens, sid, issues)
+        _w14(html, tweens, sid, issues)
         # títulos de dos líneas: line-height efectivo (último declarado) y nº de <span> del contenedor
         for cid in set(re.findall(r'<div id="([\w-]+)">\s*<span', html)):
             body = re.search(r'<div id="%s">(.*?)</div>' % re.escape(cid), html, re.S)
