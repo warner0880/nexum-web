@@ -1949,7 +1949,7 @@ def FRASCOC(i, p, x, y, s=1.0, n=9, lid=True, glow=1.0, k=0, bugs=True, rot=0, r
     g += f'<path d="{_FJ}" fill="none" stroke="#e6f6ff" stroke-width="5" opacity=".72"/><path d="M-66 -166 Q-72 -90 -66 -34" stroke="#fff" stroke-width="9" fill="none" opacity=".5" stroke-linecap="round"/><path d="M62 -150 L62 -110" stroke="#fff" stroke-width="5" opacity=".35" stroke-linecap="round"/><rect x="-60" y="-210" width="120" height="16" rx="6" fill="#dff4ff" opacity=".3"/><path d="M-60 -204 L60 -204" stroke="#fff" stroke-width="3" opacity=".6"/>'
     if lid: g += f'<g id="{i}-lid"><rect x="-68" y="-236" width="136" height="34" rx="7" fill="#9aa4b4"/><rect x="-68" y="-236" width="136" height="11" rx="5" fill="#dfe6f0"/>' + "".join(f'<path d="M{-58 + q*13} -224 L{-58 + q*13} -205" stroke="#5a6474" stroke-width="3"/>' for q in range(10)) + "".join(f'<ellipse cx="{-30 + q*20}" cy="-232" rx="4" ry="2" fill="#2a3040"/>' for q in range(4)) + '</g>'
     return g + '</g></g>'
-def FRJS(i, d, lo=.45, per=.5): return FT(f".{i}-ck", {"opacity": lo}, {"opacity": 1, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per)), "stagger": .13}, 0) + FT(f"#{i}-gl", {"scale": .95, "svgOrigin": "0 -96"}, {"scale": 1.06, "duration": .9, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .9))}, 0)
+def FRJS(i, d, lo=.45, per=.5): return FT(f".{i}-ck", {"opacity": lo}, {"opacity": 1, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / per)), "stagger": .13}, 0) + FT(f"#{i}-gl", {"scale": .95, "transformOrigin": "50% 50%"}, {"scale": 1.06, "duration": .9, "ease": "sine.inOut", "yoyo": True, "repeat": max(1, int(d / .9))}, 0)
 
 def SOMBRA(p, cx, cy, r, op=.86, col="#02030c", mid=.45, cls="sb", k=0):
     """todo queda a oscuras menos el círculo de luz alrededor de (cx,cy): velo con un agujero suave (el frasco es la única luz)"""
@@ -2072,7 +2072,7 @@ def _PUEBLO(p, pal="cat_noche", lit=True, y=1480):
 # ---------------------------------------------------------------- 1 · hay un relámpago (la nube se enciende por dentro y un rayo baja al agua)
 def s01():
     p = "s01"; d = DUR[p]
-    s = LAGO(p, "cat_noche", 1240, 1, (560, 1215, 980, 900), .26, (500, 900, 540, 1242), nk=dict(hot=ALTO)) + _PUEBLO(p) + PESCA(f"{p}k", p, tint=None)
+    s = LAGO(p, "cat_noche", 1240, 1, (560, 1215, 980, 900), .26, (500, 900, 540, 1242), nk=dict(hot=ALTO)) + scrim(p, 760, 1110, .4, "#0c0a28") + _PUEBLO(p) + PESCA(f"{p}k", p, tint=None)
     js = CAMAT(p, 540, 900, 1.0, 1.12, 540, 880, 540, 900) + LAGOJS(p, d) + DESTELLO(p, 0, [.22, 1.24], .26) + MOVE(f"{p}k", 520, 570, 0, d, 1690, 1686, .92, .92) + PESJS(f"{p}k", d)
     return wrap(p, s, js)
 
@@ -2294,7 +2294,7 @@ def CHINCHORRO(i, p, x, y, s=1.0, col="#c8604a", col2="#ffd9a0"):
 def s23():
     p = "s23"; d = DUR[p]
     s = LAGO(p, "cat_noche", 1210, 23, (760, 1190, 520, 420), .26, None, 50) + scrim(p, 740, 1100, .26, "#0c0a28") + MUELLE(p, 1600, h=360) + glowc(p, 640, 1430, 420, ALMA_C, .5, 5, "au") + CHINCHORRO(f"{p}h", p, 640, 1720, 1.15)
-    s += f'<g class="{p}-lz">{glowc(p, 640, 1440, 170, ALMA_C, .95, 6, "lz2")}<circle cx="640" cy="1440" r="20" fill="{ALMA_K}"/></g>' + WAYUU(f"{p}a", p, 205, 1790, 1.72, old=True, col="#3a7a8a", col2="#245058")
+    s += f'<g class="{p}-lz">{glowc(p, 640, 1440, 170, ALMA_C, .95, 6, "lz2")}<circle cx="640" cy="1440" r="20" fill="{ALMA_K}"/></g>' + WAYUU(f"{p}a", p, 250, 1790, 1.72, old=True, col="#3a7a8a", col2="#245058")
     js = CAMAT(p, 540, 1200, 1.0, 1.14, 600, 1360, 560, 1240) + LAGOJS(p, d) + DESTELLO(p, 0, [1.35], .26, .8) + VIVO(f"{p}a", d, 1.4, 1.8, (.9, 2.1)) + SWAY(f"#{p}h", 2.2, 1.3, "0 -420") + GLOWPULSE(f".{p}-au", d, .3, .6, .9) + GLOWPULSE(f".{p}-lz2", d, .6, 1.0, .7)
     js += FT(f".{p}-lz", {"y": -330, "x": 90, "opacity": 0}, {"y": 0, "x": 0, "opacity": 1, "duration": 1.1, "ease": "sine.inOut"}, .1) + FT(f"#{p}a-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -76, "duration": .8, "ease": "sine.inOut"}, .5) + FT(f"#{p}a-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 6, "duration": .8, "ease": "sine.inOut"}, .4)
     return wrap(p, s, js)
@@ -2302,8 +2302,8 @@ def s23():
 # ---------------------------------------------------------------- 24 · y los navegantes, perdidos en la noche (una piragua de vela entre la niebla)
 def s24():
     p = "s24"; d = DUR[p]
-    s = LAGO(p, "cat_teal", 1230, 24, None, stars_n=26, sierra=0) + MV(f"{p}k", PIRAGUA(f"{p}b", p, MARINO(f"{p}m", p, -196, 10, .72, "side"))) + AGUA(p, 1640, "cat_teal", amp=20, op=.96) + NIEBLAS(p, 6, 24, 1080, 1620, .34, "#7ab8bc") + scrim(p, 740, 1100, .24, "#021016")
-    js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + LAGOJS(p, d) + AGUAJS(p, d, amp=80) + MOVE(f"{p}k", 500, 590, 0, d, 1610, 1600, 1.18, 1.18) + PIRJS(f"{p}b", d, 3.0, 1.2) + NIEBLASJS(p, d) + FLK(f".{p}-{p}blt", d, .6, .95, .15, 3) + BLINK(f"{p}m", [.9, 2.2])
+    s = LAGO(p, "cat_teal", 1230, 24, None, stars_n=26, sierra=0) + MV(f"{p}k", PIRAGUA(f"{p}b", p, MARINO(f"{p}m", p, -196, 10, .72, "side"))) + AGUA(p, 1676, "cat_teal", amp=20, op=.96) + NIEBLAS(p, 6, 24, 1080, 1620, .34, "#7ab8bc") + scrim(p, 740, 1100, .24, "#021016")
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, -10) + LAGOJS(p, d) + AGUAJS(p, d, amp=80) + MOVE(f"{p}k", 500, 590, 0, d, 1650, 1642, .88, .88) + PIRJS(f"{p}b", d, 3.0, 1.2) + NIEBLASJS(p, d) + FLK(f".{p}-{p}blt", d, .6, .95, .15, 3) + BLINK(f"{p}m", [.9, 2.2])
     js += FT(f"#{p}m-head", {"rotation": -9, "svgOrigin": "0 40"}, {"rotation": 12, "duration": .9, "ease": "sine.inOut", "yoyo": True, "repeat": 2}, .2) + FT(f"#{p}m-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -138, "duration": .6, "ease": "back.out(1.4)"}, .6)
     return wrap(p, s, js)
 
@@ -2321,8 +2321,8 @@ def s25():
 def s26():
     p = "s26"; d = DUR[p]
     beam = lambda a, k: f'<g class="{p}-bm{k}"><path d="M0 0 L-1500 {-a} L-1500 {a}Z" fill="url(#{p}-bg)"/><path d="M0 0 L1500 {-a} L1500 {a}Z" fill="url(#{p}-bg)"/></g>'
-    s = LAGO(p, "cat_teal", 1250, 26, (540, 1232, 700, 560), .4, None, 40, stars_n=80, cols=("#12243f", "#234a66", "#4a7f94"), nk=dict(hot=((-.1, .5, .36), (.12, .7, .3))))
-    i0 = s.index(f'<g class="{p}-nu0"'); s = s[:i0] + f'<defs><radialGradient id="{p}-bg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1200"><stop offset="0" stop-color="{HOTC}" stop-opacity=".6"/><stop offset="1" stop-color="{WARMC}" stop-opacity="0"/></radialGradient></defs><g transform="translate(540,900)">{beam(120, 0)}</g>' + s[i0:]
+    s = LAGO(p, "cat_teal", 1250, 26, (540, 1232, 700, 470), .4, None, 40, stars_n=80, cols=("#12243f", "#234a66", "#4a7f94"), nk=dict(hot=((-.1, .5, .36), (.12, .7, .3))))
+    i0 = s.index(f'<g class="{p}-nu0"'); s = s[:i0] + f'<defs><radialGradient id="{p}-bg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1200"><stop offset="0" stop-color="{HOTC}" stop-opacity=".6"/><stop offset="1" stop-color="{WARMC}" stop-opacity="0"/></radialGradient></defs><g transform="translate(540,960)">{beam(120, 0)}</g>' + s[i0:]
     s += scrim(p, 750, 1090, .3, "#021016") + MV(f"{p}k", PIRAGUA(f"{p}b", p, MARINO(f"{p}m", p, -196, 10, .72, "side"))) + AGUA(p, 1800, "cat_teal", amp=16, op=.96)
     html, css = TITLE2(p, "FARO DE", "MARACAIBO", 292, 150, "#f6f1de", "#ffcf6e")
     js = CAM(p, 1.0, 1.08, 0, 0, 0, -6) + LAGOJS(p, d) + AGUAJS(p, d, amp=60) + DESTELLO(p, 0, [.35, 1.6], .4) + FT(f".{p}-bm0", {"rotation": -24, "svgOrigin": "0 0"}, {"rotation": 16, "duration": d, "ease": "sine.inOut"}, 0) + MOVE(f"{p}k", 260, 560, 0, d, 1772, 1758, .7, .7) + PIRJS(f"{p}b", d, 2.0, 1.2) + TIN(f"#{p}-t", .5, d - .62)
@@ -2352,6 +2352,180 @@ def s29():
     s = LAGO(p, "cat_apag", 1230, 29, None, stars_n=90, sierra=50) + LUNAS(p, 600, 7, 56) + PALAF(p, 760, 1560, 1.15, 3, True, pal="cat_apag") + PASAR(p, -20, 560, 1560, 1.1) + PESCA(f"{p}k", p, tint=None)
     js = CAM(p, 1.0, 1.06, 0, 0, 0, -6) + LAGOJS(p, d) + FT(f".{p}-lu", {"opacity": 0, "y": 26}, {"opacity": 1, "y": 0, "duration": .26, "ease": "power2.out", "stagger": .15}, .04) + FT(f".{p}-win", {"opacity": .9}, {"opacity": .3, "duration": .2, "ease": "none", "yoyo": True, "repeat": 5}, .1) + MOVE(f"{p}k", 330, 350, 0, d, 1770, 1766, .8, .8) + ROCK(f"{p}kc", d, 1.4, .8)
     return wrap(p, s, js)
+# =========================================================== ESCENAS 30–39 · MINIHISTORIA: la niña del frasco
+AMB_NU = dict(cols=("#4a2a3a", "#8a4a48", "#f0a868"))
+def _CASAS(p, pal, y=1500, lit=True, ks=(0, 1, 2)): return PALAF(p, 150, y - 60, .7, ks[0], lit, pal=pal) + PASAR(p, 300, 780, y - 56, .7) + PALAF(p, 930, y - 50, .74, ks[1], lit, flip=-1, pal=pal) + (PALAF(p, 520, y + 130, 1.05, ks[2], lit, pal=pal, hang=True) if ks[2] is not None else "")
+def CUARTO_P(p, amb="#ffb45a"):
+    """la casa por dentro: tablas, ventana al lago ({p}-vn: cielo) y piso"""
+    s = defs(p, "interior") + f'<rect width="1080" height="1920" fill="#4a2e2c"/>' + "".join(f'<rect x="{q*120}" y="0" width="114" height="1500" fill="{("#573633", "#523230", "#5b3a35")[q % 3]}"/><rect x="{q*120}" y="0" width="5" height="1500" fill="#7a5248" opacity=".5"/>' for q in range(9))
+    s += '<path d="M0 1500 L1080 1500 L1080 1920 L0 1920Z" fill="#2e1c1a"/>' + "".join(f'<path d="M{540 + (q - 5)*110} 1500 L{540 + (q - 5)*210} 1920" stroke="#1c100f" stroke-width="6"/>' for q in range(11)) + '<rect x="0" y="1488" width="1080" height="16" fill="#7a5248"/>'
+    return s
+def VENTANA(p, x, y, w, h, cloud=True):
+    g = f'<g><clipPath id="{p}-vc"><rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath><g clip-path="url(#{p}-vc)"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#141a4a"/>' + "".join(f'<circle cx="{x + 30 + (q*97) % (w - 40)}" cy="{y + 20 + (q*61) % (h*.5):.0f}" r="{2 + q % 2}" fill="#fff" opacity=".7"/>' for q in range(14))
+    if cloud: g += NUBE(p, x + w*.5, y + h*.86, w*.86, h*.66, 0, 6, .3)
+    return g + f'<rect x="{x}" y="{y + h*.84:.0f}" width="{w}" height="{h*.2:.0f}" fill="#2a3272"/></g><path d="M{x} {y} h{w} v{h} h{-w}Z M{x + w/2} {y} v{h}" fill="none" stroke="#2a1816" stroke-width="22"/><path d="M{x - 11} {y - 11} h{w + 22}" stroke="#8a6050" stroke-width="6"/><rect x="{x - 26}" y="{y + h}" width="{w + 52}" height="26" rx="6" fill="#6a4638"/></g>'
+
+# ---------------------------------------------------------------- 30 · tarjeta MINIHISTORIA
+def s30():
+    p = "s30"; d = DUR[p]
+    s = LAGO(p, "cat_ambar", 1330, 30, None, stars_n=50, sun_xy=None) + DARK(.12) + BADGE(p, 540, 480, .34) + _CASAS(p, "cat_ambar", 1560, ks=(0, 1, None)) + PESCA(f"{p}k", p, tint="sil") + CUYOS(p, P_RECT(26, 60, 1020, 1300, 1800, 30, (3, 6)))
+    html = f'<div id="{p}-title"><span class="a">MINIHISTORIA</span></div>'; css = TITLE_CSS(f"#{p}-title", 1060, 118, "#ffd27a")
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + LAGOJS(p, d) + CUYJS(p, d, amp=20, per=.6) + MOVE(f"{p}k", 500, 580, 0, d, 1740, 1736, .9, .9) + PESJS(f"{p}k", d)
+    js += FT(f"#{p}-badge", {"opacity": 0, "scale": .8, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .4, "ease": "power2.out"}, .04)
+    js += FT(f"#{p}-title", {"opacity": 0, "y": 26, "scale": .94}, {"opacity": 1, "y": 0, "scale": 1, "duration": .3, "ease": "back.out(1.5)"}, .03) + TO(f"#{p}-title", {"opacity": 0, "duration": .18}, round(d - .2, 3))
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 31 · en un pueblo de casas sobre el agua
+def s31():
+    p = "s31"; d = DUR[p]
+    s = LAGO(p, "cat_ambar", 1210, 31, (690, 1195, 460, 380), .3, None, 50, stars_n=50, **AMB_NU) + scrim(p, 740, 1090, .4, "#2a1010") + _CASAS(p, "cat_ambar", 1470, ks=(2, 3, 0)) + LUCIA(f"{p}n", p, 676, 1504, .62) + PESCA(f"{p}k", p, tint=None)
+    js = CAMAT(p, 540, 1300, 1.0, 1.16, 600, 1420, 540, 1300) + LAGOJS(p, d) + DESTELLO(p, 0, [.7], .28, .8, bolt=False) + MOVE(f"{p}k", 150, 260, 0, d, 1810, 1806, .95, .95) + PESJS(f"{p}k", d) + VIVO(f"{p}n", d, 1.4, 1.8, (1.2,)) + FT(f"#{p}n-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -150, "duration": .5, "ease": "back.out(1.5)"}, .9)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 32 · una niña guardaba cocuyos en un frasco
+def s32():
+    p = "s32"; d = DUR[p]
+    s = LAGO(p, "cat_ambar", 1190, 32, (250, 1175, 420, 340), .26, None, 40, stars_n=40, **AMB_NU) + scrim(p, 740, 1090, .4, "#2a1010") + MUELLE(p, 1560, h=400) + PALAF(p, 940, 1580, 1.25, 1, True, pal="cat_ambar", refl=False, flip=-1)
+    s += LUCIA(f"{p}n", p, 470, 1800, 2.25, state="calm") + FRASCOC(f"{p}f", p, 742, 1800, 1.25, 7, False, 1.0) + CUYOS(p, P_RECT(30, 60, 1020, 1120, 1640, 32, (3, 6.5)))
+    s += f'<g class="{p}-uno">{glowc(p, 0, 0, 90, CUYO, .9, 9, "ug")}<circle r="9" fill="{CUYO2}"/></g>'
+    js = CAMAT(p, 540, 1360, 1.0, 1.12, 590, 1440, 540, 1360) + LAGOJS(p, d) + CUYJS(p, d, amp=26, per=.6) + FRJS(f"{p}f", d) + VIVO(f"{p}n", d, 1.4, 1.6, (.7, 2.0))
+    js += FT(f".{p}-uno", {"x": 240, "y": 1180}, {"x": 470, "y": 1240, "duration": .7, "ease": "sine.inOut"}, 0) + TO(f".{p}-uno", {"x": 690, "y": 1320, "duration": .6, "ease": "sine.inOut"}, .7) + TO(f".{p}-uno", {"x": 742, "y": 1690, "duration": .5, "ease": "sine.in"}, 1.3)
+    js += FT(f"#{p}n-aR", {"rotation": -20, "svgOrigin": "0 0"}, {"rotation": -128, "duration": .6, "ease": "power2.out"}, .3) + TO(f"#{p}n-aR", {"rotation": -52, "duration": .5, "ease": "sine.inOut"}, 1.35) + FT(f"#{p}n-head", {"rotation": -6, "svgOrigin": "0 40"}, {"rotation": 9, "duration": 1.4, "ease": "sine.inOut"}, .2)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 33 · para no dormir a oscuras (el chinchorro y el frasco)
+def s33():
+    p = "s33"; d = DUR[p]
+    s = CUARTO_P(p) + VENTANA(p, 330, 470, 420, 300) + scrim(p, 780, 1090, .3, "#1a0c0a")
+    # la niña acostada: cabeza a la izquierda, manta en el chinchorro
+    s += f'<g id="{p}-hm"><path d="M-40 1060 L150 1330 M1120 1060 L930 1330" stroke="#e8d0a8" stroke-width="12"/><path d="M130 1310 Q540 1720 950 1310 Q900 1480 760 1580 Q540 1690 320 1580 Q180 1480 130 1310Z" fill="#a84a3a"/>'
+    s += f'<g transform="translate(330,1440) rotate(-62)">{LUCIA(f"{p}n", p, 0, 200, 1.55, state="calm")}</g>'
+    s += f'<path d="M130 1310 Q200 1400 330 1480 Q560 1420 800 1420 Q900 1390 950 1310 Q910 1520 760 1610 Q540 1720 320 1610 Q170 1520 130 1310Z" fill="#c8604a"/><path d="M180 1430 Q540 1720 900 1430" stroke="#ffd9a0" stroke-width="9" fill="none" stroke-dasharray="5 18" stroke-linecap="round"/><path d="M230 1500 Q540 1760 850 1500" stroke="#f0b83c" stroke-width="12" fill="none" opacity=".8"/></g>'
+    s += '<g><rect x="690" y="1700" width="300" height="24" rx="6" fill="#7a5240"/><rect x="716" y="1724" width="22" height="150" fill="#54362c"/><rect x="942" y="1724" width="22" height="150" fill="#54362c"/></g>' + FRASCOC(f"{p}f", p, 840, 1700, 1.05, 8, True, 1.0) + SOMBRA(p, 760, 1500, 1150, .72, "#0c0608", .5)
+    js = CAM(p, 1.0, 1.07, 0, 0, 0, -10) + DESTELLO(p, 0, [.5], .3, .8, ref=False) + FRJS(f"{p}f", d) + FT(f"#{p}-hm", {"rotation": -1.6, "svgOrigin": "540 1000"}, {"rotation": 1.6, "duration": 1.1, "ease": "sine.inOut", "yoyo": True, "repeat": 1}, 0) + FT(f"#{p}n-eyes", {"scaleY": 1, "transformOrigin": "50% 50%"}, {"scaleY": .07, "duration": .3, "ease": "power1.inOut"}, .75)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 34 · cuando el cielo se apagó
+def s34():
+    p = "s34"; d = DUR[p]
+    s = LAGO(p, "cat_apag", 1210, 34, (560, 1195, 760, 640), .1, None, 40, stars_n=40, cols=("#0a0f26", "#141c40", "#2a3464"), nk=dict(hot=ALTO)) + _CASAS(p, "cat_apag", 1480, ks=(2, 3, 0))
+    js = CAM(p, 1.0, 1.07, 0, 0, 0, -10) + LAGOJS(p, d) + FT(f".{p}-nl0", {"opacity": .85}, {"opacity": .02, "duration": .7, "ease": "sine.out"}, T(p, 12, 3, -.1)) + FT(f".{p}-nr0", {"opacity": .5}, {"opacity": 0, "duration": .6, "ease": "sine.out"}, T(p, 12, 3, -.1)) + FT(f".{p}-nu0", {"opacity": .95}, {"opacity": .12, "duration": .8, "ease": "sine.inOut"}, T(p, 12, 4, -.1))
+    js += FT(f".{p}-win", {"opacity": 1}, {"opacity": .06, "duration": .3, "ease": "power1.in", "stagger": .1}, T(p, 12, 4, .05))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 35 · su frasco era la única luz
+def s35():
+    p = "s35"; d = DUR[p]
+    s = LAGO(p, "cat_apag", 1210, 34, None, stars_n=50) + _CASAS(p, "cat_apag", 1480, False, ks=(2, 3, None)) + MUELLE(p, 1620, h=340) + LUCIA(f"{p}n", p, 540, 1840, 2.0, state="calm", jar=True) + SOMBRA(p, 540, 1560, 760, .9)
+    js = CAMAT(p, 540, 1500, 1.0, 1.2, 540, 1520, 540, 1480) + LAGOJS(p, d) + FRJS(f"{p}nf", d) + VIVO(f"{p}n", d, 1.4, 1.8, (.8, 1.9)) + PULSE(f".{p}-sb", d, .88, .7)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 36 · todos querían verlo (los vecinos se asoman)
+def s36():
+    p = "s36"; d = DUR[p]
+    s = LAGO(p, "cat_apag", 1190, 34, None, stars_n=50) + _CASAS(p, "cat_apag", 1440, False, ks=(2, 3, None)) + MUELLE(p, 1500, h=460)
+    s += VECP(f"{p}a", p, 180, 1700, 1.35, 0, face="front", state="surprised") + VECP(f"{p}b", p, 900, 1700, 1.32, 1, face="front", state="surprised", flip=-1) + VECP(f"{p}c", p, 340, 1790, 1.55, 4, face="front", state="surprised") + VECP(f"{p}e", p, 752, 1796, 1.4, 2, face="front", state="surprised", flip=-1)
+    s += FRASCOC(f"{p}f", p, 546, 1800, 1.35, 9, True, 1.0) + SOMBRA(p, 546, 1600, 860, .88)
+    js = CAMAT(p, 540, 1500, 1.0, 1.14, 546, 1600, 540, 1480) + LAGOJS(p, d) + FRJS(f"{p}f", d) + "".join(VIVO(f"{p}{q}", d, 1.2 + k*.15, 1.0 + k*.2, (.5 + k*.22,)) for k, q in enumerate("abce"))
+    js += "".join(FT(f"#{p}{q}-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": r_, "duration": .45, "ease": "back.out(1.4)"}, .15 + k*.1) for k, (q, r_) in enumerate((("a", 9), ("c", 11), ("e", -11), ("b", -9)))) + "".join(FT(f"#{p}{q}-{a}", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": r_, "duration": .5, "ease": "back.out(1.4)"}, .3 + k*.12) for k, (q, a, r_) in enumerate((("c", "aR", -58), ("e", "aR", -58))))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 37 · y ella lo abrazaba: «Son míos»
+def s37():
+    p = "s37"; d = DUR[p]
+    s = LAGO(p, "cat_apag", 1190, 34, None, stars_n=50) + _CASAS(p, "cat_apag", 1440, False, ks=(2, 3, None)) + MUELLE(p, 1500, h=460) + VECP(f"{p}a", p, 120, 1700, 1.4, 0, face="front", state="sad") + VECP(f"{p}c", p, 950, 1720, 1.4, 1, face="front", state="sad", flip=-1)
+    s += LUCIA(f"{p}n", p, 540, 1850, 2.7, state="angry", jar=True) + SOMBRA(p, 540, 1500, 800, .88)
+    html, css, jn = TITLE_ONE(p, "SON MÍOS", 300, 180, "#d6ff8a", T(p, 12, 18, -.1), d - .4)
+    js = CAMAT(p, 540, 1480, 1.0, 1.14, 540, 1500, 540, 1460) + LAGOJS(p, d) + FRJS(f"{p}nf", d, .35) + VIVO(f"{p}n", d, 1.4, 1.8, (.6, 2.6)) + VIVO(f"{p}a", d, 1.5, 2.2, (1.2,)) + VIVO(f"{p}c", d, 1.6, 2.0, (1.7,)) + TALK(f"{p}n", d, T(p, 12, 18))
+    js += FT(f"#{p}n-body", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -4, "duration": .4, "ease": "back.out(1.6)"}, T(p, 12, 17)) + "".join(FT(f"#{p}{q}-head", {"y": 0}, {"y": 8, "duration": .5, "ease": "sine.inOut"}, T(p, 12, 19, .1)) for q in "ac") + jn
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 38 · hasta que una noche notó… (mira el frasco)
+def s38():
+    p = "s38"; d = DUR[p]
+    s = CUARTO_P(p) + VENTANA(p, 610, 480, 330, 290, False) + LUCIA(f"{p}n", p, 390, 1810, 2.6, state="surprised") + '<g><rect x="620" y="1600" width="380" height="28" rx="6" fill="#7a5240"/><rect x="650" y="1628" width="26" height="260" fill="#54362c"/><rect x="944" y="1628" width="26" height="260" fill="#54362c"/></g>' + FRASCOC(f"{p}f", p, 790, 1600, 1.6, 9, True, .8) + SOMBRA(p, 720, 1450, 900, .9, "#0c0608")
+    js = CAMAT(p, 540, 1400, 1.0, 1.15, 640, 1440, 560, 1400) + FRJS(f"{p}f", d, .2, .42) + VIVO(f"{p}n", d, 1.4, 1.6, (.5, 1.3)) + FT(f"#{p}n-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 12, "duration": .5, "ease": "sine.inOut"}, .4) + FT(f"#{p}n-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -70, "duration": .6, "ease": "back.out(1.3)"}, .5) + FT(f".{p}-sb", {"opacity": .85}, {"opacity": 1, "duration": d, "ease": "sine.inOut"}, 0)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 39 · …que ellos también se estaban apagando
+def s39():
+    p = "s39"; d = DUR[p]
+    s = CUARTO_P(p) + '<rect x="-20" y="1720" width="1120" height="40" fill="#8a6050"/><rect x="-20" y="1760" width="1120" height="200" fill="#4a2e28"/>' + FRASCOC(f"{p}f", p, 560, 1750, 2.6, 9, True, 1.0) + f'<g class="{p}-mi">{MANO_F(316, 1540, 1.45)}</g>' + SOMBRA(p, 540, 1480, 980, .92, "#0a0506")
+    js = CAMAT(p, 540, 1380, 1.0, 1.14, 540, 1480) + FT(f".{p}-mi", {"x": -330}, {"x": 0, "duration": .7, "ease": "power2.out"}, .5) + "".join(FT(f"#{p}f", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 1.4, "duration": .09, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, 1.35) for _ in (0,))
+    js += FT(f".{p}f-ck", {"opacity": .95}, {"opacity": .1, "duration": .6, "ease": "sine.inOut", "stagger": .2}, .35) + FT(f"#{p}f-gl", {"opacity": .95}, {"opacity": .22, "duration": d - .5, "ease": "sine.inOut"}, .3) + FT(f".{p}-sb", {"opacity": .82}, {"opacity": 1, "duration": d - .3, "ease": "sine.inOut"}, .2)
+    return wrap(p, s, js)
+# =========================================================== ESCENAS 40–47 · abre el frasco, el cielo parpadea y el cierre
+# ---------------------------------------------------------------- 40 · salió al borde de su casa…
+def s40():
+    p = "s40"; d = DUR[p]
+    s = LAGO(p, "cat_apag", 1190, 40, None, stars_n=90) + PALAF(p, 250, 1640, 1.75, 0, False, pal="cat_apag", refl=False) + MUELLE(p, 1620, h=340) + LUCIA(f"{p}n", p, 0, 0, 1.0, jar=True).join((f'<g id="{p}n-mv"><g id="{p}n-sc">', '</g></g>')) + f'<g class="{p}-shw">{SOMBRA(p, 540, 1560, 780, .86)}</g>'
+    n = 4; js = CAMAT(p, 540, 1460, 1.0, 1.1, 640, 1480, 520, 1460) + LAGOJS(p, d) + MOVE(f"{p}n", 330, 690, 0, d - .5, 1800, 1840, 1.7, 1.9, "sine.inOut") + FT(f"#{p}n-body", {"y": 0}, {"y": -7, "duration": (d - .5) / (2*n), "ease": "sine.inOut", "yoyo": True, "repeat": 2*n - 1}, 0)
+    js += "".join(FT(f"#{p}n-{a}", {"rotation": r_, "svgOrigin": "0 0"}, {"rotation": -r_, "duration": (d - .5) / n, "ease": "sine.inOut", "yoyo": True, "repeat": n - 1}, 0) for a, r_ in (("lL", 13), ("lR", -13))) + FRJS(f"{p}nf", d, .15, .6) + FT(f".{p}-shw", {"x": -180}, {"x": 160, "duration": d - .5, "ease": "sine.inOut"}, 0) + BLINK(f"{p}n", [.8])
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 41 · y abrió el frasco (las manos quitan la tapa)
+def s41():
+    p = "s41"; d = DUR[p]; t0 = T(p, 14, 7, -.02)
+    s = LAGO(p, "cat_apag", 1120, 41, None, stars_n=70) + MUELLE(p, 1700, h=300) + FRASCOC(f"{p}f", p, 540, 1720, 2.35, 9, True, .7) + f'<g class="{p}-mi">{MANO_F(300, 1500, 1.5)}</g><g class="{p}-md">{MANO_F(752, 1190, 1.35, -1)}</g>' + CUYOS(p, [(540 + dx, 1230 - dy, r_) for dx, dy, r_ in ((-60, 0, 7), (40, 30, 8), (0, 70, 6.6), (80, 90, 7), (-90, 110, 7.4))], "sal", 5, k=1, op=0) + SOMBRA(p, 540, 1430, 900, .8)
+    js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + LAGOJS(p, d) + FRJS(f"{p}f", d, .35, .4) + FT(f"#{p}f-lid", {"y": 0, "x": 0, "rotation": 0, "svgOrigin": "0 -200"}, {"y": -46, "x": 74, "rotation": 26, "duration": .55, "ease": "power2.inOut"}, t0) + FT(f".{p}-md", {"y": 0, "x": 0}, {"y": -108, "x": 174, "duration": .55, "ease": "power2.inOut"}, t0)
+    js += FT(f".{p}-mi", {"x": -30}, {"x": 0, "duration": .35, "ease": "power2.out"}, 0) + FT(f".{p}-sal", {"opacity": 0, "y": 220}, {"opacity": 1, "y": -40, "duration": .8, "ease": "power1.out"}, t0 + .35) + CUYJS(p, d, "sal", 5, amp=18, per=.4, lo=.6) + FT(f"#{p}f-gl", {"opacity": .6}, {"opacity": 1, "duration": .5}, t0 + .3)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 42 · los cocuyos subieron
+def s42():
+    p = "s42"; d = DUR[p]
+    s = LAGO(p, "cat_noche", 1190, 42, None, stars_n=110) + scrim(p, 740, 1090, .3, "#0c0a28") + MUELLE(p, 1640, h=320, pal="cat_noche") + LUCIA(f"{p}n", p, 540, 1860, 2.2, state="laugh") + FRASCOC(f"{p}f", p, 800, 1856, 1.0, 0, False, .3, bugs=False) + f'<g class="{p}-up">' + CUYOS(p, P_ESPIRAL(26, 560, 1500, 500, 260, 1.6, 90, 330, 42, (5, 9), 46), "cu", 5) + '</g>'
+    js = CAM(p, 1.0, 1.07, 0, 0, 0, -20) + LAGOJS(p, d) + CUYJS(p, d, amp=20, per=.5, lo=.6) + FT(f".{p}-up", {"y": 380, "opacity": .4}, {"y": -40, "opacity": 1, "duration": d, "ease": "power1.out"}, 0) + VIVO(f"{p}n", d, 1.2, 1.5, (1.0,)) + "".join(FT(f"#{p}n-{a}", {"rotation": r_*.3, "svgOrigin": "0 0"}, {"rotation": r_, "duration": .6, "ease": "back.out(1.3)"}, .1) for a, r_ in (("aL", 148), ("aR", -148))) + FT(f"#{p}n-head", {"y": 0}, {"y": -8, "duration": .5, "ease": "power2.out"}, .15)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 43 · uno por uno, hacia el monte
+def s43():
+    p = "s43"; d = DUR[p]; tr = [bez((250, 1500), (420, 1000), (660, 640), (850, 1120), t) for t in (k/9 for k in range(10))]
+    s = LAGO(p, "cat_noche", 1240, 43, None, stars_n=120, sierra=150) + _sierra(p, 1262, 210, "#0e1238", "#5a62a8", "sa", dx=80) + scrim(p, 750, 1080, .2, "#0c0a28") + PALAF(p, 180, 1640, 1.15, 0, False, pal="cat_noche") + LUCIA(f"{p}n", p, 300, 1538, .8, face="back")
+    s += "".join(f'<g class="{p}-v{k}" opacity="0">{glowc(p, 0, 0, 74 - k*4, CUYO, .9, k, "vg")}<circle r="{9 - k*.45:.1f}" fill="{CUYO2}"/></g>' for k in range(10))
+    js = CAM(p, 1.0, 1.08, 0, -16, 0, -10) + LAGOJS(p, d) + PBREATH(f"{p}n", d, 3, 1.4)
+    for k in range(10):
+        t0 = .05 + k*.17; a, b, c = bez((320, 1420), (420, 1000), (640, 600), (850 + k*8, 1130), .30), bez((320, 1420), (420, 1000), (640, 600), (850 + k*8, 1130), .66), (820 + k*14, 1130 - (k % 3)*22)
+        js += FT(f".{p}-v{k}", {"x": 320, "y": 1420, "opacity": 0}, {"x": round(a[0]), "y": round(a[1]), "opacity": 1, "duration": .5, "ease": "sine.in"}, round(t0, 3)) + TO(f".{p}-v{k}", {"x": round(b[0]), "y": round(b[1]), "duration": .5, "ease": "none"}, round(t0 + .5, 3)) + TO(f".{p}-v{k}", {"x": round(c[0]), "y": round(c[1]), "opacity": .75, "duration": .6, "ease": "sine.out"}, round(t0 + 1.0, 3))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 44 · y allá lejos, sin hacer ruido… (a oscuras, esperando)
+def _LEJOS(p, cloud, lit):
+    return LAGO(p, "cat_noche", 1230, 44, cloud, lit, None, 110, stars_n=130, nk=dict(hot=ALTO)) + scrim(p, 750, 1090, .3, "#0c0a28") + MUELLE(p, 1600, h=360, pal="cat_noche")
+def s44():
+    p = "s44"; d = DUR[p]
+    s = _LEJOS(p, None, .1) + LUCIA(f"{p}n", p, 540, 1770, 1.6, face="back") + FRASCOC(f"{p}f", p, 736, 1772, .8, 0, False, .0, bugs=False) + CUYOS(p, P_RECT(12, 420, 900, 1130, 1215, 44, (2.4, 4)), "lj", 4)
+    js = CAMAT(p, 540, 1300, 1.0, 1.1, 560, 1240, 540, 1300) + LAGOJS(p, d) + PBREATH(f"{p}n", d, 4, 1.5) + CUYJS(p, d, "lj", 4, amp=8, per=.6) + FT(f".{p}-lj", {"opacity": 1}, {"opacity": 0, "duration": 1.5, "ease": "sine.inOut"}, .7) + FT(f"#{p}n-head", {"rotation": -5, "svgOrigin": "0 40"}, {"rotation": 6, "duration": 1.2, "ease": "sine.inOut"}, .5)
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 45 · el cielo… parpadeó
+def s45():
+    p = "s45"; d = DUR[p]; t0 = T(p, 15, 8, .02)
+    s = _LEJOS(p, (560, 1215, 860, 820), .02) + LUCIA(f"{p}n", p, 540, 1770, 1.6, face="back") + FRASCOC(f"{p}f", p, 736, 1772, .8, 0, False, .0, bugs=False)
+    js = CAMAT(p, 540, 1240, 1.1, 1.0, 540, 1240, 540, 1240) + LAGOJS(p, d) + FT(f".{p}-nu0", {"opacity": 0}, {"opacity": 1, "duration": .5, "ease": "sine.out"}, t0 - .16) + DESTELLO(p, 0, [t0], .02, 1.0, hold=.5) + PBREATH(f"{p}n", d, 4, 1.5) + "".join(FT(f"#{p}n-{a}", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": r_, "duration": .5, "ease": "back.out(1.4)"}, t0 + .16) for a, r_ in (("aL", 128), ("aR", -128)))
+    return wrap(p, s, js)
+
+# ---------------------------------------------------------------- 46 · ¿qué luz tienes guardada?
+def s46():
+    p = "s46"; d = DUR[p]
+    s = LAGO(p, "cat_noche", 1230, 46, (560, 1215, 860, 640), .34, None, 60, nk=dict(hot=((-.2, .34, .3), (.2, .3, .28)))) + scrim(p, 740, 1090, .4, "#0c0a28") + MUELLE(p, 1600, h=360, pal="cat_noche") + LUCIA(f"{p}n", p, 400, 1840, 2.1, state="calm") + FRASCOC(f"{p}f", p, 700, 1836, 1.35, 1, False, .8) + f'<g class="{p}-uno">{glowc(p, 0, 0, 100, CUYO, .9, 9, "ug")}<circle r="10" fill="{CUYO2}"/></g>'
+    html, css = TITLE2(p, "¿QUÉ LUZ", "GUARDAS?", 296, 158, "#f6f1de", "#d6ff8a")
+    js = CAMAT(p, 540, 1380, 1.0, 1.1, 540, 1420, 540, 1380) + LAGOJS(p, d) + DESTELLO(p, 0, [1.7], .3, .8, bolt=False) + VIVO(f"{p}n", d, 1.4, 1.8, (.7, 1.9)) + FT(f".{p}-uno", {"x": 700, "y": 1700}, {"x": 640, "y": 1420, "duration": 1.1, "ease": "sine.inOut"}, .2) + TO(f".{p}-uno", {"x": 740, "y": 1240, "duration": 1.3, "ease": "sine.inOut"}, 1.3) + FT(f"#{p}n-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -96, "duration": .6, "ease": "back.out(1.4)"}, .4) + FT(f"#{p}n-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 7, "duration": .6, "ease": "sine.inOut"}, .4)
+    js += TIN(f"#{p}-t", T(p, 16, 2, -.08), d - .5)
+    return wrap(p, s, js, html, css)
+
+# ---------------------------------------------------------------- 47 · tarjeta final: el frasco abierto, un cocuyo que se va y el cielo que contesta
+def s47():
+    p = "s47"; d = DUR[p]
+    s = LAGO(p, "cat_noche", 1420, 47, (820, 1410, 330, 150), .06, None, 50, stars_n=140, nk=dict(hot=((0, .4, .4),))) + MUELLE(p, 1720, h=260, pal="cat_noche") + BADGE(p, 540, 654, .36) + FRASCOC(f"{p}f", p, 400, 1770, 1.25, 1, False, .8) + f'<g class="{p}-uno">{glowc(p, 0, 0, 110, CUYO, .95, 9, "ug")}<circle r="10" fill="{CUYO2}"/></g>'
+    html = (f'<div id="{p}-top"><span>¿QUÉ LUZ GUARDAS?</span></div><div id="{p}-name"><span class="n">SUSURROS DEL PUEBLO</span><span class="t">Leyendas y mitos de Latinoamérica</span></div><div id="{p}-black"></div>')
+    css = (TITLE_CSS(f"#{p}-top", 330, 56, "#ffd98a") + TITLE_CSS(f"#{p}-name", 1110, 92) +
+           f' #{p}-name {{ line-height:1.18; }} #{p}-name .t {{ font-size:34px; font-weight:400; letter-spacing:.2em; text-transform:uppercase; margin-top:12px; color:#c8d4ea; }} #{p}-black {{ position:absolute; inset:0; background:#000; opacity:0; }}')
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + LAGOJS(p, d) + FT(f".{p}-uno", {"x": 400, "y": 1650}, {"x": 470, "y": 1500, "duration": 1.1, "ease": "sine.inOut"}, .8) + TO(f".{p}-uno", {"x": 640, "y": 1540, "duration": .9, "ease": "sine.inOut"}, 1.9) + TO(f".{p}-uno", {"x": 800, "y": 1390, "scale": .4, "duration": 1.0, "ease": "sine.in"}, 2.8)
+    js += DESTELLO(p, 0, [3.9], .06, 1.0, bolt=False, hold=.4) + FT(f"#{p}-badge", {"opacity": 0, "scale": .85, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .9, "ease": "power2.out"}, .2)
+    js += FT(f"#{p}-top", {"opacity": 0, "y": 16}, {"opacity": 1, "y": 0, "duration": .6, "ease": "power2.out"}, .7) + FT(f"#{p}-name", {"opacity": 0, "y": 24}, {"opacity": 1, "y": 0, "duration": .8, "ease": "power2.out"}, .9)
+    js += TO(f"#{p}-black", {"opacity": 1, "duration": 2.0, "ease": "power1.in"}, round(d - 2.0, 3))
+    return wrap(p, s, js, html, css, fade=False)
 # ==== FIN ESCENAS ====
 def _stub(sid):
     def f():
