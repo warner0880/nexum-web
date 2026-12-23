@@ -138,7 +138,7 @@ def s15():
 def s16():
     p = "s16"; d = DUR[p]
     s = CALLE_G(p, "g_noche", 7, 1480, [dict(x=-120, w=620, v=0, lit=("d", "w"), sign="CANTINA"), dict(x=560, w=640, v=2, lit=())], (900, 430, 60)) + scrim(p, 780, 1090, .42)
-    s += MV(f"{p}t", TUN(f"{p}t", p, k=2, face="side", state="calm")) + PERF(p, [(1160, 1210), (960, 1120), (800, 1290), (640, 1200), (510, 1262)], 72, fs=.95, n=7, hid=True)
+    s += MV(f"{p}t", TUN(f"{p}t", p, k=2, face="side", state="calm")) + PERF(p, [(1160, 1210), (960, 1120), (820, 1290), (690, 1220), (590, 1300)], 72, fs=.95, n=7, hid=True)
     js = CAM(p, 1.0, 1.07, 0, -16, 0, 0) + CGJS(p, d) + FLK(f".{p}-dg", d, .6, 1, .14, 3) + PERFJS(p, d, t0=.05, dur=.55, n=7) + MOVE(f"{p}t", 330, 400, .55, d, 1760, 1740, 1.85, 1.85, "power1.in") + FT(f"#{p}t", {"rotation": -4, "svgOrigin": "0 0"}, {"rotation": 11, "duration": .6, "ease": "power2.out"}, .5) + FT(f"#{p}t-aL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 34, "duration": .6, "ease": "power2.out"}, .5) + FT(f"#{p}t-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -52, "duration": .6, "ease": "power2.out"}, .5)
     js += FT(f"#{p}t-lL", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 20, "duration": .34, "ease": "sine.inOut", "yoyo": True, "repeat": 4}, .7) + FT(f"#{p}t-lR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -20, "duration": .34, "ease": "sine.inOut", "yoyo": True, "repeat": 4}, .7)
     return wrap(p, s, js)
