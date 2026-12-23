@@ -1,0 +1,4 @@
+# Una sola toma (99,76 s). Primero se acortan los silencios y luego se abren solo donde el relato los pide:
+python3 tools/el_tighten.py assets/audio/el/take1.mp3 assets/audio/el/words_raw.json /tmp/t2.wav /tmp/t2.json --max-pause 0.4 --long-pause 0.8 --min-gap 0.45
+python3 tools/el_pausas.py /tmp/t2.wav /tmp/t2.json "cementerio.|Y=.3" "velo.|No=.3" "buscando.|Cuentan=.35" "respiró…|y=.15" "caso.|A=.25" --out /tmp/v
+python3 tools/el_import.py /tmp/v.wav /tmp/v.json
