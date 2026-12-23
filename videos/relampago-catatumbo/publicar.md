@@ -6,7 +6,7 @@ Archivo del video: `renders/relampago-catatumbo-tiktok.mp4` (**FHD vertical 1080
 
 1. Sigue en **FHD (1080×1920)**, la resolución estándar de TikTok (decisión tuya, 2026-12-16).
 2. **No es de terror**: abre con curiosidad, sin susurro ni sustos. A propósito, **no suena ningún trueno**: la narración dice que de lejos «se ve, pero no se oye», y cada destello lleva una nota musical suave.
-3. **Destellos cuidados**: la luz crece dentro de las nubes, nunca a pantalla completa, y está muy por debajo de tres destellos por segundo (el límite recomendado para personas con epilepsia fotosensible).
+3. **Destellos cuidados**: la luz crece dentro de las nubes, nunca a pantalla completa, y medidos en el video final son como máximo dos por segundo (el límite recomendado para personas con epilepsia fotosensible es tres).
 4. Dura **≈ 98,9 s**, dentro del formato de la serie (95–100 s): el final es la tarjeta de marca, donde un cocuyo sale del frasco y, a lo lejos, el cielo le contesta.
 5. Pendiente de la serie: contarme qué resolución guardó TikTok con los 4K (ep. 12 a 15) si ya hiciste la prueba de «Solo yo».
 
