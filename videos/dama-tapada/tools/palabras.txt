@@ -1,0 +1,20 @@
+L0 [0.50–7.59] 0:Una@0.50  1:mujer@0.74  2:camina@1.18  3:delante@1.54  4:de@1.94  5:ti.@2.10  6:Huele@2.64  7:a@2.91  8:flores.@2.96  9:Por@4.02  10:más@4.22  11:que@4.42  12:corras,@4.58  13:no@5.18  14:la@5.30  15:alcanzas…@5.46  16:hasta@6.44  17:que@6.72  18:ella@7.04  19:quiere.@7.28
+L1 [7.95–13.49] 0:En@7.95  1:Guayaquil@8.07  2:la@8.55  3:llaman@8.67  4:la@9.07  5:Dama@9.23  6:Tapada.@9.59  7:Dicen@10.46  8:que@10.74  9:recorre@10.86  10:esas@11.34  11:calles@11.66  12:hace@11.94  13:más@12.30  14:de@12.50  15:tres@12.70  16:siglos.@12.94
+L2 [13.88–20.71] 0:Salía@13.88  1:a@14.24  2:medianoche,@14.36  3:cuando@15.20  4:cerraban@15.52  5:las@15.88  6:cantinas.@16.04  7:Vestido@17.00  8:elegante,@17.36  9:sombrilla…@18.36  10:y@19.52  11:un@19.60  12:velo@19.72  13:sobre@20.04  14:la@20.32  15:cara.@20.44
+L3 [21.09–25.65] 0:No@21.09  1:llamaba@21.25  2:a@21.61  3:nadie.@21.73  4:Solo@22.53  5:pasaba,@22.89  6:y@23.45  7:dejaba@23.53  8:un@23.85  9:perfume@23.97  10:de@24.37  11:nardos@24.53  12:y@24.97  13:violetas.@25.05
+L4 [26.04–30.22] 0:Ningún@26.04  1:trasnochador@26.64  2:se@27.24  3:ganaba@27.40  4:su@27.72  5:fama@27.88  6:sin@28.20  7:haberla@28.36  8:seguido@28.76  9:al@29.08  10:menos@29.24  11:una@29.72  12:vez.@30.04
+L5 [30.60–36.99] 0:Iban@30.60  1:tras@30.96  2:ella,@31.20  3:callejón@31.60  4:tras@32.20  5:callejón.@32.40  6:Si@33.38  7:corrían,@33.50  8:no@34.18  9:se@34.30  10:acercaban.@34.42  11:Si@35.34  12:paraban,@35.50  13:ella@36.34  14:esperaba.@36.58
+L6 [37.34–39.65] 0:Hasta@37.34  1:que@37.62  2:no@37.74  3:quedaban@37.90  4:ni@38.30  5:luces@38.46  6:ni@38.94  7:vecinos.@39.14
+L7 [40.06–45.46] 0:Se@40.06  1:detenía@40.22  2:frente@40.70  3:a@40.98  4:una@41.10  5:casa@41.26  6:abandonada.@41.50  7:O,@42.56  8:según@43.04  9:otros,@43.36  10:en@44.08  11:la@44.24  12:puerta@44.40  13:del@44.72  14:cementerio.@44.88
+L8 [46.20–47.97] 0:Y@46.20  1:entonces@46.34  2:el@46.86  3:perfume@47.06  4:cambiaba.@47.42
+L9 [48.42–52.06] 0:Ella@48.42  1:se@48.67  2:volvía,@48.83  3:despacio.@49.74  4:Y@50.78  5:se@50.94  6:levantaba@51.22  7:el@51.62  8:velo.@51.74
+L10 [52.76–56.78] 0:No@52.76  1:había@52.92  2:rostro.@53.24  3:Había@54.12  4:una@54.44  5:calavera.@54.68  6:Y@55.72  7:un@55.88  8:olor@56.08  9:a@56.24  10:tumba.@56.36
+L11 [57.19–61.12] 0:Unos@57.19  1:morían@57.51  2:del@57.91  3:susto.@58.03  4:Los@58.79  5:pocos@59.03  6:que@59.35  7:volvieron,@59.51  8:volvieron@60.15  9:temblando.@60.55
+L12 [61.52–66.36] 0:Dicen@61.52  1:que@61.84  2:la@61.92  3:mató@62.08  4:un@62.32  5:hombre.@62.44  6:O@63.12  7:que@63.24  8:la@63.36  9:abandonó.@63.48  10:Por@64.29  11:eso@64.57  12:busca@64.77  13:a@65.13  14:los@65.25  15:que@65.41  16:andan@65.61  17:buscando.@65.81
+L13 [67.12–70.22] 0:Cuentan@67.12  1:que@67.52  2:un@67.60  3:ciego@67.76  4:vendía@68.16  5:flores@68.48  6:en@68.92  7:la@69.04  8:puerta@69.16  9:del@69.48  10:cementerio.@69.60
+L14 [70.67–76.17] 0:Una@70.67  1:noche,@70.91  2:sus@71.47  3:amigos@71.71  4:vieron@72.11  5:pasar@72.35  6:a@72.63  7:una@72.75  8:mujer@72.87  9:con@73.15  10:velo@73.39  11:y@73.67  12:la@73.75  13:siguieron.@73.87  14:«Ven,@74.81  15:que@75.33  16:huele@75.45  17:a@75.65  18:gloria».@75.73
+L15 [76.56–80.03] 0:Él@76.56  1:levantó@76.80  2:la@77.12  3:cara,@77.28  4:respiró…@77.92  5:y@79.11  6:no@79.27  7:dio@79.43  8:un@79.59  9:paso.@79.71
+L16 [80.46–83.58] 0:«Nardos@80.46  1:y@80.94  2:violetas»,@80.99  3:les@81.82  4:dijo.@82.06  5:«Son@82.62  6:las@82.82  7:que@82.94  8:yo@83.10  9:vendo».@83.22
+L17 [84.05–89.00] 0:Nadie@84.05  1:le@84.45  2:hizo@84.61  3:caso.@84.85  4:A@85.82  5:la@85.88  6:mañana@86.00  7:siguiente,@86.32  8:el@87.04  9:ciego@87.20  10:vendió@87.52  11:todas@88.08  12:sus@88.40  13:flores.@88.56
+L18 [89.36–92.61] 0:¿Cuántas@89.36  1:veces@89.76  2:has@90.16  3:seguido@90.32  4:algo…@90.72  5:sin@91.68  6:verle@91.92  7:la@92.20  8:cara?@92.32
+L19 [93.15–94.86] 0:Sígueme@93.15  1:para@93.64  2:la@93.80  3:próxima@93.92  4:leyenda.@94.36
