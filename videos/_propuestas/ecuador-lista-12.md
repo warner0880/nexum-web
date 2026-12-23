@@ -1,6 +1,6 @@
 # Ecuador: lista propuesta de 12 leyendas (episodios 25–36)
 
-Estado: **propuesta, pendiente de confirmar por el usuario** (2026-12-23). Se comprobó el origen de cada una con resúmenes de búsqueda; antes de cada guion se busca otra vez la versión que se va a contar. 6 de terror y 6 que no lo son, alternadas, con las cuatro regiones: Costa, Sierra, Amazonía y Galápagos.
+Estado: **CONFIRMADA por el usuario** (2026-12-23: «Confirmo la lista»). Se comprobó el origen de cada una con resúmenes de búsqueda; antes de cada guion se busca otra vez la versión que se va a contar. 6 de terror y 6 que no lo son, alternadas, con las cuatro regiones: Costa, Sierra, Amazonía y Galápagos.
 
 | Ep. | Leyenda | Lugar | Registro | De qué va |
 |---|---|---|---|---|
