@@ -70,7 +70,7 @@ def s23():
         s += DLL(f"{p}q{k}", p, x, 1800 - (k % 2)*14, 1.25, 1, k % 4, pose="carga", load=False, mood="risa" if k % 2 == 0 else "esfuerzo"); js += FT(f"#{p}q{k}-body", {"rotation": -13, "svgOrigin": "0 0"}, {"rotation": 13, "duration": .22, "ease": "sine.inOut", "yoyo": True, "repeat": int(d/.22)}, round(.05*(k % 2), 2)) + FT(f"#{p}q{k}-tail", {"rotation": -16, "svgOrigin": "0 0"}, {"rotation": 18, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": 6}, 0)
     for k in range(7):
         t0 = -.0 + k*.24; s += f'<g class="{p}-px{k}"><g class="{p}-py{k}">{BLQ(0, 0, 124, 76, "q_noche", k % 3, 20)}</g></g>'
-        js += FT(f".{p}-px{k}", {"x": -140}, {"x": 1220, "duration": 1.3, "ease": "none"}, round(t0, 3)) + FT(f".{p}-py{k}", {"y": 1548}, {"y": 1490, "duration": .11, "ease": "sine.out", "yoyo": True, "repeat": 11}, round(t0, 3))
+        js += FT(f".{p}-px{k}", {"x": -140}, {"x": 1220, "duration": 1.3, "ease": "none"}, round(t0, 3)) + FT(f".{p}-py{k}", {"y": 1574}, {"y": 1510, "duration": .11, "ease": "sine.out", "yoyo": True, "repeat": 11}, round(t0, 3))
     s += scrim(p, 750, 1085, .3, "#060a22")
     js += CAM(p, 1.0, 1.05, 0, 0, 0, -8) + ATJS(p, d) + "".join(ALZA(p, k, .12 + k*.24, .2, "rw", -150) for k in range(6))
     return wrap(p, s, js)
@@ -134,7 +134,7 @@ def s30():
     s += f'<linearGradient id="{p}-lgh"><stop offset="0" stop-color="#0a0a14" stop-opacity=".95"/><stop offset=".75" stop-color="#0a0a14" stop-opacity=".25"/><stop offset="1" stop-color="#0a0a14" stop-opacity="0"/></linearGradient><rect x="404" y="1278" width="282" height="138" rx="8" fill="url(#{p}-lgh)"/>' + scrim(p, 740, 1090, .42, "#1a0c30") + scrim(p, 100, 700, .4, "#1a0c30").replace(f"{p}-scr", f"{p}-scr2")
     s += "".join(f'<circle class="{p}-ar" cx="{x}" cy="{y}" r="{q}" fill="#cbb8e8"/>' for x, y, q in ((430, 1416, 5), (470, 1418, 7), (520, 1416, 4), (580, 1418, 6), (640, 1416, 5), (668, 1418, 4)))
     js = CAMAT(p, 545, 1347, 1.0, 1.2, 545, 1347, 540, 1310) + FT(f".{p}-br", {"x": 780, "y": 120}, {"x": 250, "y": 20, "duration": max(.3, tm - .1), "ease": "power2.out"}, .05) + TO(f".{p}-br", {"x": 0, "y": 0, "duration": .5, "ease": "power2.inOut"}, tm) + TO(f".{p}-br", {"x": 22, "duration": .2, "ease": "sine.inOut", "yoyo": True, "repeat": 3}, round(tm + .56, 3))
-    js += FT(f".{p}-ar", {"y": 0, "opacity": 0}, {"y": 190, "opacity": .9, "duration": .6, "stagger": .07, "ease": "power2.in"}, round(tm + .3, 3)) + FT(f".{p}-hu", {"opacity": .15}, {"opacity": .6, "duration": 1.6, "ease": "sine.inOut"}, .3)
+    js += FT(f".{p}-ar", {"y": 0, "opacity": 0}, {"y": 190, "opacity": .9, "duration": .6, "stagger": .09, "ease": "power2.in"}, round(tm + .3, 3)) + FT(f".{p}-ar", {"r": 5}, {"r": 0, "duration": .22, "stagger": .09, "ease": "power1.in", "immediateRender": False}, round(tm + .68, 3)).replace('"r"', '"attr"').replace('"attr": 5', '"attr": {"r": 5}').replace('"attr": 0', '"attr": {"r": 0}') + FT(f".{p}-hu", {"opacity": .15}, {"opacity": .6, "duration": 1.6, "ease": "sine.inOut"}, .3)
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 31 · «Falta una» (la sonrisa)

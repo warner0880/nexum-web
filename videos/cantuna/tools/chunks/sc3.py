@@ -144,7 +144,7 @@ def s47():
 # ---------------------------------------------------------------- 48 · y sonrió
 def s48():
     p = "s48"; d = DUR[p]; ts = T(p, 16, 10, -.1)
-    sm = f'<g class="{p}-sm" opacity="0"><ellipse cx="0" cy="29" rx="16" ry="8" fill="{NSKN}"/><path d="M-17 21 Q0 44 17 21" stroke="#8a2a2a" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M-21 19 Q-17 23 -15 19 M21 19 Q17 23 15 19" stroke="#8a4a34" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>'
+    sm = f'<g class="{p}-sm" opacity="0"><ellipse cx="0" cy="29" rx="16" ry="8" fill="{NSKN}"/><path d="M-14 22 Q0 40 14 22" stroke="#8a2a2a" stroke-width="4.6" fill="none" stroke-linecap="round"/><path d="M-18 19 Q-15 23 -12 20 M18 19 Q15 23 12 20" stroke="#8a4a34" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>'
     s = defs(p, "interior") + ADOBE(p, -40, -20, 1180, 15, 130, seed=48, tone="a") + DARK(.3, "#140a06") + RAYOL(p, 940, 240, 200, 380, 1500, 900, op=.55) + ELLA(f"{p}e", p, 510, 2190, 3.5, hext=sm) + glowc(p, 640, 1240, 640, "#ffe0a0", .3, 4, "fg2") + scrim(p, 760, 1070, .34, "#140a06")
     js = CAM(p, 1.0, 1.1, 0, 0, 0, 0) + RAYJS(p, d, lo=.45, hi=.62) + QUIETO(f"{p}e", d, (1.05,)) + FT(f"#{p}e-eyes", {"y": -7, "x": 7}, {"y": 0, "x": 3, "duration": .5, "ease": "sine.inOut"}, .2) + FT(f"#{p}e-head", {"rotation": 6, "svgOrigin": "0 40"}, {"rotation": -3, "duration": .7, "ease": "sine.inOut"}, .15) + FT(f".{p}-sm", {"opacity": 0}, {"opacity": 1, "duration": .22, "ease": "power1.inOut"}, ts) + FT(f".{p}-fg2", {"opacity": .12}, {"opacity": .36, "duration": 1.0, "ease": "sine.inOut"}, .1)
     return wrap(p, s, js)
