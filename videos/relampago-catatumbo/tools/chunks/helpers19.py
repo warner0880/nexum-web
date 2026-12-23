@@ -306,6 +306,9 @@ def MANO_F(x, y, s=1.0, flip=1, skin=NSK, dk="#7a4c30", sleeve="#f0b83c", n=4):
     for q in range(n): g += f'<rect x="-22" y="{-70 + q*40}" width="{104 - abs(q - 1.4)*14:.0f}" height="36" rx="18" fill="{skin}"/><path d="M4 {-36 + q*40} l{66 - abs(q - 1.4)*12:.0f} 0" stroke="{dk}" stroke-width="3.4" opacity=".45" stroke-linecap="round"/>'
     return g + '</g>'
 
+def QUIETO(i, d, blink=(.9, 2.7), br=3):
+    """respira y parpadea SIN balancear la cabeza: para figuras cuya cabeza lleva su propio giro (con VIVO los dos tweens de `-head` se pisan y la cabeza da un salto al terminar el segundo)"""
+    return BLINK(i, [t for t in blink if t < d - .1]) + PBREATH(i, d, br, 1.4)
 ALTO = ((-.12, .60, .34), (.14, .80, .30))      # luz en lo alto de la nube (queda por encima de la franja de subtítulos)
 def PESCA(i, p, y0=62, tint="night", L=250):
     """pescador del lago en su curiara, de espaldas a cámara o de lado. ids {i}c casco, {i}m hombre, {i}pd canalete"""

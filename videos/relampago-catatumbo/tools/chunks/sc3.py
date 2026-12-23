@@ -34,7 +34,7 @@ def s32():
     s = LAGO(p, "cat_ambar", 1190, 32, (250, 1175, 420, 340), .26, None, 40, stars_n=40, **AMB_NU) + scrim(p, 740, 1090, .4, "#2a1010") + MUELLE(p, 1560, h=400) + PALAF(p, 940, 1580, 1.25, 1, True, pal="cat_ambar", refl=False, flip=-1)
     s += LUCIA(f"{p}n", p, 470, 1800, 2.25, state="calm") + FRASCOC(f"{p}f", p, 742, 1800, 1.25, 7, False, 1.0) + CUYOS(p, P_RECT(30, 60, 1020, 1120, 1640, 32, (3, 6.5)))
     s += f'<g class="{p}-uno">{glowc(p, 0, 0, 90, CUYO, .9, 9, "ug")}<circle r="9" fill="{CUYO2}"/></g>'
-    js = CAMAT(p, 540, 1360, 1.0, 1.12, 590, 1440, 540, 1360) + LAGOJS(p, d) + CUYJS(p, d, amp=26, per=.6) + FRJS(f"{p}f", d) + VIVO(f"{p}n", d, 1.4, 1.6, (.7, 2.0))
+    js = CAMAT(p, 540, 1360, 1.0, 1.12, 590, 1440, 540, 1360) + LAGOJS(p, d) + CUYJS(p, d, amp=26, per=.6) + FRJS(f"{p}f", d) + QUIETO(f"{p}n", d, (.7, 2.0))
     js += FT(f".{p}-uno", {"x": 240, "y": 1180}, {"x": 470, "y": 1240, "duration": .7, "ease": "sine.inOut"}, 0) + TO(f".{p}-uno", {"x": 690, "y": 1320, "duration": .6, "ease": "sine.inOut"}, .7) + TO(f".{p}-uno", {"x": 742, "y": 1690, "duration": .5, "ease": "sine.in"}, 1.3)
     js += FT(f"#{p}n-aR", {"rotation": -20, "svgOrigin": "0 0"}, {"rotation": -128, "duration": .6, "ease": "power2.out"}, .3) + TO(f"#{p}n-aR", {"rotation": -52, "duration": .5, "ease": "sine.inOut"}, 1.35) + FT(f"#{p}n-head", {"rotation": -6, "svgOrigin": "0 40"}, {"rotation": 9, "duration": 1.4, "ease": "sine.inOut"}, .2)
     return wrap(p, s, js)
@@ -72,7 +72,7 @@ def s36():
     s = LAGO(p, "cat_apag", 1190, 34, None, stars_n=50) + _CASAS(p, "cat_apag", 1440, False, ks=(2, 3, None)) + MUELLE(p, 1500, h=460)
     s += VECP(f"{p}a", p, 180, 1700, 1.35, 0, face="front", state="surprised") + VECP(f"{p}b", p, 900, 1700, 1.32, 1, face="front", state="surprised", flip=-1) + VECP(f"{p}c", p, 340, 1790, 1.55, 4, face="front", state="surprised") + VECP(f"{p}e", p, 752, 1796, 1.4, 2, face="front", state="surprised", flip=-1)
     s += FRASCOC(f"{p}f", p, 546, 1800, 1.35, 9, True, 1.0) + SOMBRA(p, 546, 1600, 860, .88)
-    js = CAMAT(p, 540, 1500, 1.0, 1.14, 546, 1600, 540, 1480) + LAGOJS(p, d) + FRJS(f"{p}f", d) + "".join(VIVO(f"{p}{q}", d, 1.2 + k*.15, 1.0 + k*.2, (.5 + k*.22,)) for k, q in enumerate("abce"))
+    js = CAMAT(p, 540, 1500, 1.0, 1.14, 546, 1600, 540, 1480) + LAGOJS(p, d) + FRJS(f"{p}f", d) + "".join(QUIETO(f"{p}{q}", d, (.5 + k*.22,)) for k, q in enumerate("abce"))
     js += "".join(FT(f"#{p}{q}-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": r_, "duration": .45, "ease": "back.out(1.4)"}, .15 + k*.1) for k, (q, r_) in enumerate((("a", 9), ("c", 11), ("e", -11), ("b", -9)))) + "".join(FT(f"#{p}{q}-{a}", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": r_, "duration": .5, "ease": "back.out(1.4)"}, .3 + k*.12) for k, (q, a, r_) in enumerate((("c", "aR", -58), ("e", "aR", -58))))
     return wrap(p, s, js)
 
@@ -90,7 +90,7 @@ def s37():
 def s38():
     p = "s38"; d = DUR[p]
     s = CUARTO_P(p) + VENTANA(p, 610, 480, 330, 290, False) + LUCIA(f"{p}n", p, 390, 1810, 2.6, state="surprised") + '<g><rect x="620" y="1600" width="380" height="28" rx="6" fill="#7a5240"/><rect x="650" y="1628" width="26" height="260" fill="#54362c"/><rect x="944" y="1628" width="26" height="260" fill="#54362c"/></g>' + FRASCOC(f"{p}f", p, 790, 1600, 1.6, 9, True, .8) + SOMBRA(p, 720, 1450, 900, .9, "#0c0608")
-    js = CAMAT(p, 540, 1400, 1.0, 1.15, 640, 1440, 560, 1400) + FRJS(f"{p}f", d, .2, .42) + VIVO(f"{p}n", d, 1.4, 1.6, (.5, 1.3)) + FT(f"#{p}n-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 12, "duration": .5, "ease": "sine.inOut"}, .4) + FT(f"#{p}n-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -70, "duration": .6, "ease": "back.out(1.3)"}, .5) + FT(f".{p}-sb", {"opacity": .85}, {"opacity": 1, "duration": d, "ease": "sine.inOut"}, 0)
+    js = CAMAT(p, 540, 1400, 1.0, 1.15, 640, 1440, 560, 1400) + FRJS(f"{p}f", d, .2, .42) + QUIETO(f"{p}n", d, (.5, 1.3)) + FT(f"#{p}n-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 12, "duration": .5, "ease": "sine.inOut"}, .4) + FT(f"#{p}n-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -70, "duration": .6, "ease": "back.out(1.3)"}, .5) + FT(f".{p}-sb", {"opacity": .85}, {"opacity": 1, "duration": d, "ease": "sine.inOut"}, 0)
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 39 · …que ellos también se estaban apagando

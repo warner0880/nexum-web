@@ -10,6 +10,7 @@
  * --show   id (repetible): muestra (opacity 1) un elemento que la escena revela con GSAP (ep. 16: la Virgen de s07 nace con opacity 0)
  * --hidecls  clase (repetible, ep. 19): oculta todos los elementos con esa clase (banderines `.ban`, nubes… que no tienen id y estorban al título)
  * --trazos   clase (repetible, ep. 22): muestra completos los trazos que la escena dibuja con GSAP (quita `stroke-dasharray/dashoffset`: el sol grabado de s15)
+ * --opcls    clase=opacidad (repetible, ep. 24): fija la opacidad de una clase que la escena anima (la luz de la nube: `--opcls s46-nl0=1`)
  * --hide   id (repetible): oculta TODOS los elementos con ese id (opacity 0; ignora degradados con el mismo id, ep. 14)   --size  tamaño del título (196)   --scale 1|2  (2 = PNG 2160x3840)
  * Para ver la portada: Read del PNG. La fuente Oswald la cachea HyperFrames en ~/.cache/hyperframes/fonts/oswald (woff2). */
 const { chromium } = require('playwright');
@@ -37,14 +38,15 @@ const tmp = path.join(os.tmpdir(), 'portada-' + process.pid + '.html'); fs.write
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: SCALE });
   await pg.goto('file://' + tmp); await pg.evaluate(() => document.fonts.ready);
-  await pg.evaluate(([sets, hides, shows, hidecls, trazos]) => {
+  await pg.evaluate(([sets, hides, shows, hidecls, trazos, opcls]) => {
     sets.forEach(s => { const [id, tr] = [s.slice(0, s.indexOf('=')), s.slice(s.indexOf('=') + 1)]; const es = document.querySelectorAll('[id="' + id + '"]'); if (es.length) es.forEach(e => e.setAttribute('transform', tr)); else console.log('sin id', id); });
     shows.forEach(id => { document.querySelectorAll('[id="' + id + '"]').forEach(e => { const t = e.tagName.toLowerCase(); if (t !== 'radialgradient' && t !== 'lineargradient') e.setAttribute('opacity', '1'); }); });
     hides.forEach(id => { document.querySelectorAll('[id="' + id + '"]').forEach(e => { if (e.tagName.toLowerCase() !== 'radialgradient' && e.tagName.toLowerCase() !== 'lineargradient') e.setAttribute('opacity', '0'); }); });
+    opcls.forEach(q => { const [c, o] = q.split('='); document.querySelectorAll('.' + c).forEach(e => e.setAttribute('opacity', o)); });
     hidecls.forEach(c => document.querySelectorAll('.' + c).forEach(e => e.setAttribute('opacity', '0')));
     /* ep. 22: la portada no lleva subtítulos, así que se quita el velo `scrim` de su franja (y ≥ 600; el velo tras el título se queda) */
     document.querySelectorAll('rect[fill*="-scr"]').forEach(e => { if (+e.getAttribute('y') >= 600) e.setAttribute('opacity', '0'); });
     trazos.forEach(c => document.querySelectorAll('.' + c).forEach(e => { e.removeAttribute('stroke-dasharray'); e.removeAttribute('stroke-dashoffset'); e.setAttribute('opacity', '1'); }));
-  }, [get('set'), get('hide'), get('show'), get('hidecls'), get('trazos')]);
+  }, [get('set'), get('hide'), get('show'), get('hidecls'), get('trazos'), get('opcls')]);
   await pg.waitForTimeout(400); fs.mkdirSync(path.dirname(out), { recursive: true }); await pg.screenshot({ path: out }); await b.close(); fs.unlinkSync(tmp); console.log('portada:', out);
 })();

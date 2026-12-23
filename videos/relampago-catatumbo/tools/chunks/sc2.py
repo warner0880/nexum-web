@@ -103,7 +103,7 @@ def s23():
     p = "s23"; d = DUR[p]
     s = LAGO(p, "cat_noche", 1210, 23, (760, 1190, 520, 420), .26, None, 50) + scrim(p, 740, 1100, .26, "#0c0a28") + MUELLE(p, 1600, h=360) + glowc(p, 640, 1430, 420, ALMA_C, .5, 5, "au") + CHINCHORRO(f"{p}h", p, 640, 1720, 1.15)
     s += f'<g class="{p}-lz">{glowc(p, 640, 1440, 170, ALMA_C, .95, 6, "lz2")}<circle cx="640" cy="1440" r="20" fill="{ALMA_K}"/></g>' + WAYUU(f"{p}a", p, 250, 1790, 1.72, old=True, col="#3a7a8a", col2="#245058")
-    js = CAMAT(p, 540, 1200, 1.0, 1.14, 600, 1360, 560, 1240) + LAGOJS(p, d) + DESTELLO(p, 0, [1.35], .26, .8) + VIVO(f"{p}a", d, 1.4, 1.8, (.9, 2.1)) + SWAY(f"#{p}h", 2.2, 1.3, "0 -420") + GLOWPULSE(f".{p}-au", d, .3, .6, .9) + GLOWPULSE(f".{p}-lz2", d, .6, 1.0, .7)
+    js = CAMAT(p, 540, 1200, 1.0, 1.14, 600, 1360, 560, 1240) + LAGOJS(p, d) + DESTELLO(p, 0, [1.35], .26, .8) + QUIETO(f"{p}a", d, (.9, 2.1)) + SWAY(f"#{p}h", 2.2, 1.3, "0 -420") + GLOWPULSE(f".{p}-au", d, .3, .6, .9) + GLOWPULSE(f".{p}-lz2", d, .6, 1.0, .7)
     js += FT(f".{p}-lz", {"y": -330, "x": 90, "opacity": 0}, {"y": 0, "x": 0, "opacity": 1, "duration": 1.1, "ease": "sine.inOut"}, .1) + FT(f"#{p}a-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -76, "duration": .8, "ease": "sine.inOut"}, .5) + FT(f"#{p}a-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 6, "duration": .8, "ease": "sine.inOut"}, .4)
     return wrap(p, s, js)
 

@@ -32,6 +32,8 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
       `stroke-dashoffset="1.1"` (y anima 1,1→0; para borrar, −1,1 y `opacity:0`).
   W12 (ep. 24) texto que vive poco en pantalla: el `check` da `line_unread` si una línea de n palabras se ve menos de .75·(.5 + .3·n) s (3 palabras 1,05 s; 4 palabras 1,28 s;
       1–2 palabras .4 s). Aquí se calcula ANTES, con la entrada y la salida del título y el fundido de la escena siguiente (ep. 23: s40 se descubrió tras 4 min de `check`).
+  W13 (ep. 24) dos tweens de `rotation` sobre la misma cabeza (`-head`) que se solapan: el balanceo de VIVO()/IDLE() sigue vivo cuando termina el giro propio y la cabeza da un salto
+      (6 figuras del ep. 24). Usa QUIETO() (respira y parpadea, sin balanceo) en las figuras con giro propio.
 Devuelve la lista de problemas; build.py imprime y, si hay errores E*, termina con código 2 (salvo --force)."""
 import glob, os, re
 from html.parser import HTMLParser
@@ -169,6 +171,20 @@ def _title_top(html, sid):
     return int(m.group(1)) if m else None
 
 
+def _w13(tweens, sid, issues):
+    """W13: dos rotaciones a la vez sobre la misma cabeza; la que dura más recupera el mando al acabar la otra y la cabeza salta."""
+    T = {}
+    for kind, sel, a, b, pos in tweens:
+        t = sel.strip('"'); v = b or a
+        if kind == "set" or not (t.startswith("#") and t.endswith("-head")) or '"rotation"' not in v: continue
+        T.setdefault(t, []).append((float(pos), float(pos) + (_num(v, "duration") or .5) * ((_num(v, "repeat") or 0) + 1)))
+    for t, L in T.items():
+        L.sort()
+        for i, (a0, a1) in enumerate(L):
+            hit = next((q for q in L[i + 1:] if q[0] < a1 - .12), None)
+            if hit: issues.append(("W", sid, "W13", "%s: dos giros a la vez (%.2f–%.2f y %.2f–%.2f s), la cabeza salta: usa QUIETO() en vez de VIVO()/IDLE()" % (t, a0, a1, hit[0], hit[1]))); break
+
+
 def run(folder="compositions", durs=None):
     issues = []
     titles = {}
@@ -204,6 +220,7 @@ def run(folder="compositions", durs=None):
         _w7(html, tweens, sid, issues)
         _w9(html, tweens, sid, issues)
         _w10(html, tweens, sid, issues)
+        _w13(tweens, sid, issues)
         # títulos de dos líneas: line-height efectivo (último declarado) y nº de <span> del contenedor
         for cid in set(re.findall(r'<div id="([\w-]+)">\s*<span', html)):
             body = re.search(r'<div id="%s">(.*?)</div>' % re.escape(cid), html, re.S)
