@@ -4,7 +4,7 @@
 # Uso, desde la carpeta del proyecto (lánzalo con run_in_background, el comando DIRECTO, nunca "( … ) &"):
 #   bash tools/render.sh <nombre>               -> renders/<nombre>-tiktok.mp4  (FHD 1080x1920, CRF 16, workers automáticos)
 # Medido en el ep. 11 (12 s de prueba): 4K ≈ 0,45 s/fotograma → ≈ 25-30 min para 98 s; CRF 20 ≈ 9 Mbps ≈ 110 MB (CRF 16 ≈ 270 MB, SSIM 0,997 frente a CRF 20); 4 workers no aceleran con 4 núcleos.
-#   CRF=18 bash tools/render.sh <nombre>        (WORKERS=n solo si quieres forzarlos)
+#   CRF=18 bash tools/render.sh <nombre>        (WORKERS=n para forzarlos; por defecto 3 en FHD)
 # El composition NO cambia: Chrome rasteriza el SVG a mayor DPR, así que check/snapshot/lint siguen a 1080x1920.
 # NO toques index.html, compositions/ ni assets/audio mientras renderiza (git add/commit sí).
 # Después:  python3 tools/final_check.py renders/<nombre>-tiktok.mp4 --res 1080p   (--res 4k si se renderizó en 4K)
@@ -13,6 +13,8 @@ NAME="${1:?uso: bash tools/render.sh <nombre>}"
 RES="${RES:-portrait}"
 CRF="${CRF:-16}"
 WORKERS="${WORKERS:-}"
+# ep. 24: el CLI elige solo 1 proceso de captura en FHD. Medido en el mismo tramo de 5 s (4 núcleos): 1 proceso 28,7 s de captura · 2 → 18,9 s · 3 → 15,5 s, misma imagen (SSIM 0,999). Por defecto 3 (deja un núcleo libre); en 4K se deja en automático (no medido).
+if [ -z "$WORKERS" ] && [ "$RES" = portrait ]; then N=$(nproc); WORKERS=$(( N > 3 ? 3 : (N > 1 ? N - 1 : 1) )); fi
 CLI="${HF_CLI:-/home/user/nexum-web/.agents/skills/hyperframes/scripts/plugin-cli.mjs}"
 mkdir -p renders
 # ep. 15: el caché «warmCheck» del CLI (`hyperframes/dist/warmCheck.js`, 5 min) deja un Chromium vivo tras `check`/`snapshot` y en el ep. 14 compitió con el render 4K (37 min en vez de ≈ 28).
