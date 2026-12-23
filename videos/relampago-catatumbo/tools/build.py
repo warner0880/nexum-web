@@ -2520,11 +2520,11 @@ def s46():
 # ---------------------------------------------------------------- 47 · tarjeta final: el frasco abierto, un cocuyo que se va y el cielo que contesta
 def s47():
     p = "s47"; d = DUR[p]
-    s = LAGO(p, "cat_noche", 1420, 47, (820, 1410, 330, 150), .06, None, 50, stars_n=140, nk=dict(hot=((0, .4, .4),))) + MUELLE(p, 1720, h=260, pal="cat_noche") + BADGE(p, 540, 654, .36) + FRASCOC(f"{p}f", p, 400, 1770, 1.25, 1, False, .8) + f'<g class="{p}-uno">{glowc(p, 0, 0, 110, CUYO, .95, 9, "ug")}<circle r="10" fill="{CUYO2}"/></g>'
+    s = LAGO(p, "cat_noche", 1520, 47, (820, 1508, 300, 205), .06, None, 50, stars_n=140, nk=dict(hot=((0, .4, .4),))) + MUELLE(p, 1720, h=260, pal="cat_noche") + BADGE(p, 540, 654, .36) + FRASCOC(f"{p}f", p, 400, 1770, 1.25, 1, False, .8) + f'<g class="{p}-uno">{glowc(p, 0, 0, 110, CUYO, .95, 9, "ug")}<circle r="10" fill="{CUYO2}"/></g>'
     html = (f'<div id="{p}-top"><span>¿QUÉ LUZ GUARDAS?</span></div><div id="{p}-name"><span class="n">SUSURROS DEL PUEBLO</span><span class="t">Leyendas y mitos de Latinoamérica</span></div><div id="{p}-black"></div>')
     css = (TITLE_CSS(f"#{p}-top", 330, 56, "#ffd98a") + TITLE_CSS(f"#{p}-name", 1110, 92) +
            f' #{p}-name {{ line-height:1.18; }} #{p}-name .t {{ font-size:34px; font-weight:400; letter-spacing:.2em; text-transform:uppercase; margin-top:12px; color:#c8d4ea; }} #{p}-black {{ position:absolute; inset:0; background:#000; opacity:0; }}')
-    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + LAGOJS(p, d) + FT(f".{p}-uno", {"x": 400, "y": 1650}, {"x": 470, "y": 1500, "duration": 1.1, "ease": "sine.inOut"}, .8) + TO(f".{p}-uno", {"x": 640, "y": 1540, "duration": .9, "ease": "sine.inOut"}, 1.9) + TO(f".{p}-uno", {"x": 800, "y": 1390, "scale": .4, "duration": 1.0, "ease": "sine.in"}, 2.8)
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, -10) + LAGOJS(p, d) + FT(f".{p}-uno", {"x": 400, "y": 1650}, {"x": 470, "y": 1500, "duration": 1.1, "ease": "sine.inOut"}, .8) + TO(f".{p}-uno", {"x": 640, "y": 1580, "duration": .9, "ease": "sine.inOut"}, 1.9) + TO(f".{p}-uno", {"x": 806, "y": 1440, "scale": .4, "duration": 1.0, "ease": "sine.in"}, 2.8)
     js += DESTELLO(p, 0, [3.9], .06, 1.0, bolt=False, hold=.4) + FT(f"#{p}-badge", {"opacity": 0, "scale": .85, "svgOrigin": "512 512"}, {"opacity": 1, "scale": 1, "duration": .9, "ease": "power2.out"}, .2)
     js += FT(f"#{p}-top", {"opacity": 0, "y": 16}, {"opacity": 1, "y": 0, "duration": .6, "ease": "power2.out"}, .7) + FT(f"#{p}-name", {"opacity": 0, "y": 24}, {"opacity": 1, "y": 0, "duration": .8, "ease": "power2.out"}, .9)
     js += TO(f"#{p}-black", {"opacity": 1, "duration": 2.0, "ease": "power1.in"}, round(d - 2.0, 3))
