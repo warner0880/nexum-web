@@ -288,3 +288,13 @@ videos/cantuna/renders/snap*
 videos/cantuna/renders/final/
 videos/cantuna/renders/final_chk/
 videos/cantuna/renders/*.log
+videos/dama-tapada/.hyperframes/
+videos/dama-tapada/node_modules/
+videos/dama-tapada/renders/*.mp4
+videos/dama-tapada/renders/work-*/
+videos/dama-tapada/renders/.*hf-transaction-*/
+videos/dama-tapada/assets/audio/el/master.wav
+videos/dama-tapada/renders/snap*
+videos/dama-tapada/renders/final/
+videos/dama-tapada/renders/final_chk/
+videos/dama-tapada/renders/*.log

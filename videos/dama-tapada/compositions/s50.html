@@ -1,0 +1,18 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; overflow:hidden; background:transparent; }
+    #s50-cam { position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:50% 62%; }
+    #s50-cam svg { display:block; overflow:visible; }
+    
+  </style>
+  <div id="root" data-composition-id="s50" data-width="1080" data-height="1920">
+    <div id="s50-cam"><svg viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"><rect width="1080" height="1920" fill="#101820"/><text x="540" y="900" fill="#fff" font-size="80" text-anchor="middle">s50</text></svg></div>
+    
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s50-cam",{"opacity": 0},{"opacity": 1, "duration": 0.35, "ease": "power1.out"},0.000);
+
+    window.__timelines["s50"] = tl;
+  </script>
+</template>
