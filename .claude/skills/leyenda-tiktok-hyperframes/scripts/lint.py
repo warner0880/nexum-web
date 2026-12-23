@@ -30,6 +30,8 @@ Revisa compositions/*.html ya generadas y avisa de lo que en episodios anteriore
   W11 (ep. 18) trazo que se dibuja con `pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"`: el extremo redondo del guion de longitud 0 deja un punto visible
       (el `check` avisa `svg_round_cap_hidden_dash`; en la hoja del poeta quedaban puntitos tras borrar los renglones). Usa `stroke-dasharray="1 1.2"` con
       `stroke-dashoffset="1.1"` (y anima 1,1→0; para borrar, −1,1 y `opacity:0`).
+  W12 (ep. 24) texto que vive poco en pantalla: el `check` da `line_unread` si una línea de n palabras se ve menos de .75·(.5 + .3·n) s (3 palabras 1,05 s; 4 palabras 1,28 s;
+      1–2 palabras .4 s). Aquí se calcula ANTES, con la entrada y la salida del título y el fundido de la escena siguiente (ep. 23: s40 se descubrió tras 4 min de `check`).
 Devuelve la lista de problemas; build.py imprime y, si hay errores E*, termina con código 2 (salvo --force)."""
 import glob, os, re
 from html.parser import HTMLParser
@@ -148,6 +150,20 @@ def _title_times(html, sid):
     return t_in, t_out, t_end
 
 
+def _title_words(html, sid):
+    for c in ("%s-t" % sid, "%s-title" % sid, "%s-lab" % sid):
+        m = re.search(r'<div id="%s"[^>]*>(.*?)</div>' % re.escape(c), html, re.S)
+        if m: return re.findall(r"[\wáéíóúüñÁÉÍÓÚÜÑ]+", re.sub(r"<[^>]+>", " ", m.group(1)))
+    return []
+
+
+def _w12(words, t_in, t_out, t_end, dur, last=False):
+    """(visible, mínimo) en segundos: visible = con opacidad ≥ .5 y antes de que la escena siguiente la tape (dur − .45 + ≈ .25)"""
+    a = t_in + .06; b = dur if last else dur - .2
+    if t_out is not None: b = min(b, t_out + .7 * (t_end - t_out))
+    n = len(words); return b - a, (.4 if n <= 2 else .75 * (.5 + .3 * n))
+
+
 def _title_top(html, sid):
     m = re.search(r'#%s-(?:t|title|lab)\s*\{[^}]*?top:\s*(-?\d+)px' % re.escape(sid), html)
     return int(m.group(1)) if m else None
@@ -161,6 +177,10 @@ def run(folder="compositions", durs=None):
         html = open(path, encoding="utf-8").read()
         ids, classes = _ids_and_classes(html)
         titles[sid] = _title_times(html, sid) + (_title_top(html, sid),)
+        words = _title_words(html, sid)
+        if durs and sid in durs and words and titles[sid][0] is not None:
+            vis, need = _w12(words, titles[sid][0], titles[sid][1], titles[sid][2], durs[sid], sid == max(durs))
+            if vis < need: issues.append(("W", sid, "W12", "«%s» (%d palabras) se ve %.2f s y necesita %.2f s: adelanta la entrada, retrasa la salida o acorta el texto" % (" ".join(words), len(words), vis, need)))
         tweens = TWEEN.findall(html)
         motion = 0
         for kind, sel, a, b, pos in tweens:

@@ -5,6 +5,6 @@
 D="${1:?carpeta de trozos}"; P="${2:?carpeta del proyecto}"; OUT="$P/tools/build.py"
 cat "$D"/head.py > "$OUT"
 for f in $(ls "$D"/helpers*.py 2>/dev/null | sort -V); do cat "$f" >> "$OUT"; done
-for f in $(ls "$D"/sc*.py | sort -V); do cat "$f" >> "$OUT"; done
+for f in $(ls "$D"/sc*.py 2>/dev/null | sort -V); do cat "$f" >> "$OUT"; done
 cat "$D"/tail.py >> "$OUT"
 python3 -c "import ast;ast.parse(open('$OUT').read());print('build.py sintaxis OK', sum(1 for _ in open('$OUT')), 'líneas')"
