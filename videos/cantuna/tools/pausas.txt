@@ -1,0 +1,3 @@
+# Toma elegida: B (93,20 s; la A 94,04 s). Pausas abiertas con tools/el_pausas.py antes de el_import.py:
+python3 tools/el_pausas.py assets/audio/el/take1.mp3 assets/audio/el/words_raw.json "piedra…|vale=.25" "firmado.|Entonces,=.2" "hueco.|Dicen=.4" "sonrió.|«Falta=.2" "falta…|es=.35" --out /tmp/B_p
+python3 tools/el_import.py /tmp/B_p.wav /tmp/B_p.json

@@ -1,4 +1,4 @@
-# Episodio 25 — Cantuña (primero de Ecuador) · PENDIENTE de aprobar (2026-12-23)
+# Episodio 25 — Cantuña (primero de Ecuador) · APROBADA por el usuario (2026-12-23)
 
 **Registro de narración: NO TERROR** (ingenio, con un poco de misterio). Abre con `[curious]`, sin susurro; el diablo habla con calma y elegancia, no asusta; `[warmly]` en la minihistoria y en la pregunta final. Sin capa «sting».
 

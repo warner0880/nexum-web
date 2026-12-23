@@ -68,3 +68,8 @@ json.dump(V, open("tools/voice.json", "w", encoding="utf-8"), ensure_ascii=False
 gaps = [round(starts[i + 1] - (starts[i] + D[i]), 2) for i in range(len(starts) - 1)]
 print("offset", off, "| líneas", len(lines), "| huecos entre líneas (s):", gaps)
 print("fin de la voz en el video:", round(starts[-1] + D[-1], 2))
+# PALABRAS NUMERADAS (ep. 25): línea:índice con su instante absoluto en el video, para anclar escenas con W(l, k) / T(p, l, k) sin contar a mano
+with open("tools/palabras.txt", "w", encoding="utf-8") as fh:
+    for l, (st, ws) in enumerate(zip(starts, out_words)):
+        row = f"L{l} [{st:.2f}–{st + D[l]:.2f}] " + "  ".join(f"{k}:{w[0]}@{st + w[1]:.2f}" for k, w in enumerate(ws))
+        fh.write(row + "\n"); print(row)

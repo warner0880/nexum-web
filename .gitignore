@@ -278,3 +278,13 @@ videos/relampago-catatumbo/renders/snap*
 videos/relampago-catatumbo/renders/final/
 videos/relampago-catatumbo/renders/final_chk/
 videos/relampago-catatumbo/renders/*.log
+videos/cantuna/.hyperframes/
+videos/cantuna/node_modules/
+videos/cantuna/renders/*.mp4
+videos/cantuna/renders/work-*/
+videos/cantuna/renders/.*hf-transaction-*/
+videos/cantuna/assets/audio/el/master.wav
+videos/cantuna/renders/snap*
+videos/cantuna/renders/final/
+videos/cantuna/renders/final_chk/
+videos/cantuna/renders/*.log
