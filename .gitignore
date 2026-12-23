@@ -268,3 +268,13 @@ videos/carreton-de-la-muerte/renders/snap*
 videos/carreton-de-la-muerte/renders/final/
 videos/carreton-de-la-muerte/renders/final_chk/
 videos/carreton-de-la-muerte/renders/*.log
+videos/relampago-catatumbo/.hyperframes/
+videos/relampago-catatumbo/node_modules/
+videos/relampago-catatumbo/renders/*.mp4
+videos/relampago-catatumbo/renders/work-*/
+videos/relampago-catatumbo/renders/.*hf-transaction-*/
+videos/relampago-catatumbo/assets/audio/el/master.wav
+videos/relampago-catatumbo/renders/snap*
+videos/relampago-catatumbo/renders/final/
+videos/relampago-catatumbo/renders/final_chk/
+videos/relampago-catatumbo/renders/*.log

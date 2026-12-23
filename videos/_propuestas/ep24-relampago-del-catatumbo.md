@@ -1,4 +1,4 @@
-# Episodio 24 — El Relámpago del Catatumbo (duodécimo y último de Venezuela) · PENDIENTE DE APROBACIÓN
+# Episodio 24 — El Relámpago del Catatumbo (duodécimo y último de Venezuela) · APROBADA (2026-12-23)
 
 **Registro de narración: NO TERROR** (asombro y ternura). Abre con `[curious]`, sin susurro ni suspenso; `[warmly]` en los cocuyos y en la minihistoria, `[softly]` en las almas y en «se estaban apagando», `[warmly]` en la pregunta final. Sin capa «sting».
 

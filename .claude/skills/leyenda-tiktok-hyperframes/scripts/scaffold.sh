@@ -4,7 +4,7 @@
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"; DST="${1:?uso: scaffold.sh <carpeta>}"
 mkdir -p "$DST/tools" "$DST/assets/audio/seg" "$DST/compositions" "$DST/renders"
-cp "$SRC"/{art,build,audio,voice,align,el_import,el_tighten,lint}.py "$SRC/guion.txt" "$DST/tools/"
+cp "$SRC"/{art,build,audio,voice,align,el_import,el_tighten,el_pausas,lint}.py "$SRC/guion.txt" "$DST/tools/"
 # herramientas de proceso (ep. 10-11): fotogramas por escena, check en segundo plano, chequeo final del MP4, portada, ensamblador de trozos
 cp "$SRC"/{snap_scenes.py,hoja.py,lote.sh,final_check.py,portada.cjs,check_run.sh,asm.sh,render.sh,bench.py} "$DST/tools/"   # bench.py (ep. 19): banco de pruebas de arte; hoja.py (ep. 22): hoja de contacto única de varios lotes de snap_scenes
 cp "$SRC"/package.json "$SRC"/hyperframes.json "$DST/"

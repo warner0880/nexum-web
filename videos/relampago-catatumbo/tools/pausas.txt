@@ -1,0 +1,3 @@
+# Toma elegida: A (92,32 s; la B 91,52 s). Pausas abiertas con tools/el_pausas.py antes de el_import.py:
+python3 tools/el_pausas.py assets/audio/el/take1.mp3 assets/audio/el/words_raw.json "vez…|no=.35" "parpadea…|en=.15" "semanas.|Cuentan=.45" "míos».|Hasta=.2" "cielo…|parpadeó.=.45" --out /tmp/A_p
+python3 tools/el_import.py /tmp/A_p.wav /tmp/A_p.json
