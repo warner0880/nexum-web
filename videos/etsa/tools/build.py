@@ -3516,9 +3516,9 @@ def AVEF(i, k, x=0, y=0, s=1.0, rot=0, cls=None):
     pk = dict(tucan=("#ff9a24", 15, 30), guacamayo=("#fff0d8", 13, 24), loro=("#d8d2c4", 12, 20), gallito=("#ffc83a", 7, 12)).get(k, ("#3a3a44", 7, 14))
     g += "".join(f'<circle cx="{q * 17}" cy="-50" r="8.5" fill="{c["o"]}"/><circle cx="{q * 16}" cy="-50" r="5.6" fill="#0c0c14"/><circle cx="{q * 16 + 2}" cy="-52" r="2" fill="#fff"/>' for q in (-1, 1)) + f'<path d="M{-pk[1]} -42 Q0 {-42 - pk[1] * .7:.0f} {pk[1]} -42 Q{pk[1] * .7:.0f} {-42 + pk[2] * .6:.0f} 0 {-42 + pk[2]} Q{-pk[1] * .7:.0f} {-42 + pk[2] * .6:.0f} {-pk[1]} -42Z" fill="{pk[0]}"/><path d="M0 -44 L0 {-44 + pk[2]}" stroke="#000" stroke-width="2.4" opacity=".25"/>'
     return g + '</g></g>'
-def ALETEA(i, d, per=.16, t0=0.0):
-    """aleteo de frente: las alas giran desde el hombro (con scaleY pasaban por cero y en la mitad de los fotogramas eran una raya)"""
-    n = max(1, int(d / per)); return "".join(FT(f"#{i}-{w}", {"rotation": -q * 20, "scaleY": 1.05, "svgOrigin": "0 0"}, {"rotation": q * 52, "scaleY": .78, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": n}, t0) for w, q in (("wl", -1), ("wr", 1)))
+def ALETEA(i, d, per=.16, t0=0.0, baja=52):
+    """aleteo de frente: las alas giran desde el hombro (con scaleY pasaban por cero y en la mitad de los fotogramas eran una raya). Aves grandes sobre fondo claro: per ≥ .6 y baja ≈ 38, o destellos.py falla (con .13 daban 7 destellos/s)"""
+    n = max(1, int(d / per)); return "".join(FT(f"#{i}-{w}", {"rotation": -q * 20, "scaleY": 1.05, "svgOrigin": "0 0"}, {"rotation": q * baja, "scaleY": .78, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": n}, t0) for w, q in (("wl", -1), ("wr", 1)))
 
 # ---------------------------------------------------------------- cabezas (Etsa, el niño de la resortera, el viejo)
 def _ojosn(i, st, iris="#6a3a1c", s=1.0, look=0, ly=0, ceja="#241610", gc=5):
@@ -4025,11 +4025,11 @@ def s29():
 # ---------------------------------------------------------------- 30 · …volvieron todos (salen de la caña hacia nosotros)
 def s30():
     p = "s30"; d = DUR[p]; cx, cy = 540, 1240
-    s = DOSCAPAS(p, defs(p, "sv_dia") + SOTO(p, "sv_dia", 1300, 77, near=False)) + glowc(p, cx, cy, 900, "#fff0b0", .95, 7, "bg") + f'<g class="{p}-ry">' + "".join(f'<path d="M{cx} {cy} L{cx + 1500 * math.cos(a - .05):.0f} {cy + 1500 * math.sin(a - .05):.0f} L{cx + 1500 * math.cos(a + .05):.0f} {cy + 1500 * math.sin(a + .05):.0f}Z" fill="#fff6cc" opacity=".28"/>' for a in [k * math.pi / 8 for k in range(16)]) + '</g>' + scrim(p, 780, 1080, .44, "#0a3028")
+    s = DOSCAPAS(p, defs(p, "sv_dia") + SOTO(p, "sv_dia", 1300, 77, near=False)) + glowc(p, cx, cy, 900, "#fff0b0", .7, 7, "bg") + f'<g class="{p}-ry">' + "".join(f'<path d="M{cx} {cy} L{cx + 1500 * math.cos(a - .05):.0f} {cy + 1500 * math.sin(a - .05):.0f} L{cx + 1500 * math.cos(a + .05):.0f} {cy + 1500 * math.sin(a + .05):.0f}Z" fill="#fff6cc" opacity=".15"/>' for a in [k * math.pi / 8 for k in range(16)]) + '</g>' + scrim(p, 780, 1080, .44, "#0a3028")
     dest = ((150, 560, 1.7, "guacamayo"), (930, 640, 1.6, "tangara"), (180, 1560, 1.7, "jilguero"), (900, 1500, 1.75, "loro"), (540, 380, 1.45, "gallito"), (560, 1700, 2.0, "tucan"), (250, 1230, 1.0, "colibri"), (850, 1220, 1.0, "guacamayo"), (400, 720, .9, "loro"), (740, 480, .95, "jilguero"), (620, 1420, .8, "tangara"))
     s += "".join(MV(f"{p}b{k}", AVEF(f"{p}b{k}a", b, rot=round((x - cx) * .03))) for k, (x, y, z, b) in reversed(list(enumerate(dest))))
-    js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + SOTJS(p, d, near=False) + COLOR(p, .05, 0, 1, .7) + FT(f".{p}-ry", {"rotation": 0, "svgOrigin": f"{cx} {cy}"}, {"rotation": 14, "duration": d, "ease": "none"}, 0) + FT(f".{p}-bg", {"opacity": 1}, {"opacity": .55, "duration": d}, 0)
-    js += "".join(MOVE(f"{p}b{k}", cx, cx + (x - cx) * 1.0, .02 + k * .045, .75 + k * .045, cy, y, .06, z, "power2.out") + MOVE(f"{p}b{k}", x, cx + (x - cx) * 1.25, .75 + k * .045, d, y, cy + (y - cy) * 1.2, z, z * 1.16, "none", False) + ALETEA(f"{p}b{k}a", d, .13 + (k % 3) * .015) for k, (x, y, z, b) in enumerate(dest))
+    js = CAM(p, 1.0, 1.06, 0, 0, 0, 0) + SOTJS(p, d, near=False) + COLOR(p, .05, 0, 1, .7) + FT(f".{p}-ry", {"rotation": 0, "svgOrigin": f"{cx} {cy}"}, {"rotation": 7, "duration": d, "ease": "none"}, 0) + FT(f".{p}-bg", {"opacity": 1}, {"opacity": .55, "duration": d}, 0)
+    js += "".join(MOVE(f"{p}b{k}", cx + (x - cx) * .62, x, .02 + k * .045, .75 + k * .045, cy + (y - cy) * .62, y, z * .5, z, "power2.out") + FT(f"#{p}b{k}-mv", {"opacity": 0}, {"opacity": 1, "duration": .22, "ease": "none"}, round(.02 + k * .045, 3)) + MOVE(f"{p}b{k}", x, cx + (x - cx) * 1.25, .75 + k * .045, d, y, cy + (y - cy) * 1.2, z, z * 1.16, "none", False) + ALETEA(f"{p}b{k}a", d - .6, (.62 if z > 1.3 else .4) + (k % 3) * .04, round(.5 + k * .03, 3), 38) for k, (x, y, z, b) in enumerate(dest))
     _CANTOS.extend((round(ST[p] + .12 + k * .09, 3), b, .55, round((x - 540) / 700, 2)) for k, (x, y, z, b) in enumerate(dest))
     return wrap(p, s, js)
 
@@ -4042,7 +4042,7 @@ def s31():
         t = T(p, 12, w, -.1); s += f'<g class="{p}-bd{q}"><path d="M-200 {y - 130} Q540 {y - 210} 1280 {y - 120} L1280 {y + 110} Q540 {y + 50} -200 {y + 140}Z" fill="{col}" opacity=".3"/></g>' + "".join(MV(f"{p}{q}b{k}", AVEV(f"{p}{q}b{k}a", b, flip=f)) for k in range(4))
         js += FT(f".{p}-bd{q}", {"x": -f * 1400, "opacity": 0}, {"x": 0, "opacity": 1, "duration": .4, "ease": "power2.out"}, t)
         for k in range(4):
-            x0 = 540 - f * (760 + k * 235); y0 = y + (-1) ** k * 46; js += MOVE(f"{p}{q}b{k}", x0, x0 + f * 1330, t, t + 1.0, y0 + 40, y0, z * .92, z * .92, "power1.out") + MOVE(f"{p}{q}b{k}", x0 + f * 1330, x0 + f * (1330 + 260 * max(.2, d - t - 1.0)), t + 1.0, max(t + 1.05, d), y0, y0 - 12, z * .92, z * .92, "none", False) + VUELA(f"{p}{q}b{k}a", d, .15 + .012 * k, 0, 8)
+            x0 = 540 - f * (760 + k * 235); y0 = y + (-1) ** k * 46; js += MOVE(f"{p}{q}b{k}", x0, x0 + f * 1330, t, t + 1.0, y0 + 40, y0, z * .92, z * .92, "power1.out") + MOVE(f"{p}{q}b{k}", x0 + f * 1330, x0 + f * (1330 + 260 * max(.2, d - t - 1.0)), t + 1.0, max(t + 1.05, d), y0, y0 - 12, z * .92, z * .92, "none", False) + VUELA(f"{p}{q}b{k}a", d, .27 + .015 * k, 0, 10)
         _CANTOS.extend((round(ST[p] + t + .1 + k * .24, 3), b, .8, f * (-.5 + k * .4)) for k in range(3))
     return wrap(p, s, js)
 
@@ -4060,8 +4060,8 @@ def s33():
     s = defs(p, "sv_ocaso") + sky(p) + DOSEL(p, "sv_ocaso", 1180, 83, None, layers=(0, 1, 2), step=130) + '<path d="M-60 1720 Q540 1650 1140 1720 L1140 1980 L-60 1980Z" fill="#1a1430"/>'
     s += f'<linearGradient id="{p}-lx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset=".62" stop-color="#ffb84a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></linearGradient><g class="{p}-lx"><rect x="-1100" y="-60" width="1700" height="2040" fill="url(#{p}-lx)"/></g>' + f'<g class="{p}-so">{SOLR(p, 200, 1130, 250)}{ETSA(f"{p}a", p, 200, 1840, 1.9, face="side", ojo="firme", sol=0)}</g>'
     s += MV(f"{p}w", IWIA(f"{p}i", p, 0, 0, 1.55, -1, ojo="furia", boca="abierta", bolsa=False, tint="dusk")) + scrim(p, 790, 1080, .5, "#3a140c")
-    js = CAM(p, 1.0, 1.05, 0, 0, 0, 0) + DOSJS(p, d, 10, (0, 1, 2)) + FT(f".{p}-lx", {"x": -240}, {"x": 330, "duration": 2.2, "ease": "sine.inOut"}, .2) + FT(f".{p}-ry", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 34, "duration": d, "ease": "none"}, 0) + PULSE(f".{p}-sg", d, .7, .6) + FT(f"#{p}w-mv", {"x": 800, "y": 1900}, {"x": 985, "y": 1910, "duration": 1.9, "ease": "sine.inOut"}, .35)
-    js += FT(f"#{p}i-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -152, "duration": .8, "ease": "power2.out"}, .4) + IWJS(f"{p}i", d, .6, 2) + FT(f"#{p}i-jw", {"y": -8}, {"y": 16, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": 6}, 0) + QUIETO(f"{p}a", d, (1.0,)) + FT(f".{p}-so", {"x": -30}, {"x": 40, "duration": d, "ease": "sine.out"}, 0)
+    js = CAM(p, 1.0, 1.05, 0, 0, 0, 0) + DOSJS(p, d, 10, (0, 1, 2)) + FT(f".{p}-lx", {"x": -240}, {"x": 330, "duration": 2.2, "ease": "sine.inOut"}, .2) + FT(f".{p}-ry", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 34, "duration": d, "ease": "none"}, 0) + PULSE(f".{p}-sg", d, .7, .6) + FT(f"#{p}w-mv", {"x": 905, "y": 1900}, {"x": 1010, "y": 1910, "duration": 1.9, "ease": "sine.inOut"}, .35)
+    js += FT(f"#{p}i-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -152, "duration": .7, "ease": "power2.out"}, .12) + IWJS(f"{p}i", d, .6, 2) + FT(f"#{p}i-jw", {"y": -8}, {"y": 16, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": 6}, 0) + QUIETO(f"{p}a", d, (1.0,)) + FT(f".{p}-so", {"x": -30}, {"x": 40, "duration": d, "ease": "sine.out"}, 0)
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 34 · y cada amanecer, la selva canta

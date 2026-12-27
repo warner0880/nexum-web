@@ -240,9 +240,9 @@ def AVEF(i, k, x=0, y=0, s=1.0, rot=0, cls=None):
     pk = dict(tucan=("#ff9a24", 15, 30), guacamayo=("#fff0d8", 13, 24), loro=("#d8d2c4", 12, 20), gallito=("#ffc83a", 7, 12)).get(k, ("#3a3a44", 7, 14))
     g += "".join(f'<circle cx="{q * 17}" cy="-50" r="8.5" fill="{c["o"]}"/><circle cx="{q * 16}" cy="-50" r="5.6" fill="#0c0c14"/><circle cx="{q * 16 + 2}" cy="-52" r="2" fill="#fff"/>' for q in (-1, 1)) + f'<path d="M{-pk[1]} -42 Q0 {-42 - pk[1] * .7:.0f} {pk[1]} -42 Q{pk[1] * .7:.0f} {-42 + pk[2] * .6:.0f} 0 {-42 + pk[2]} Q{-pk[1] * .7:.0f} {-42 + pk[2] * .6:.0f} {-pk[1]} -42Z" fill="{pk[0]}"/><path d="M0 -44 L0 {-44 + pk[2]}" stroke="#000" stroke-width="2.4" opacity=".25"/>'
     return g + '</g></g>'
-def ALETEA(i, d, per=.16, t0=0.0):
-    """aleteo de frente: las alas giran desde el hombro (con scaleY pasaban por cero y en la mitad de los fotogramas eran una raya)"""
-    n = max(1, int(d / per)); return "".join(FT(f"#{i}-{w}", {"rotation": -q * 20, "scaleY": 1.05, "svgOrigin": "0 0"}, {"rotation": q * 52, "scaleY": .78, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": n}, t0) for w, q in (("wl", -1), ("wr", 1)))
+def ALETEA(i, d, per=.16, t0=0.0, baja=52):
+    """aleteo de frente: las alas giran desde el hombro (con scaleY pasaban por cero y en la mitad de los fotogramas eran una raya). Aves grandes sobre fondo claro: per ≥ .6 y baja ≈ 38, o destellos.py falla (con .13 daban 7 destellos/s)"""
+    n = max(1, int(d / per)); return "".join(FT(f"#{i}-{w}", {"rotation": -q * 20, "scaleY": 1.05, "svgOrigin": "0 0"}, {"rotation": q * baja, "scaleY": .78, "duration": per, "ease": "sine.inOut", "yoyo": True, "repeat": n}, t0) for w, q in (("wl", -1), ("wr", 1)))
 
 # ---------------------------------------------------------------- cabezas (Etsa, el niño de la resortera, el viejo)
 def _ojosn(i, st, iris="#6a3a1c", s=1.0, look=0, ly=0, ceja="#241610", gc=5):

@@ -20,4 +20,12 @@ F = S // 2; fr = lambda q: (F >= q).mean(1)
 top = max((q for q in range(0, 16) if (fr(q) >= AREA).any()), default=0); bad = fr(4)
 print(f"{n} fotogramas a {fps:.0f} fps · máximo con área > {AREA:.1%}: {top} destello(s)/s" + (f" (primero en {int(np.argmax(fr(top) >= AREA)) / fps:.1f} s)" if top else ""))
 print(f"mayor área con más de 3 destellos/s: {bad.max():.2%} de la pantalla" + (f" en {int(bad.argmax()) / fps:.1f} s" if bad.max() else ""))
+lv = np.max([(fr(q) >= AREA) * q for q in range(0, 16)], 0)      # ep. 27: lista los tramos que se pasan, para ir directo a la escena
+k = 0
+while k < len(lv):
+    if lv[k] > 3:
+        j = k
+        while j < len(lv) and lv[j] > 3: j += 1
+        print(f"  tramo {k / fps:.1f}–{(j - 1) / fps + 1:.1f} s: hasta {lv[k:j].max()} destellos/s"); k = j
+    k += 1
 ok = top <= 3; print("PASS destellos seguros (≤ 3 por segundo)" if ok else "FAIL demasiados destellos: sepáralos o baja la luz"); sys.exit(0 if ok else 1)
