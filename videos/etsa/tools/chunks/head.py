@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera index.html y compositions/*.html de 'La Dama Tapada' (9:16, episodio 26, segundo de Ecuador, registro TERROR: ~99 s, con minihistoria; FHD 1080x1920 con tools/render.sh)."""
+"""Genera index.html y compositions/*.html de 'Etsa y el silencio de la selva' (9:16, episodio 27, tercero de Ecuador, NO terror: ~99,8 s, con minihistoria; FHD 1080x1920 con tools/render.sh)."""
 import json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
@@ -14,7 +14,7 @@ for i, d in enumerate(D):
     starts.append(round(t, 3)); t += d + 0.42 + GAP.get(i, 0)
 EL = json.load(open("tools/el.json")) if os.path.exists("tools/el.json") else None   # narración continua importada (el_import.py)
 if EL: starts = EL["starts"]
-END = round(starts[-1] + D[-1] + 4.5, 2)     # cola de 4,5 s: la voz termina en 94,86 s → el vídeo dura 99,36 s
+END = round(starts[-1] + D[-1] + 4.0, 2)     # cola de 4 s: la voz termina en 95,77 s → el vídeo dura 99,77 s
 def at(l, f=0.0): return starts[l] + D[l] * f
 
 
@@ -23,25 +23,23 @@ def W(l, k): return round(WORDS[l][k][1] / D[l], 4)          # fracción de la l
 def F(l, k, off=0.0): return round((WORDS[l][k][1] + off) / D[l], 4)   # ... con un desfase en segundos
 def AFT(l, off): return round(1 + off / D[l], 4)                 # fracción de la línea l que cae 'off' s después de que termina
 def wk(l, w): return next(k for k, x in enumerate(LINES[l].split()) if x.lower().strip('.,…¿?:;').startswith(w))   # índice de la palabra que empieza por w (primera coincidencia)
-SCENE_DEF = [("s01",0,0),("s02",0,W(0,6)),("s03",0,W(0,9)),("s04",0,W(0,16)),              # gancho: camina delante de ti · huele a flores · no la alcanzas · hasta que ella quiere
-             ("s05",1,0),("s06",1,W(1,4)),("s07",1,W(1,7)),("s08",1,W(1,12)),            # Guayaquil · la Dama Tapada · esas calles · tres siglos
-             ("s09",2,0),("s10",2,W(2,3)),("s11",2,W(2,7)),("s12",2,W(2,10)),            # medianoche · las cantinas · vestido y sombrilla · el velo
-             ("s13",3,0),("s14",3,W(3,6)),                                                # no llamaba a nadie, solo pasaba · nardos y violetas
-             ("s15",4,0),("s16",4,W(4,6)),                                                # los trasnochadores y su fama · haberla seguido
-             ("s17",5,0),("s18",5,W(5,3)),("s19",5,W(5,6)),("s20",5,W(5,11)),            # tras ella · callejón tras callejón · corrían · paraban
-             ("s21",6,0),("s22",6,W(6,6)),                                                # ni luces · ni vecinos
-             ("s23",7,0),("s24",7,W(7,7)),("s25",7,W(7,10)),                              # la casa abandonada · según otros · la puerta del cementerio
-             ("s26",8,0),                                                                 # el perfume cambiaba
-             ("s27",9,0),("s28",9,W(9,3)),("s29",9,W(9,4)),                               # se volvía · despacio · se levantaba el velo
-             ("s30",10,0),("s31",10,W(10,3)),("s32",10,W(10,6)),                          # no había rostro · una calavera · olor a tumba
-             ("s33",11,0),("s34",11,W(11,4)),("s35",11,W(11,8)),                          # morían del susto · los pocos que volvieron · temblando
-             ("s36",12,0),("s37",12,W(12,6)),("s38",12,W(12,10)),                         # un hombre · la abandonó · busca a los que andan buscando
-             ("s39",12,AFT(12,.18)),("s40",13,W(13,1)),("s41",13,W(13,6)),                # MINIHISTORIA · el ciego · la puerta del cementerio
-             ("s42",14,0),("s43",14,W(14,4)),("s44",14,W(14,14)),                         # sus amigos · la mujer con velo, y la siguieron · «Ven, que huele a gloria»
-             ("s45",15,0),("s46",15,W(15,5)),                                             # levantó la cara, respiró · no dio un paso
-             ("s47",16,0),("s48",16,W(16,5)),                                             # «Nardos y violetas» · «Son las que yo vendo»
-             ("s49",17,0),("s50",17,W(17,4)),("s51",17,W(17,8)),                          # nadie le hizo caso · a la mañana siguiente · vendió todas sus flores
-             ("s52",18,0),("s53",18,W(18,5)),("s54",19,0)]                                # ¿cuántas veces has seguido algo… · sin verle la cara? · tarjeta final
+SCENE_DEF = [("s01",0,0),("s02",0,W(0,7)),("s03",0,W(0,11)),("s04",0,W(0,14)),              # gancho: la selva amaneció en silencio · ni un solo pájaro · y el culpable… · era un niño
+             ("s05",1,0),("s06",1,W(1,9)),                                                # los shuar, en la Amazonía · ese niño era Etsa, el Sol
+             ("s07",2,0),("s08",2,W(2,3)),("s09",3,0),("s10",3,W(3,8)),                  # vivía con Iwia · un gigante al que llamaba padre · cada amanecer le pedía · «Tráeme pájaros»
+             ("s11",4,0),("s12",4,W(4,5)),("s13",4,W(4,10)),("s14",5,0),                  # salía con su cerbatana · un soplo · otro soplo · nunca se llenaba
+             ("s15",6,0),("s16",6,W(6,7)),                                                # levantó la cerbatana… · y no había a quién apuntar
+             ("s17",7,0),("s18",7,W(7,5)),("s19",7,W(7,10)),                              # una paloma · tan solos los dos · se hicieron amigos
+             ("s20",8,0),("s21",8,W(8,10)),("s22",8,W(8,15)),                             # lo que toda la selva sabía · «Iwia no es tu padre» · «Se comió a tus padres»
+             ("s23",9,0),("s24",9,W(9,4)),                                                # Etsa lloró, por ellos · y por todos los pájaros
+             ("s25",10,0),("s26",10,W(10,9)),("s27",11,0),("s28",11,W(11,6)),             # a ellos no · a los pájaros, todavía sí · mete sus plumas · y sopla
+             ("s29",12,0),("s30",12,W(12,9)),("s31",12,W(12,11)),("s32",12,W(12,14)),     # la misma caña · volvieron todos · rojos, azules, amarillos · cantando
+             ("s33",13,0),("s34",13,W(13,9)),                                             # el Sol y el gigante son enemigos · cada amanecer, la selva canta
+             ("s35",13,AFT(13,.45)),("s36",14,W(14,2)),("s37",14,W(14,9)),                # MINIHISTORIA · un pueblo junto a la selva · un viejo silbaba en su ventana
+             ("s38",15,0),("s39",15,W(15,8)),                                             # el mejor con la resortera · en su calle ya no cantaba nadie
+             ("s40",16,0),("s41",16,W(16,3)),                                             # no podía devolverlos · se acordaba de cada canto
+             ("s42",17,0),("s43",17,W(17,7)),                                             # silbaba uno, y después otro · años, frente a un árbol vacío
+             ("s44",18,0),("s45",18,W(18,4)),("s46",18,W(18,7)),                          # hasta que una mañana · desde el árbol… · alguien le contestó
+             ("s47",19,0),("s48",19,W(19,4)),("s49",20,0)]                                # de lo que rompiste… · ¿qué puedes devolver todavía? · tarjeta final
 ST, DUR = {}, {}
 for k, (sid, l, f) in enumerate(SCENE_DEF):
     ST[sid] = 0.0 if k == 0 else round(at(l, f) - 0.3, 3)
