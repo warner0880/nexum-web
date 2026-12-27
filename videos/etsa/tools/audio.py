@@ -795,7 +795,7 @@ def make(starts, D, END, ST, DUR, SCENE_DEF):
     out = np.tanh(out * 1.8) * 0.66
     out = np.convolve(out, np.hanning(9) / np.hanning(9).sum(), "same")
     out = out + np.tanh(sting * 1.4) * 0.85
-    fade_in = np.minimum(1, t / 2.0); fade_out = np.minimum(1, (END - t) / 2.8)
+    fade_in = np.minimum(1, t / .15); fade_out = np.minimum(1, (END - t) / 2.8)
     out *= fade_in * fade_out
     # ---------- LIMITADOR AUTOMÁTICO (ep. 5): simula la mezcla final voz×0.92 + cama×0.78 y baja la cama hasta que el pico quede ≤ -1.2 dB
     tgt = 10 ** (-1.2 / 20); g = 1.0

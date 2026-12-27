@@ -4,7 +4,7 @@ Uso, desde la carpeta del proyecto:  python3 tools/final_check.py [renders/<vide
 - ffprobe: h264, resolución (--res 4k = 2160x3840 [serie desde el ep. 12]; --res 1080p = 1080x1920; por defecto vale cualquiera de las dos y la imprime), 30 fps, audio AAC, duración = END de tools/timing.json (±0,15 s)
 - tamaño: AVISO (no error) si pesa más de 250 MB, por el límite de subida de TikTok (comprobar el vigente)
 - volumedetect: media entre -20 y -15 dB y pico < -1 dB
-- un fotograma cada ~10 s (y el último) -> renders/final_chk/sheet.jpg (hoja de contactos para MIRAR antes de entregar)
+- un fotograma cada ~10 s (y el último) y dos de cada una de las TRES ÚLTIMAS escenas, donde van la pregunta, el «Sígueme» y la tarjeta (ep. 27: en el ep. 25 se entregó sin esos subtítulos) -> renders/final_chk/sheet.jpg (hoja de contactos para MIRAR antes de entregar)
 Imprime una lista PASS/FAIL y sale con código 1 si algo falla."""
 import glob, json, os, re, subprocess, sys
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -29,6 +29,10 @@ checks = [("video h264", v["codec_name"] == "h264"), ("resolución %dx%d (espera
 out = "renders/final_chk"; os.makedirs(out, exist_ok=True)
 for f in glob.glob(out + "/f*.png"): os.remove(f)
 ts = list(range(2, int(dur) - 1, 10)) + [round(dur - .4, 2)]
+try:
+    for a_, d_ in list(json.load(open("tools/timing.json"))["scenes"].values())[-3:]: ts += [round(a_ + d_ * q, 2) for q in (.3, .7)]
+except Exception: pass
+ts = sorted(set(ts))
 for t in ts: run("ffmpeg", "-v", "error", "-ss", str(t), "-i", mp4, "-frames:v", "1", "-vf", "scale=360:-1", "%s/f%06.2f.png" % (out, t))
 try:
     from PIL import Image

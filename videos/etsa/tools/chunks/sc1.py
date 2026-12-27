@@ -90,7 +90,7 @@ def s10():
     p = "s10"; d = DUR[p]
     s = defs(p, "sv_ocaso") + SOTO(p, "sv_ocaso", 1300, 14, near=False, luz=.3) + glowc(p, 540, 1400, 800, "#ff9a3a", .45, 7, "bg") + IWIA(f"{p}i", p, 540, 3230, 2.35, boca="abierta", sombra=False, bolsa=False) + scrim(p, 800, 1080, .4, "#1a0a14")
     html, css = TITLE2(p, "«TRÁEME", "PÁJAROS»", 296, 176, "#f6f1de", "#ffb52e")
-    js = CAM(p, 1.0, 1.12, 0, 0, 0, -10, "power1.in") + SOTJS(p, d, near=False) + "".join(FT(f"#{p}i-jw", {"y": -24}, {"y": 18, "duration": .13, "ease": "sine.inOut", "yoyo": True, "repeat": 1, "immediateRender": q == 0}, round(T(p, 3, 8) + t, 3)) for q, t in enumerate((0, .27, .5, .74, .96))) + PULSE(f".{p}-bg", d, .6, .6) + TIN(f"#{p}-t", .22, d - .47)
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -10, "power1.in") + SOTJS(p, d, near=False) + "".join(FT(f"#{p}i-jw", {"y": -24}, {"y": 18, "duration": .13, "ease": "sine.inOut", "yoyo": True, "repeat": 1, "immediateRender": q == 0}, round(T(p, 3, 8) + t, 3)) for q, t in enumerate((0, .28, .56, .84, 1.12))) + PULSE(f".{p}-bg", d, .6, .6) + TIN(f"#{p}-t", .22, d - .47)
     return wrap(p, s, js, html, css)
 
 # ---------------------------------------------------------------- 11 · Etsa salía con su cerbatana (la selva está llena)
@@ -129,7 +129,7 @@ def s14():
 # ---------------------------------------------------------------- 15 · hasta que un día levantó la cerbatana…
 def s15():
     p = "s15"; d = DUR[p]; t = T(p, 6, 4, -.08)
-    s = GRIS(defs(p, "sv_alba") + SOTO(p, "sv_alba", 1240, 37)) + RAMAG(1130, 520, 560, 650, 46, "sv_alba", 9).replace("<g>", "<g>", 1) + scrim(p, 800, 1080, .34, "#10161c") + glowc(p, 400, 1400, 520, "#ffd77a", .3, 7, "bg") + ETSA(f"{p}a", p, 370, 1830, 2.05, face="side", pose="sopla", alfa=0, L=330, ojo="firme")
+    s = GRIS(defs(p, "sv_alba") + SOTO(p, "sv_alba", 1240, 37)) + RAMAG(1130, 520, 560, 650, 46, "sv_alba", 9).replace("<g>", "<g>", 1) + scrim(p, 780, 1090, .56, "#10161c") + glowc(p, 400, 1400, 520, "#ffd77a", .3, 7, "bg") + ETSA(f"{p}a", p, 370, 1830, 2.05, face="side", pose="sopla", alfa=0, L=330, ojo="firme")
     s = s.replace(RAMAG(1130, 520, 560, 650, 46, "sv_alba", 9), GRIS(RAMAG(1130, 520, 560, 650, 46, "sv_alba", 9)))
     js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + SOTJS(p, d) + FT(f"#{p}a-ar", {"rotation": 26, "svgOrigin": "4 -206"}, {"rotation": -54, "duration": .95, "ease": "power2.inOut"}, t) + PULSE(f".{p}-bg", d, .6, .8) + BLINK(f"{p}a", (.5, 2.1)) + PBREATH(f"{p}a", d, 3, 1.2)
     return wrap(p, s, js)

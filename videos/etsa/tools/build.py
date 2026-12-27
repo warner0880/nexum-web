@@ -3845,7 +3845,7 @@ def s10():
     p = "s10"; d = DUR[p]
     s = defs(p, "sv_ocaso") + SOTO(p, "sv_ocaso", 1300, 14, near=False, luz=.3) + glowc(p, 540, 1400, 800, "#ff9a3a", .45, 7, "bg") + IWIA(f"{p}i", p, 540, 3230, 2.35, boca="abierta", sombra=False, bolsa=False) + scrim(p, 800, 1080, .4, "#1a0a14")
     html, css = TITLE2(p, "«TRÁEME", "PÁJAROS»", 296, 176, "#f6f1de", "#ffb52e")
-    js = CAM(p, 1.0, 1.12, 0, 0, 0, -10, "power1.in") + SOTJS(p, d, near=False) + "".join(FT(f"#{p}i-jw", {"y": -24}, {"y": 18, "duration": .13, "ease": "sine.inOut", "yoyo": True, "repeat": 1, "immediateRender": q == 0}, round(T(p, 3, 8) + t, 3)) for q, t in enumerate((0, .27, .5, .74, .96))) + PULSE(f".{p}-bg", d, .6, .6) + TIN(f"#{p}-t", .22, d - .47)
+    js = CAM(p, 1.0, 1.12, 0, 0, 0, -10, "power1.in") + SOTJS(p, d, near=False) + "".join(FT(f"#{p}i-jw", {"y": -24}, {"y": 18, "duration": .13, "ease": "sine.inOut", "yoyo": True, "repeat": 1, "immediateRender": q == 0}, round(T(p, 3, 8) + t, 3)) for q, t in enumerate((0, .28, .56, .84, 1.12))) + PULSE(f".{p}-bg", d, .6, .6) + TIN(f"#{p}-t", .22, d - .47)
     return wrap(p, s, js, html, css)
 
 # ---------------------------------------------------------------- 11 · Etsa salía con su cerbatana (la selva está llena)
@@ -3884,7 +3884,7 @@ def s14():
 # ---------------------------------------------------------------- 15 · hasta que un día levantó la cerbatana…
 def s15():
     p = "s15"; d = DUR[p]; t = T(p, 6, 4, -.08)
-    s = GRIS(defs(p, "sv_alba") + SOTO(p, "sv_alba", 1240, 37)) + RAMAG(1130, 520, 560, 650, 46, "sv_alba", 9).replace("<g>", "<g>", 1) + scrim(p, 800, 1080, .34, "#10161c") + glowc(p, 400, 1400, 520, "#ffd77a", .3, 7, "bg") + ETSA(f"{p}a", p, 370, 1830, 2.05, face="side", pose="sopla", alfa=0, L=330, ojo="firme")
+    s = GRIS(defs(p, "sv_alba") + SOTO(p, "sv_alba", 1240, 37)) + RAMAG(1130, 520, 560, 650, 46, "sv_alba", 9).replace("<g>", "<g>", 1) + scrim(p, 780, 1090, .56, "#10161c") + glowc(p, 400, 1400, 520, "#ffd77a", .3, 7, "bg") + ETSA(f"{p}a", p, 370, 1830, 2.05, face="side", pose="sopla", alfa=0, L=330, ojo="firme")
     s = s.replace(RAMAG(1130, 520, 560, 650, 46, "sv_alba", 9), GRIS(RAMAG(1130, 520, 560, 650, 46, "sv_alba", 9)))
     js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + SOTJS(p, d) + FT(f"#{p}a-ar", {"rotation": 26, "svgOrigin": "4 -206"}, {"rotation": -54, "duration": .95, "ease": "power2.inOut"}, t) + PULSE(f".{p}-bg", d, .6, .8) + BLINK(f"{p}a", (.5, 2.1)) + PBREATH(f"{p}a", d, 3, 1.2)
     return wrap(p, s, js)
@@ -3911,7 +3911,7 @@ def CIELOG(p, seed=41, hz=1240, sol=None, layers=(0, 1, 2)): return GRIS(defs(p,
 # ---------------------------------------------------------------- 18 · estaban tan solos los dos… (diminutos en la selva enorme)
 def s18():
     p = "s18"; d = DUR[p]
-    s = GRIS(defs(p, "sv_alba") + SOTO(p, "sv_alba", 1500, 43, trunks=((60, 210), (1010, 230)), mid=8)) + glowc(p, 560, 1600, 330, "#ffd9a0", .6, 7, "bg") + scrim(p, 800, 1080, .34, "#10161c")
+    s = GRIS(defs(p, "sv_alba") + SOTO(p, "sv_alba", 1500, 43, trunks=((60, 210), (1010, 230)), mid=8)) + glowc(p, 560, 1600, 330, "#ffd9a0", .6, 7, "bg") + scrim(p, 780, 1090, .52, "#10161c")
     s += f'<g transform="translate(420,1716) rotate(4)">{CERB(-120, 0, 250, 9)}</g>' + ETSA(f"{p}a", p, 500, 1690, .82, face="side", ojo="sad", ly=3) + AVE(f"{p}b", "paloma", 668, 1690, .62, -1)
     js = CAM(p, 1.32, 1.0, 0, 0, -150, 0, "power2.out") + SOTJS(p, d, 8) + PULSE(f".{p}-bg", d, .6, .8) + AVEJS(f"{p}b", d, 0, 3) + QUIETO(f"{p}a", d, (.6, 1.6)) + FT(f"#{p}a-head", {"rotation": 0, "svgOrigin": "0 40"}, {"rotation": 9, "duration": .8, "ease": "sine.inOut"}, .4)
     return wrap(p, s, js)
@@ -3922,7 +3922,7 @@ def s19():
     s = GRIS(defs(p, "sv_alba") + SOTO(p, "sv_alba", 1240, 47)) + glowc(p, 560, 1330, 640, "#ffc58a", .6, 7, "bg") + scrim(p, 790, 1080, .42, "#1c1410") + ETSA(f"{p}a", p, ex, ey, z, face="side", ojo="calm", boca="risa", look=1)
     s += f'<g id="{p}-vu">{MV(f"{p}v", AVEV(f"{p}va", "paloma", flip=-1))}</g><g id="{p}-po" opacity="0">{AVE(f"{p}b", "paloma", hx + 6, hy - 22, 1.25, -1)}</g>' + notasv(p, "paloma", hx - 40, hy - 330, 1.2, "n0", dir=1)
     js = CAM(p, 1.0, 1.08, 0, 0, 0, 0) + SOTJS(p, d) + SET(f"#{p}a-aR", {"rotation": -92, "svgOrigin": "0 0"}, 0) + SET(f"#{p}a-aL", {"rotation": -10, "svgOrigin": "0 0"}, 0) + MOVE(f"{p}v", 1120, hx + 40, 0, .52, 760, hy - 120, 1.15, 1.15, "sine.out") + VUELA(f"{p}va", .52, .1) + SET(f"#{p}-vu", {"opacity": 0}, .52) + SET(f"#{p}-po", {"opacity": 1}, .52)
-    js += FT(f"#{p}b", {"y": -16}, {"y": 0, "duration": .22, "ease": "back.out(2)"}, .53) + FT(f"#{p}a-aR", {"rotation": -92, "svgOrigin": "0 0"}, {"rotation": -86, "duration": .12, "ease": "sine.inOut", "yoyo": True, "repeat": 1, "immediateRender": False}, .53) + TRINO(p, f"{p}b", "paloma", .78, "n0", .9, 600, .5) + PULSE(f".{p}-bg", d, .55, .7) + FT(f"#{p}a-head", {"rotation": 3, "svgOrigin": "0 40"}, {"rotation": -7, "duration": .6, "ease": "sine.inOut"}, .3)
+    js += FT(f"#{p}b", {"y": -16}, {"y": 0, "duration": .22, "ease": "back.out(2)"}, .53) + FT(f"#{p}a-aR", {"rotation": -92, "svgOrigin": "0 0"}, {"rotation": -86, "duration": .12, "ease": "sine.inOut", "yoyo": True, "repeat": 1, "immediateRender": False}, .53) + TRINO(p, f"{p}b", "paloma", .78, "n0", .55, 600, .5) + PULSE(f".{p}-bg", d, .55, .7) + FT(f"#{p}a-head", {"rotation": 3, "svgOrigin": "0 40"}, {"rotation": -7, "duration": .6, "ease": "sine.inOut"}, .3)
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 20 · y ella le contó lo que toda la selva sabía (los árboles abren los ojos)
@@ -3970,7 +3970,7 @@ def s24():
     s = CIELOG(p, 61, 1200) + DARK(.25, "#0a0e12") + GRIS(RAMAG(-50, 760, 1130, 700, 44, "sv_alba", 5, brom=False)) + "".join(f'<g class="{p}-fa{k}" opacity="0">{GRIS(AVE(f"{p}f{k}", b, x, y, z, f, ojo="cerr"), .8, 1.25)}</g>' for k, (b, x, y, z, f) in enumerate((("tucan", 170, 742, .95, 1), ("tangara", 360, 736, 1.0, 1), ("guacamayo", 560, 730, .9, 1), ("loro", 740, 722, .95, -1), ("gallito", 920, 714, .95, -1))))
     s += MONTON(44, 1800, 1240, 250, 7, gris=True, s=(1.2, 1.7)) + "".join(f'<g class="{p}-pc{k}" opacity="0">{pluma_c(x, y, 1.7, q, KS6[k], glow=True)}</g>' for k, (x, y, q) in enumerate(((330, 1560, -40), (560, 1530, 12), (780, 1580, 48)))) + "".join(LAGR(p, x, 1080, 2.0, f"g{k}") for k, x in enumerate((330, 560, 780))) + scrim(p, 800, 1080, .4, "#0c1014")
     js = CAM(p, 1.0, 1.07, 0, 0, 0, 0) + DOSJS(p, d, 8, (0, 1, 2)) + "".join(FT(f".{p}-fa{k}", {"opacity": 0, "y": 14}, {"opacity": .5, "y": 0, "duration": .35, "ease": "sine.out"}, round(.1 + k * .12, 3)) for k in range(5))
-    js += "".join(FT(f".{p}-g{k}", {"opacity": 1, "y": -60}, {"opacity": 1, "y": 440, "duration": .5, "ease": "power2.in"}, t0) + TO(f".{p}-g{k}", {"opacity": 0, "duration": .06}, round(t0 + .48, 3)) + FT(f".{p}-pc{k}", {"opacity": 0}, {"opacity": 1, "duration": .3, "ease": "power1.out"}, round(t0 + .48, 3)) for k, t0 in enumerate((.12, .5, .88)))
+    js += "".join(SET(f".{p}-g{k}", {"opacity": 0}, 0) + SET(f".{p}-g{k}", {"opacity": 1}, t0) + FT(f".{p}-g{k}", {"y": -60}, {"y": 440, "duration": .5, "ease": "power2.in"}, t0) + TO(f".{p}-g{k}", {"opacity": 0, "duration": .06}, round(t0 + .48, 3)) + FT(f".{p}-pc{k}", {"opacity": 0}, {"opacity": 1, "duration": .3, "ease": "power1.out"}, round(t0 + .48, 3)) for k, t0 in enumerate((.12, .5, .88)))
     return wrap(p, s, js)
 
 # ---------------------------------------------------------------- 25 · «A ellos no puedes devolverles la vida», le dijo (dos luces suben y se vuelven estrellas)
@@ -4060,7 +4060,7 @@ def s33():
     s = defs(p, "sv_ocaso") + sky(p) + DOSEL(p, "sv_ocaso", 1180, 83, None, layers=(0, 1, 2), step=130) + '<path d="M-60 1720 Q540 1650 1140 1720 L1140 1980 L-60 1980Z" fill="#1a1430"/>'
     s += f'<linearGradient id="{p}-lx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset=".62" stop-color="#ffb84a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></linearGradient><g class="{p}-lx"><rect x="-1100" y="-60" width="1700" height="2040" fill="url(#{p}-lx)"/></g>' + f'<g class="{p}-so">{SOLR(p, 200, 1130, 250)}{ETSA(f"{p}a", p, 200, 1840, 1.9, face="side", ojo="firme", sol=0)}</g>'
     s += MV(f"{p}w", IWIA(f"{p}i", p, 0, 0, 1.55, -1, ojo="furia", boca="abierta", bolsa=False, tint="dusk")) + scrim(p, 790, 1080, .5, "#3a140c")
-    js = CAM(p, 1.0, 1.05, 0, 0, 0, 0) + DOSJS(p, d, 10, (0, 1, 2)) + FT(f".{p}-lx", {"x": -240}, {"x": 330, "duration": 2.2, "ease": "sine.inOut"}, .2) + FT(f".{p}-ry", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 34, "duration": d, "ease": "none"}, 0) + PULSE(f".{p}-sg", d, .7, .6) + FT(f"#{p}w-mv", {"x": 740, "y": 1900}, {"x": 960, "y": 1910, "duration": 1.9, "ease": "sine.inOut"}, .35)
+    js = CAM(p, 1.0, 1.05, 0, 0, 0, 0) + DOSJS(p, d, 10, (0, 1, 2)) + FT(f".{p}-lx", {"x": -240}, {"x": 330, "duration": 2.2, "ease": "sine.inOut"}, .2) + FT(f".{p}-ry", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 34, "duration": d, "ease": "none"}, 0) + PULSE(f".{p}-sg", d, .7, .6) + FT(f"#{p}w-mv", {"x": 800, "y": 1900}, {"x": 985, "y": 1910, "duration": 1.9, "ease": "sine.inOut"}, .35)
     js += FT(f"#{p}i-aR", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": -152, "duration": .8, "ease": "power2.out"}, .4) + IWJS(f"{p}i", d, .6, 2) + FT(f"#{p}i-jw", {"y": -8}, {"y": 16, "duration": .3, "ease": "sine.inOut", "yoyo": True, "repeat": 6}, 0) + QUIETO(f"{p}a", d, (1.0,)) + FT(f".{p}-so", {"x": -30}, {"x": 40, "duration": d, "ease": "sine.out"}, 0)
     return wrap(p, s, js)
 
@@ -4069,7 +4069,7 @@ def s34():
     p = "s34"; d = DUR[p]
     s = defs(p, "sv_alba") + sky(p) + f'<g class="{p}-sa">{SOLR(p, 540, 640, 150, 16, ("#ffd24a", "#ffb02e", "#fff0a8"))}</g>' + DOSEL(p, "sv_alba", 960, 87, None, step=170) + JEA(p, 820, 1500, .5) + scrim(p, 780, 1080, .42, "#0a3a34") + MARCOH(p, "sv_alba", 13, top=False)
     ban = (("guacamayo", -200, 560, .62), ("guacamayo", -330, 640, .56), ("loro", -120, 1260, .8), ("tangara", -420, 1200, .8), ("jilguero", -260, 1350, .95), ("tucan", -520, 480, .6), ("paloma", -60, 1420, .9)); s += "".join(MV(f"{p}v{k}", AVEV(f"{p}v{k}a", b)) for k, (b, *_) in enumerate(ban)) + AVE(f"{p}t", "tucan", 250, 1690, 1.5, 1) + notasv(p, "tucan", 480, 1360, 1.3, "n0") + RAMAG(-50, 1712, 520, 1690, 46, seed=9, brom=False)
-    js = CAM(p, 1.06, 1.0, 0, 0, 0, 0) + DOSJS(p, d) + MARJS(p, d) + FT(f".{p}-sa", {"y": 330}, {"y": 0, "duration": 1.9, "ease": "power2.out"}, 0) + FT(f".{p}-ry", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 26, "duration": d, "ease": "none"}, 0) + FT(f".{p}-hu", {"y": 10}, {"y": -18, "duration": d, "ease": "sine.out"}, 0) + AVEJS(f"{p}t", d) + TRINO(p, f"{p}t", "tucan", .5, "n0", .8, 250) + TRINO(p, f"{p}t", "tucan", 1.75, None, .8, 250)
+    js = CAM(p, 1.06, 1.0, 0, 0, 0, 0) + DOSJS(p, d) + MARJS(p, d) + FT(f".{p}-sa", {"y": 330}, {"y": 0, "duration": 1.9, "ease": "power2.out"}, 0) + FT(f".{p}-ry", {"rotation": 0, "svgOrigin": "0 0"}, {"rotation": 26, "duration": d, "ease": "none"}, 0) + FT(f".{p}-hu", {"y": 10}, {"y": -18, "duration": d, "ease": "sine.out"}, 0) + AVEJS(f"{p}t", d) + TRINO(p, f"{p}t", "tucan", .5, "n0", .8, 250) + TRINO(p, f"{p}t", "tucan", 1.75, None, .5, 250)
     js += "".join(MOVE(f"{p}v{k}", x0, x0 + 1250, 0, d, y0, y0 - 150, z, z) + VUELA(f"{p}v{k}a", d, .16 + (k % 3) * .02, .03 * k) for k, (b, x0, y0, z) in enumerate(ban))
     _CANTOS.extend((round(ST[p] + t, 3), b, .5, x) for t, b, x in ((.15, "loro", -.5), (.9, "tangara", .4), (1.2, "jilguero", .1), (1.5, "guacamayo", -.3), (2.05, "tangara", .5), (2.3, "loro", 0)))
     return wrap(p, s, js)
