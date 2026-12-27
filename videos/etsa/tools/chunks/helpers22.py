@@ -319,6 +319,7 @@ def ETSA(i, p, x=0, y=0, s=1.0, flip=1, face="front", ojo="calm", boca=None, pos
     else:
         arm = f'<path d="M-10 -4 Q0 -14 10 -4 L9 100 Q0 108 -9 100Z" fill="{sk}"/><path d="M-15 -6 Q0 -18 15 -6 L15 42 Q0 50 -15 42Z" fill="{tu}"/>' + ("" if n else f'<path d="M-15 36 Q0 44 15 36" stroke="{t2}" stroke-width="5" fill="none"/>') + f'<circle cy="104" r="12" fill="{sk}"/><path d="M-6 112 l0 6 M0 114 l0 7 M6 112 l0 6" stroke="{sk}" stroke-width="7" stroke-linecap="round"/>'
         if face == "side": g += limb(f"{i}-aL", 6, -198, arm.replace(tu, mez(tu, "#000000", .14))) + hd(4) + limb(f"{i}-aR", -4, -198, arm)
+        elif pose == "vara": g += limb(f"{i}-aL", -36, -200, arm) + f'<g transform="translate(72,2) rotate(-90)">{CERB(0, 0, L, i=i)}</g><g transform="translate(36,-200) rotate(-19)"><g id="{i}-aR">{arm}</g></g>' + hd()      # de pie, con la cerbatana apoyada en el suelo
         else: g += limb(f"{i}-aL", -36, -200, arm) + limb(f"{i}-aR", 36, -200, arm) + hd()
     return g + '</g></g>'
 def SOPLO(i, t, back=.32):
@@ -405,3 +406,38 @@ def CASITA(p, x, y, s=1.0, wall="#e2b46a", roof="#8a4a34", v=0, luz=False, cls="
     d = mez(wall, "#3a2214", .35); g = f'<g transform="translate({x},{y}) scale({s})"><g class="{p}-{cls}"><path d="M-130 -26 l0 28 M-44 -26 l0 28 M44 -26 l0 28 M130 -26 l0 28" stroke="#4a3020" stroke-width="13"/><rect x="-146" y="-220" width="292" height="196" fill="{wall}"/>' + "".join(f'<path d="M-146 {-196 + k * 24} l292 0" stroke="{d}" stroke-width="3" opacity=".5"/>' for k in range(8))
     g += f'<path d="M-176 -212 L-120 -306 L120 -306 L176 -212Z" fill="{roof}"/><path d="' + " ".join(f"M{q * .7:.0f} -304 L{q} -214" for q in range(-150, 160, 30)) + f'" stroke="#000" stroke-width="4" opacity=".18"/><rect x="{-104 if v % 2 else 34}" y="-150" width="66" height="126" fill="#5a3420"/><rect x="{20 if v % 2 else -112}" y="-160" width="96" height="78" fill="{"#ffe08a" if luz else "#4a5a5c"}"/><path d="M{68 if v % 2 else -64} -160 l0 78 M{20 if v % 2 else -112} -121 l96 0" stroke="{d}" stroke-width="7"/><rect x="{14 if v % 2 else -118}" y="-166" width="108" height="90" fill="none" stroke="{d}" stroke-width="9"/>'
     return g + '</g></g>'
+
+# ---------------------------------------------------------------- color que se apaga y canto sincronizado con el audio
+def GEMELO(p, svg, **kw):
+    """copia sin color con ids propios (…_q) y las mismas clases: se mueve igual que la original y queda debajo"""
+    g = GRIS(svg, **kw); return re.sub(rf'url\(#({p}[^)]*)\)', r'url(#\1_q)', re.sub(rf'id="({p}[^"]*)"', r'id="\1_q"', g))
+def DOSCAPAS(p, svg, **kw):
+    """fondo con y sin color: apágalo (o enciéndelo) animando la opacidad de #{p}-clr"""
+    return f'{GEMELO(p, svg, **kw)}<g id="{p}-clr">{svg}</g>'
+def COLOR(p, t, a, b, dur=.5, ease="power1.inOut"): return FT(f"#{p}-clr", {"opacity": a}, {"opacity": b, "duration": dur, "ease": ease}, round(t, 3))
+_CANTOS = []      # (segundo absoluto, ave, volumen, panorama): build.py se lo pasa a audio.py, así cada pico que se abre suena
+def TRINO(p, i, k, t, nt=None, g=1.0, x=540, hold=.6, out=True):
+    """canta una vez: pico, cabeza, notas dibujadas (nt = clase de notasv) y sonido"""
+    _CANTOS.append((round(ST[p] + t, 3), k, g, round((x - 540) / 700, 2))); return CANTA(i, k, t) + (CANTAV(p, k, t, nt, hold, out=out) if nt else "")
+def MUDA(i, t, dur=.16):
+    """el ave i se queda sin color: aparece su copia gris ({i}q) encima y ella se apaga"""
+    return FT(f"#{i}q", {"opacity": 0}, {"opacity": 1, "duration": dur, "ease": "none"}, round(t, 3))
+def AVEQ(i, k, x, y, s=1.0, flip=1, ojo2="cerr"):
+    """ave + su copia gris encima (nace invisible)"""
+    return AVE(i, k, x, y, s, flip) + f'<g id="{i}q" opacity="0">{AVE(i + "z", k, x, y, s, flip, gris=True, ojo=ojo2)}</g>'
+def TIP(x, y, s, alfa, flip=1, L=520):
+    """punto donde termina la cerbatana de ETSA(pose="sopla")"""
+    a = math.radians(alfa); u, v = 60 + L, -29; return x + flip * s * (4 + u * math.cos(a) + v * math.sin(a)), y + s * (-206 - u * math.sin(a) + v * math.cos(a))
+def CAEPL(sel, t, dur, y0, y1, amp=60, rot=50, n=3, fin=True):
+    """una pluma que baja meciéndose"""
+    js = FT(sel, {"y": y0, "opacity": 0}, {"y": y1, "duration": dur, "ease": "sine.in"}, round(t, 3)) + TO(sel, {"opacity": 1, "duration": .15}, round(t, 3)); q = dur / n
+    return js + FT(sel, {"x": -amp, "rotation": -rot}, {"x": amp, "rotation": rot, "duration": q, "ease": "sine.inOut", "yoyo": True, "repeat": n - 1}, round(t, 3))
+def MONOC(svg, c1="#fff3b8", c0="#e89a2a"):
+    """toda la figura en un solo tono (de c0 en lo oscuro a c1 en lo claro): para recuerdos y siluetas de luz"""
+    def g(m): r, gg, b = _hx(m.group(0)); return mez(c0, c1, min(1, .15 + 1.05 * (.3 * r + .59 * gg + .11 * b)))
+    return re.sub(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?=[\"; )])", g, svg)
+def MONTON(n=30, y=1800, w=1000, h=120, seed=4, gris=False, s=(.9, 1.3), x0=540, cls=None, ks=("tangara", "guacamayo", "jilguero", "loro", "gallito", "tucan")):
+    """montón de plumas en el suelo"""
+    r = R(seed); L = []
+    for k in range(n): f = (k + .5) / n; L.append((r.uniform(-w / 2, w / 2), ks[k % len(ks)], r.uniform(*s), r.randint(-110, 110), r.uniform(0, 1)))
+    return "".join(pluma_c(round(x0 + a), round(y - h * (1 - (2 * a / w) ** 2) * u), round(z, 2), q, k, cls, gris=gris) for a, k, z, q, u in sorted(L, key=lambda v: -v[4]))

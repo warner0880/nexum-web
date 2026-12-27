@@ -52,12 +52,12 @@ def make_captions():
 
 # =========================================================== ENSAMBLE
 def write(path, s): open(os.path.join(ROOT, path), "w", encoding="utf-8").write(s)
-if "--audio" in sys.argv or not os.path.exists("assets/audio/bed.wav"):
-    import audio
-    audio.make(starts, D, END, ST, DUR, SCENE_DEF)
 os.makedirs("compositions", exist_ok=True)
 for sid, f in MAKERS.items(): write(f"compositions/{sid}.html", f())
 write("compositions/captions.html", make_captions())
+if "--audio" in sys.argv or not os.path.exists("assets/audio/bed.wav"):      # después de las escenas (ep. 27): los cantos dibujados le dicen al audio cuándo sonar
+    import audio
+    audio.CANTOS = sorted(_CANTOS); audio.make(starts, D, END, ST, DUR, SCENE_DEF)
 if globals().get("_DEST"):      # ep. 24: destellos seguros también entre escenas (cada uno = 2 picos; el límite para fotosensibles es 3 por segundo)
     for (ta, a), (tb, b) in zip(sorted(_DEST), sorted(_DEST)[1:]):
         if tb - ta < .85: print(f"  ⚠ destellos a {tb - ta:.2f} s entre {a} ({ta}) y {b} ({tb}): sepáralos ≥ .85 s")
