@@ -1,4 +1,4 @@
-# Episodio 27 — Etsa y el silencio de la selva (tercero de Ecuador) · PENDIENTE DE APROBACIÓN
+# Episodio 27 — Etsa y el silencio de la selva (tercero de Ecuador) · APROBADO por el usuario (2026-12-27: «Sí, aprobado, genera la voz con una toma»)
 
 **Registro de narración: NO TERROR** (asombro y ternura, con un golpe triste en medio). Abre con `[curious]`, sin susurro; `[softly]` cuando aparece la paloma; `[sad]` solo en «Etsa lloró»; `[excited]` cuando vuelven los pájaros; `[softly]` en la minihistoria y `[warmly]` en la pregunta final. Sin capa «sting».
 

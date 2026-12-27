@@ -1,0 +1,5 @@
+# Una sola toma (101,28 s) con pausas ya cortas: recortar silencios no bastaba y no había créditos para otra. Se acelera un 5,5 % sin cambiar el tono, se emparejan los silencios y se abren solo los que pide el relato:
+python3 tools/el_ritmo.py assets/audio/el/take1.mp3 assets/audio/el/words_raw.json 1.055 /tmp/r.wav /tmp/r.json
+python3 tools/el_tighten.py /tmp/r.wav /tmp/r.json /tmp/t.wav /tmp/t.json --max-pause 0.3 --long-pause 0.6 --min-gap 0.33
+python3 tools/el_pausas.py /tmp/t.wav /tmp/t.json "silencio.|Ni=.2" "culpable…|era=.12" "cerbatana…|y=.22" "sopla».|Y=.32" "canta.|Cuentan=.35" "árbol…|alguien=.3" "contestó.|De=.15" --out /tmp/v
+python3 tools/el_import.py /tmp/v.wav /tmp/v.json

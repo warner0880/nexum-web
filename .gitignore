@@ -298,3 +298,13 @@ videos/dama-tapada/renders/snap*
 videos/dama-tapada/renders/final/
 videos/dama-tapada/renders/final_chk/
 videos/dama-tapada/renders/*.log
+videos/etsa/.hyperframes/
+videos/etsa/node_modules/
+videos/etsa/renders/*.mp4
+videos/etsa/renders/work-*/
+videos/etsa/renders/.*hf-transaction-*/
+videos/etsa/assets/audio/el/master.wav
+videos/etsa/renders/snap*
+videos/etsa/renders/final/
+videos/etsa/renders/final_chk/
+videos/etsa/renders/*.log
